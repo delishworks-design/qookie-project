@@ -256,7 +256,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-11-29-1715';window.__BUILD=BUILD;
+  var BUILD='v2026-11-29-1740';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -306,6 +306,7 @@
       <span class="spacer"></span>
       <span id="syncStatus">Not connected</span>
       <a class="btn sm" href="barista.html" target="_blank" rel="noopener" title="Barista screen" style="text-decoration:none">Barista ↗</a>
+      <a class="btn sm" href="payment.html" target="_blank" rel="noopener" style="text-decoration:none">Payment ↗</a>
       <button class="icon-btn" id="helpBtn" type="button" title="Keyboard shortcuts">?</button>
     </header>
     <main>
@@ -436,6 +437,14 @@
             <h3>Users &amp; permissions</h3>
             <div id="userList"></div>
             <div class="form-row" style="margin-top:10px"><input id="newUserName" placeholder="Name"><input id="newUserLogin" placeholder="Login"><input id="newUserPass" placeholder="Password"><select id="newUserRole"><option value="cashier">Cashier</option><option value="manager">Manager</option><option value="barista">Barista</option><option value="admin">Admin</option></select><button class="btn" id="addUserBtn" type="button">Add</button></div>
+          </div>
+          <div class="panel"><h3>Payment &amp; WiFi QR</h3>
+            <div class="form-row"><div><label>GCash number</label><input id="gcashNumber" placeholder="09XX XXX XXXX"></div></div>
+            <div class="form-row"><div><label>GCash QR image</label><input id="gcashQrFile" type="file" accept="image/*"><img id="gcashQrPreview" alt="" style="display:none;max-width:120px;max-height:120px;margin-top:8px;border:1px solid var(--line);border-radius:8px"></div></div>
+            <div class="form-row"><div><label>WiFi name (SSID)</label><input id="wifiSsid" placeholder="KAPEtid WiFi"></div></div>
+            <div class="form-row"><div><label>WiFi password</label><input id="wifiPass" placeholder="Password"></div></div>
+            <div class="form-row"><div><label>WiFi QR image</label><input id="wifiQrFile" type="file" accept="image/*"><img id="wifiQrPreview" alt="" style="display:none;max-width:120px;max-height:120px;margin-top:8px;border:1px solid var(--line);border-radius:8px"></div></div>
+            <button class="btn dark" id="savePaymentBtn" type="button">Save payment details</button>
           </div>
           <div class="panel"><h3>Printer &amp; drawer</h3>
             <div class="btn-row"><button class="btn primary" id="btConnect" type="button">Connect Bluetooth printer</button><button class="btn" id="serialConnect" type="button">Connect USB / Serial</button></div>
@@ -1538,6 +1547,13 @@ function renderSettings(){
   $('setTaxOn').checked=!!sh.taxOn;$('setTaxRate').value=sh.taxRate||0;
   $('syncRepo').value=syncRepo;$('syncToken').value=syncToken;
   $('drawerOnSale').checked=!!(state.settings&&state.settings.drawerOnSale);
+  $('gcashNumber').value=(state.settings&&state.settings.gcashNumber)||'';
+  $('wifiSsid').value=(state.settings&&state.settings.wifiSsid)||'';
+  $('wifiPass').value=(state.settings&&state.settings.wifiPass)||'';
+  ['gcash','wifi'].forEach(function(k){
+    var img=$(k+'QrPreview'),src=(state.settings&&state.settings[k+'Qr'])||'';
+    img.src=src;img.style.display=src?'block':'none';
+  });
   updateDeviceStatus();
   $('buildLabel').textContent=window.__BUILD||'';
   $('railUser').textContent=currentUser()?currentUser().name:'—';$('railRole').textContent=currentUser()?currentUser().role:'';
@@ -1773,6 +1789,32 @@ on('addUserBtn','click',function(){
 on('shopList','change',function(e){
   var el=e.target.closest('[data-qty]');if(!el)return;
   state.shoppingQty[el.dataset.qty]=Math.max(1,Number(el.value)||1);save();renderStock();
+});
+function uploadQr(kind,input){
+  var file=input.files&&input.files[0];if(!file)return;
+  if(file.size>2*1024*1024){toast('QR image must be under 2 MB');input.value='';return}
+  var reader=new FileReader();
+  reader.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      var c=document.createElement('canvas'),w=img.width,h=img.height;
+      if(Math.max(w,h)>1000){var sc=1000/Math.max(w,h);w=Math.round(w*sc);h=Math.round(h*sc)}
+      c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+      state.settings[kind+'Qr']=c.toDataURL('image/png');
+      save();renderSettings();toast(kind==='gcash'?'GCash QR saved':'WiFi QR saved');
+    };
+    img.onerror=function(){toast('Could not read that image')};
+    img.src=String(reader.result);
+  };
+  reader.readAsDataURL(file);
+}
+on('gcashQrFile','change',function(){uploadQr('gcash',this)});
+on('wifiQrFile','change',function(){uploadQr('wifi',this)});
+on('savePaymentBtn','click',function(){
+  state.settings.gcashNumber=$('gcashNumber').value.trim();
+  state.settings.wifiSsid=$('wifiSsid').value.trim();
+  state.settings.wifiPass=$('wifiPass').value.trim();
+  save();toast('Payment details saved');
 });
 on('drawerOnSale','change',function(){state.settings.drawerOnSale=$('drawerOnSale').checked;save();toast('Drawer setting saved')});
 on('syncConnect','click',function(){connectSync(true)});
