@@ -256,7 +256,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-11-29-1810';window.__BUILD=BUILD;
+  var BUILD='v2026-11-29-1935';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -307,6 +307,7 @@
       <span id="syncStatus">Not connected</span>
       <a class="btn sm" href="barista.html" target="_blank" rel="noopener" title="Barista screen" style="text-decoration:none">Barista ↗</a>
       <a class="btn sm" href="payment.html" target="_blank" rel="noopener" style="text-decoration:none">Payment ↗</a>
+      <a class="btn sm" href="owner.html" target="_blank" rel="noopener" style="text-decoration:none">Owner ↗</a>
       <button class="icon-btn" id="helpBtn" type="button" title="Keyboard shortcuts">?</button>
     </header>
     <main>

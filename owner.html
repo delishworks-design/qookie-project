@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2A1B12">
+<title>KAPEtid — Owner Dashboard</title>
+<style>
+  :root{--bg:#F6EFE5;--paper:#FFFDF9;--ink:#2A1B12;--muted:#8A7462;--line:#E8DED1;--accent:#C98E52;--ok:#5A7A4A;--danger:#A33A3A;--info:#3B6E8C}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  button,input{font:inherit;color:inherit}[hidden]{display:none!important}
+  .bar{background:var(--ink);color:#FFFDF9;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .bar b{font-size:24px;letter-spacing:-.04em}.bar small{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#C9B7A4}
+  .bar .spacer{flex:1}.bar a,.bar button{font-size:12px;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;border:1px solid rgba(255,255,255,.35);background:transparent;color:#FFFDF9;border-radius:999px;padding:8px 14px;cursor:pointer}
+  main{max-width:1200px;margin:0 auto;padding:22px 16px 70px}
+  .head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .head h1{font-size:28px;letter-spacing:-.04em;margin:0}.head .spacer{flex:1}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+  .kpi{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:16px}
+  .kpi span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block}
+  .kpi b{display:block;font-size:28px;letter-spacing:-.04em;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi.ok b{color:var(--ok)}.kpi.danger b{color:var(--danger)}.kpi.info b{color:var(--info)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:18px;margin-bottom:16px}
+  .card h2{font-size:20px;margin:0 0 14px;letter-spacing:-.03em}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+  th{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:10px}
+  .barcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+  .barcol i{width:100%;max-width:42px;background:var(--accent);border-radius:6px 6px 0 0;min-height:2px;display:block}
+  .barcol small{font-size:10px;color:var(--muted)}
+  .barcol b{font-size:10px;color:var(--ink)}
+  .row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .muted{color:var(--muted)}
+  #login{position:fixed;inset:0;z-index:50;background:var(--ink);color:#FFFDF9;display:grid;place-items:center;padding:16px}
+  #login .box{background:var(--paper);color:var(--ink);border-radius:16px;padding:24px;width:min(100%,380px)}
+  #login h2{margin:0 0 6px;font-size:26px;letter-spacing:-.04em}
+  #login p{color:var(--muted);font-size:12px;margin:0 0 18px}
+  #login input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:9px;padding:0 12px;margin-bottom:10px;font-size:15px}
+  #login button{width:100%;min-height:52px;border:0;border-radius:9px;background:var(--ink);color:#FFFDF9;font-weight:700;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
+  #loginErr{color:var(--danger);font-size:12px;margin-bottom:10px}
+  #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#FFFDF9;padding:10px 18px;border-radius:999px;font-size:13px;z-index:60}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="login"><div class="box">
+  <h2>Owner Dashboard</h2><p>KAPEtid · sign in</p>
+  <input id="user" value="Cecille123" autocomplete="username" placeholder="Username">
+  <input id="pass" type="password" autocomplete="current-password" placeholder="Password">
+  <p id="loginErr" hidden>Incorrect username or password</p>
+  <button id="loginBtn" type="button">Sign in</button>
+</div></div>
+<div id="app" hidden>
+  <div class="bar"><b>KAPEtid</b><small>Owner</small><span class="spacer"></span><span id="status" style="font-size:11px"></span><a href="index.html">Counter</a><a href="barista.html">Barista</a><a href="payment.html">Payment</a><button id="refresh" type="button">Refresh</button><button id="logout" type="button">Log out</button></div>
+  <main>
+    <div class="head"><h1>CEO Overview</h1><span class="spacer"></span><span class="muted" id="asOf"></span></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid">
+      <div class="card"><h2>Daily sales · last 7 days</h2><div class="bars" id="bars"></div></div>
+      <div class="card"><h2>Cash movement</h2><div id="cash"></div></div>
+      <div class="card"><h2>Best sellers</h2><div id="best"></div></div>
+      <div class="card"><h2>Recent transactions</h2><div id="recent"></div></div>
+    </div>
+  </main>
+</div>
+<div id="toast" hidden></div>
+<script>
+(function(){
+'use strict';
+var BUILD='v2026-11-29-1935',RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
+fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}}).catch(function(){});
+var $=function(id){return document.getElementById(id)};
+function money(n){n=Number(n)||0;return '₱'+n.toLocaleString('en-PH',{minimumFractionDigits:0,maximumFractionDigits:2})}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},2200)}
+function login(){
+  if($('user').value.trim()==='Cecille123'&&$('pass').value==='Cecille123'){
+    sessionStorage.setItem('qookie.owner','1');$('login').hidden=true;$('app').hidden=false;load();return;
+  }
+  $('loginErr').hidden=false;
+}
+$('loginBtn').addEventListener('click',login);
+$('pass').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
+$('logout').addEventListener('click',function(){sessionStorage.removeItem('qookie.owner');$('app').hidden=true;$('login').hidden=false});
+$('refresh').addEventListener('click',function(){load();toast('Refreshed')});
+function valid(o){return ['void','refunded'].indexOf(o.status||'done')===-1}
+function dayKey(ts){return new Date(ts).toDateString()}
+function amount(o){return Number(o.total)||0}
+function load(){
+  return fetch(RAW+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+    var orders=(j&&(j.orders||(j.state&&j.state.orders)))||[],st=(j&&j.state)||{},sessions=st.cashSessions||[];
+    var now=new Date(),today=dayKey(now),weekStart=new Date(now.getTime()-6*86400000);
+    var todayList=orders.filter(function(o){return valid(o)&&dayKey(o.ts)===today});
+    var weekList=orders.filter(function(o){return valid(o)&&new Date(o.ts)>=weekStart});
+    var todaySum=todayList.reduce(function(a,o){return a+amount(o)},0),weekSum=weekList.reduce(function(a,o){return a+amount(o)},0);
+    var cashIn=sessions.reduce(function(a,s){return a+(s.cashIn||[]).reduce(function(x,y){return x+(Number(y.amount)||0)},0)},0);
+    var cashOut=sessions.reduce(function(a,s){return a+(s.cashOut||[]).reduce(function(x,y){return x+(Number(y.amount)||0)},0)},0);
+    var active=sessions.find(function(s){return !s.closedAt});
+    var profit=weekList.reduce(function(a,o){return a+(Number(o.profit)||0)},0);
+    $('kpis').innerHTML=[
+      ['Today sales',money(todaySum),'ok'],['Orders today',todayList.length,''],['Weekly sales',money(weekSum),'info'],
+      ['Cash in',money(cashIn),'ok'],['Cash out',money(cashOut),'danger'],['Est. profit',money(profit),''],
+      ['Avg / order',money(weekList.length?weekSum/weekList.length:0),''],['Open session',active?'Yes':'No','']
+    ].map(function(x){return '<div class="kpi '+x[2]+'"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join('');
+    var days=[];
+    for(var i=6;i>=0;i--){var d=new Date(now.getTime()-i*86400000),k=dayKey(d);days.push({label:d.toLocaleDateString('en-PH',{weekday:'short'}),total:orders.filter(function(o){return valid(o)&&dayKey(o.ts)===k}).reduce(function(a,o){return a+amount(o)},0)})}
+    var max=Math.max.apply(null,days.map(function(d){return d.total}).concat([1]));
+    $('bars').innerHTML=days.map(function(d){return '<div class="barcol"><b>'+money(d.total)+'</b><i style="height:'+Math.max(2,Math.round(d.total/max*110))+'px"></i><small>'+d.label+'</small></div>'}).join('');
+    var sess=sessions.slice(0,6);
+    $('cash').innerHTML=sess.length?sess.map(function(s){return '<div class="row"><span>'+new Date(s.openedAt).toLocaleDateString('en-PH')+' '+(s.closedAt?'Closed':'Open')+'</span><span>'+money((s.cashIn||[]).reduce(function(a,x){return a+Number(x.amount||0)},0)- (s.cashOut||[]).reduce(function(a,x){return a+Number(x.amount||0)},0))+'</span></div>'}).join(''):'<p class="muted">No cash sessions yet.</p>';
+    var by={};weekList.forEach(function(o){(o.items||[]).forEach(function(i){var k=i.name;by[k]=by[k]||{qty:0,amt:0};by[k].qty+=Number(i.qty)||0;by[k].amt+=(Number(i.unit)||Number(i.price)||0)*(Number(i.qty)||0)})});
+    var best=Object.keys(by).map(function(k){return {name:k,qty:by[k].qty,amt:by[k].amt}}).sort(function(a,b){return b.qty-a.qty}).slice(0,8);
+    $('best').innerHTML=best.length?'<table><thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Amount</th></tr></thead><tbody>'+best.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td class="num">'+x.qty+'</td><td class="num">'+money(x.amt)+'</td></tr>'}).join('')+'</tbody></table>':'<p class="muted">No sales this week.</p>';
+    var recent=orders.slice().sort(function(a,b){return new Date(b.ts)-new Date(a.ts)}).slice(0,8);
+    $('recent').innerHTML=recent.length?recent.map(function(o){return '<div class="row"><span>'+pad(o.id)+' · '+esc(o.customer||'Walk-in')+'</span><span>'+money(o.total)+'</span></div>'}).join(''):'<p class="muted">No transactions yet.</p>';
+    $('asOf').textContent='As of '+new Date().toLocaleString('en-PH');
+    $('status').textContent='Live · '+new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
+  }).catch(function(){ $('status').textContent='Offline' });
+}
+function pad(n){return '#'+String(n).padStart(3,'0')}
+if(sessionStorage.getItem('qookie.owner')==='1'){$('login').hidden=true;$('app').hidden=false;load()}
+setInterval(function(){if(!$('app').hidden)load()},15000);
+})();
+</script>
+</body>
+</html>
