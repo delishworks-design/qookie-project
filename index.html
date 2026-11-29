@@ -244,7 +244,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-11-29-0955';window.__BUILD=BUILD;
+  var BUILD='v2026-11-29-1135';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -293,7 +293,7 @@
       <span class="clock" id="clock"></span>
       <span class="spacer"></span>
       <span id="syncStatus">Not connected</span>
-      <a class="icon-btn" href="barista.html" target="_blank" rel="noopener" title="Barista screen">B</a>
+      <a class="btn sm" href="barista.html" target="_blank" rel="noopener" title="Barista screen" style="text-decoration:none">Barista ↗</a>
       <button class="icon-btn" id="helpBtn" type="button" title="Keyboard shortcuts">?</button>
     </header>
     <main>
@@ -591,6 +591,7 @@
 <script>
 (function(){
 'use strict';
+var ING_PRICE={"coffee_beans": 350, "matcha_powder": 180, "ube_powder": 150, "cinnamon_powder": 60, "frappease": 250, "cheesecake_powder": 180, "strawberry_mix": 160, "strawberry_jam": 120, "milk": 85, "condensed_milk": 70, "whipping_cream": 130, "cream_cheese": 120, "creamer": 80, "black_tea": 90, "milk_essence": 150, "mt_cookies": 150, "mt_matcha": 150, "mt_winter": 150, "mt_berries": 150, "mt_hazelnut": 150, "mt_vanilla": 150, "mt_salted": 150, "mt_cheesecake": 150, "choc_sauce": 160, "white_choc_sauce": 180, "caramel_sauce": 150, "salted_caramel_sauce": 170, "hazelnut_syrup": 150, "vanilla_syrup": 150, "strawberry_syrup": 150, "biscoff_sauce": 170, "creamy_vanilla": 160, "pandan_syrup": 140, "butterscotch_syrup": 150, "kasoy_syrup": 150, "mixed_berries_syrup": 150, "marshmallow": 80, "popcorn": 90, "choco_chips": 140, "graham": 70, "cookies_cream": 150, "sugar": 60, "stirrer": 40, "water": 20, "soda": 60, "ice": 50, "cup12": 120, "cup16": 150, "cup22": 160, "cup_milktea": 140};
 var ING_NAMES={"coffee_beans": "Coffee Beans", "matcha_powder": "Matcha Powder", "ube_powder": "Ube Powder", "cinnamon_powder": "Cinnamon Powder", "frappease": "Frappease Powder", "cheesecake_powder": "Cheesecake Powder", "strawberry_mix": "Strawberry Fruit Mix", "strawberry_jam": "Strawberry Jam", "milk": "Barista Milk", "condensed_milk": "Condensed Milk", "whipping_cream": "Whipping Cream", "cream_cheese": "Cream Cheese", "milk_essence": "Milk Essence", "creamer": "Creamer Sachet", "choc_sauce": "Chocolate Sauce", "white_choc_sauce": "White Chocolate Sauce", "caramel_sauce": "Caramel Sauce", "salted_caramel_sauce": "Salted Caramel Sauce", "hazelnut_syrup": "Hazelnut Syrup", "vanilla_syrup": "Vanilla Syrup", "strawberry_syrup": "Strawberry Syrup", "biscoff_sauce": "Biscoff Sauce", "creamy_vanilla": "Creamy Vanilla Sauce", "marshmallow": "Marshmallow", "popcorn": "Popcorn / Salted Caramel Popcorn", "choco_chips": "Chocolate Chips", "graham": "Graham", "cookies_cream": "Cookies & Cream Topping", "sugar": "Sugar Sachet", "stirrer": "Stirrer", "water": "Water", "soda": "Soda Water / Sprite", "ice": "Ice", "cup12": "12 oz Cup (Hot)", "cup16": "16 oz Cup (Iced)", "cup22": "22 oz Cup", "cup_milktea": "Milktea Cup", "black_tea": "Black Tea", "mt_cookies": "Milktea Powder — Cookies & Cream", "mt_matcha": "Milktea Powder — Matcha", "mt_winter": "Milktea Powder — Winter Melon", "mt_salted": "Milktea Powder — Salted Caramel", "mt_cheesecake": "Milktea Powder — Cheesecake", "pandan_syrup": "Pandan Syrup (Coffee/Milktea)", "butterscotch_syrup": "Butterscotch Syrup (Coffee/Milktea)", "kasoy_syrup": "Kasoy Syrup (Coffee/Milktea)", "mixed_berries_syrup": "Mixed Berries Syrup (Milktea)"};
 var SHOP_GROUPS={"COFFEE & POWDERS": ["coffee_beans", "matcha_powder", "ube_powder", "cinnamon_powder", "frappease", "cheesecake_powder", "strawberry_mix", "strawberry_jam"], "MILK & CREAM": ["milk", "condensed_milk", "whipping_cream", "cream_cheese", "creamer"], "SYRUPS & SAUCES": ["choc_sauce", "white_choc_sauce", "caramel_sauce", "salted_caramel_sauce", "hazelnut_syrup", "vanilla_syrup", "strawberry_syrup", "biscoff_sauce", "creamy_vanilla", "pandan_syrup", "butterscotch_syrup", "kasoy_syrup", "mixed_berries_syrup"], "TOPPINGS": ["marshmallow", "popcorn", "choco_chips", "graham", "cookies_cream"], "SWEETENERS & SUPPLIES": ["sugar", "stirrer", "water", "soda", "ice", "cup12", "cup16", "cup22", "cup_milktea"], "MILKTEA BASE": ["black_tea", "milk_essence", "mt_cookies", "mt_matcha", "mt_winter", "mt_salted", "mt_cheesecake"]};
 var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "cup22"], "cappuccino": ["milk", "coffee_beans", "cup12", "cup16", "ice", "cup22"], "cafe-mocha": ["milk", "coffee_beans", "choc_sauce", "cup12", "cup16", "ice", "cup22"], "hazelnut-mocha": ["milk", "coffee_beans", "choc_sauce", "hazelnut_syrup", "cup12", "cup16", "ice", "cup22"], "salted-caramel-latte": ["milk", "coffee_beans", "salted_caramel_sauce", "cup12", "cup16", "ice", "cup22"], "caramel-macchiato": ["milk", "coffee_beans", "caramel_sauce", "vanilla_syrup", "cup12", "cup16"], "spanish-latte": ["milk", "coffee_beans", "condensed_milk", "cup12", "cup16", "creamy_vanilla", "ice"], "dirty-matcha-latte": ["milk", "matcha_powder", "water", "ice", "cup16", "coffee_beans", "white_choc_sauce", "condensed_milk"], "toffee-nut": ["coffee_beans", "milk", "sugar", "cup12", "stirrer"], "biscoff-latte": ["coffee_beans", "cream_cheese", "biscoff_sauce", "cup16", "ice"], "signature-hot-chocolate": ["milk", "choc_sauce", "cup12", "cup16"], "green-tea-matcha-latte": ["milk", "matcha_powder", "water", "cup12", "white_choc_sauce", "condensed_milk", "cup16", "ice"], "butterscotch-latte": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "butterscotch_syrup"], "pandan-americano": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "pandan_syrup"], "popcorn-latte": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "caramel_sauce"], "kasoy-latte": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "kasoy_syrup"], "vanilla-brulee-latte": ["whipping_cream", "vanilla_syrup", "cup16", "coffee_beans", "ice"], "java-chip-frappuccino": ["choc_sauce", "coffee_beans", "frappease", "milk", "cup16", "ice", "choco_chips", "whipping_cream"], "smores-frappuccino": ["choc_sauce", "frappease", "ice", "milk", "cup16", "marshmallow", "whipping_cream"], "green-tea-matcha-frappe": ["matcha_powder", "vanilla_syrup", "frappease", "milk", "cup16", "ice", "whipping_cream"], "caramel-popcorn-frappuccino": ["salted_caramel_sauce", "frappease", "ice", "milk", "cup16", "popcorn", "whipping_cream"], "blueberry-soda": ["soda", "ice", "cup16", "stirrer"], "raspberry-soda": ["soda", "ice", "cup16", "stirrer"], "lychee-soda": ["soda", "ice", "cup16", "stirrer"], "mt-cookies-cream": ["black_tea", "mt_cookies", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-matcha": ["black_tea", "mt_matcha", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-winter-melon": ["black_tea", "mt_winter", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-mixed-berries": ["mixed_berries_syrup", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-hazelnut": ["hazelnut_syrup", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-vanilla": ["vanilla_syrup", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-salted-caramel": ["black_tea", "mt_salted", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-cheesecake": ["black_tea", "mt_cheesecake", "milk_essence", "cup_milktea", "stirrer", "ice"], "classic-chocolate-chip": [], "chocolate-madness-cookie": [], "red-velvet-cream-cheese": [], "matcha-cashew": [], "biscoff-drip": [], "blueberry-cheesecake": [], "strawberry-cake": [], "chocolate-moist-cake": [], "ube-cake": [], "cloud-cake": [], "chocolate-cupcake": [], "cinnamon-sunday": [], "biscoff-bliss": [], "chocolate-madness-roll": [], "strawberry-streusel": [], "mini-classic": [], "mini-matcha": [], "mini-red-velvet": [], "mini-chocolate-madness": [], "mini-biscoff": []};
@@ -972,7 +973,7 @@ function drinkAvail(p){
   return true;
 }
 function renderStock(){
-  var keys=Object.keys(ING_NAMES),out=keys.filter(function(k){return !ingOk(k)}).length;
+  var keys=Object.keys(ING_NAMES),outKeys=keys.filter(function(k){return !ingOk(k)}),out=outKeys.length;
   $('stockSummary').textContent=out?(out+' OUT OF STOCK'):'ALL IN STOCK';
   $('stockSummary').className='tag '+(out?'danger':'ok');
   $('ingGrid').innerHTML=Object.keys(SHOP_GROUPS).map(function(g){
@@ -980,16 +981,12 @@ function renderStock(){
       return '<button class="ing-btn '+(ingOk(k)?'on':'off')+'" type="button" data-ing="'+esc(k)+'">'+(ingOk(k)?'✓ ':'✕ ')+esc(ING_NAMES[k])+'</button>';
     }).join('')+'</div>';
   }).join('');
-  var need=keys.filter(function(k){return !!state.shopping[k]||!ingOk(k)});
-  $('shopCount').textContent=need.length+' TO BUY';
-  $('shopList').innerHTML=Object.keys(SHOP_GROUPS).map(function(g){
-    return '<h3 class="group-h">'+esc(g)+'</h3>'+SHOP_GROUPS[g].map(function(k){
-      var marked=!!state.shopping[k]||!ingOk(k);
-      return '<div class="shop-item"><span style="flex:1">'+esc(ING_NAMES[k])+'</span>'+
-        '<button class="btn sm '+(marked?'primary':'')+'" type="button" data-shop="'+esc(k)+'">'+(marked?'✓ To buy':'+ Buy')+'</button>'+
-        (marked?'<button class="btn sm" type="button" data-ing="'+esc(k)+'">Bought</button>':'')+'</div>';
-    }).join('');
-  }).join('')+'<div class="btn-row" style="margin-top:12px"><button class="btn primary" type="button" data-act="buy-all">Mark all bought</button></div>';
+  $('shopCount').textContent=out+' TO BUY';
+  var est=outKeys.reduce(function(a,k){return a+(ING_PRICE[k]||0)},0);
+  $('shopList').innerHTML=out?'<div class="tiny" style="margin-bottom:8px">Estimated market price · ₱'+est.toLocaleString('en-PH')+'</div>'+outKeys.map(function(k){
+      return '<div class="shop-item"><span style="flex:1">'+esc(ING_NAMES[k])+' <span class="tiny">≈ ₱'+(ING_PRICE[k]||0)+'</span></span><button class="btn sm primary" type="button" data-ing="'+esc(k)+'">Bought ✓</button></div>';
+    }).join('')+'<div class="btn-row" style="margin-top:12px"><button class="btn primary" type="button" data-act="buy-all">Mark all bought</button></div>':
+    '<p class="muted">Nothing to buy — all ingredients are available.</p>';
   var cats=[{id:'all',name:'All'}].concat((state.categories||[]).filter(function(c){return c.id!=='all'}));
   $('pastryStock').innerHTML=state.products.filter(function(p){return PASTRY_CATS.indexOf(p.cat)>-1&&p.active}).map(function(p){
     var q=p.stockQty!=null?num(p.stockQty):0;
@@ -1820,8 +1817,7 @@ document.addEventListener('click',function(e){
       audit('stock adjust',pp.name+' '+(Number(ps.dataset.delta)>0?'+':'')+ps.dataset.delta);save();renderStock();renderPOS();}
     return;
   }
-  var sh=t.closest('[data-shop]');if(sh){var id=sh.dataset.shop;state.shopping[id]=!state.shopping[id];save();renderStock();return}
-  var ba=t.closest('[data-act="buy-all"]');if(ba){Object.keys(SHOP_GROUPS).forEach(function(g){SHOP_GROUPS[g].forEach(function(k){state.shopping[k]=false;state.inventory[k]=true})});save();renderStock();renderPOS();toast('All marked bought');return}
+  var ba=t.closest('[data-act="buy-all"]');if(ba){Object.keys(ING_NAMES).forEach(function(k){state.inventory[k]=true});save();renderStock();renderPOS();toast('All marked bought');return}
   var ing=t.closest('[data-ing]');if(ing){toggleIng(ing.dataset.ing);return}
   var scat=t.closest('[data-scat]');if(scat){[].forEach.call($('stockCats').querySelectorAll('.chip'),function(x){x.classList.toggle('on',x===scat)});renderStock();return}
   var close=t.closest('[data-close]');if(close){closeModal(close.dataset.close);return}

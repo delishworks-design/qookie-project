@@ -68,7 +68,7 @@
 </style>
 </head>
 <body>
-<div class="bar"><b>KAPEtid</b><small>Barista</small><span class="spacer"></span><span id="clock" style="font-size:12px"></span><button class="pill" id="refresh" type="button">Refresh</button></div>
+<div class="bar"><b>KAPEtid</b><small>Barista</small><span class="spacer"></span><span id="clock" style="font-size:12px"></span><a class="pill" href="index.html" style="background:transparent;border:1px solid rgba(255,255,255,.35);text-decoration:none">Counter</a><button class="pill" id="refresh" type="button">Refresh</button></div>
 <main>
   <div class="col">
     <div class="tabs" id="tabs">
@@ -100,7 +100,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-11-29-0955';
+var BUILD='v2026-11-29-1135';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.build&&j.build!==BUILD){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}
 }).catch(function(){});
