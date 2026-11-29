@@ -15,7 +15,12 @@
   main{max-width:1200px;margin:0 auto;padding:22px 16px 110px}
   .head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
   .head h1{font-size:28px;letter-spacing:-.04em;margin:0}.head .spacer{flex:1}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  .kpi.primary{grid-column:span 2;background:linear-gradient(135deg,#C98E52,#A96F38);color:#FFFDF9;border-color:transparent;box-shadow:0 10px 26px rgba(169,111,56,.28)}
+  .kpi.primary span{color:#FBEBDD}
+  .kpi.primary b{font-size:46px}
+  .section{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:20px 0 10px;font-weight:700}
+  .bar .logout{border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;font-size:11px;text-transform:uppercase;letter-spacing:.07em}
   .kpi{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:16px}
   .kpi span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block}
   .kpi b{display:block;font-size:28px;letter-spacing:-.04em;margin-top:4px;font-variant-numeric:tabular-nums}
@@ -49,7 +54,8 @@
   .owner-dock button span{font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:700}
   @media print{body{background:#fff}.bar,.owner-dock,#toast,#login{display:none!important}main{padding:0}.card,.kpi{break-inside:avoid}}
   #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#FFFDF9;padding:10px 18px;border-radius:999px;font-size:13px;z-index:60}
-  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  @media(max-width:860px){.kpis{grid-template-columns:1fr 1fr}.kpi.primary{grid-column:span 2}.kpi.primary b{font-size:36px}}
+  @media(max-width:560px){.grid,.kpis{grid-template-columns:1fr}.kpi.primary{grid-column:span 1}}
 </style>
 </head>
 <body>
@@ -61,13 +67,17 @@
   <button id="loginBtn" type="button">Sign in</button>
 </div></div>
 <div id="app" hidden>
-  <div class="bar"><b>KAPEtid</b><small>Owner</small><span class="spacer"></span><span class="tag">Overview only</span></div>
+  <div class="bar"><b>KAPEtid</b><small>Owner</small><span class="spacer"></span><span class="tag">Overview only</span><button id="logoutBtn" class="logout" type="button">Log out</button></div>
   <main>
     <div class="head"><h1>CEO Overview</h1><span class="spacer"></span><span class="muted" id="asOf"></span></div>
     <div class="kpis" id="kpis"></div>
+    <div class="section">Performance</div>
     <div class="grid">
       <div class="card"><h2>Daily sales · last 7 days</h2><div class="bars" id="bars"></div></div>
       <div class="card"><h2>Cash movement</h2><div id="cash"></div></div>
+    </div>
+    <div class="section">Products &amp; stock</div>
+    <div class="grid">
       <div class="card"><h2>Best sellers</h2><div id="best"></div></div>
       <div class="card"><h2>Recent transactions</h2><div id="recent"></div></div>
       <div class="card"><h2>Out of stock</h2><div id="stockouts"></div></div>
@@ -78,13 +88,12 @@
   <button id="dockHome" class="active" type="button"><i>▤</i><span>Overview</span></button>
   <button id="dockRefresh" type="button"><i>↻</i><span>Refresh</span></button>
   <button id="dockPrint" type="button"><i>⎙</i><span>Print</span></button>
-  <button id="dockLogout" type="button"><i>⏻</i><span>Log out</span></button>
 </div>
 <div id="toast" hidden></div>
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-11-29-2155',RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
+var BUILD='v2026-11-29-2200',RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}}).catch(function(){});
 var $=function(id){return document.getElementById(id)};
 function money(n){n=Number(n)||0;return '₱'+n.toLocaleString('en-PH',{minimumFractionDigits:0,maximumFractionDigits:2})}
@@ -92,13 +101,13 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},2200)}
 function login(){
   if($('user').value.trim()==='Cecille123'&&$('pass').value==='Cecille123'){
-    sessionStorage.setItem('qookie.owner','1');$('login').hidden=true;$('app').hidden=false;load();return;
+    localStorage.setItem('qookie.owner','1');$('login').hidden=true;$('app').hidden=false;load();return;
   }
   $('loginErr').hidden=false;
 }
 $('loginBtn').addEventListener('click',login);
 $('pass').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
-$('dockLogout').addEventListener('click',function(){sessionStorage.removeItem('qookie.owner');$('app').hidden=true;$('login').hidden=false});
+$('logoutBtn').addEventListener('click',function(){localStorage.removeItem('qookie.owner');$('app').hidden=true;$('login').hidden=false});
 $('dockRefresh').addEventListener('click',function(){load();toast('Refreshed')});
 $('dockPrint').addEventListener('click',function(){window.print()});
 $('dockHome').addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});load()});
@@ -120,7 +129,7 @@ function load(){
       ['Today sales',money(todaySum),'ok'],['Orders today',todayList.length,''],['Weekly sales',money(weekSum),'info'],
       ['Cash in',money(cashIn),'ok'],['Cash out',money(cashOut),'danger'],['Est. profit',money(profit),''],
       ['Avg / order',money(weekList.length?weekSum/weekList.length:0),''],['Open session',active?'Yes':'No','']
-    ].map(function(x){return '<div class="kpi '+x[2]+'"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join('');
+    ].map(function(x,i){return '<div class="kpi '+(i===0?'primary ':'')+x[2]+'"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join('');
     var days=[];
     for(var i=6;i>=0;i--){var d=new Date(now.getTime()-i*86400000),k=dayKey(d);days.push({label:d.toLocaleDateString('en-PH',{weekday:'short'}),total:orders.filter(function(o){return valid(o)&&dayKey(o.ts)===k}).reduce(function(a,o){return a+amount(o)},0)})}
     var max=Math.max.apply(null,days.map(function(d){return d.total}).concat([1]));
@@ -139,7 +148,7 @@ function load(){
   }).catch(function(){});
 }
 function pad(n){return '#'+String(n).padStart(3,'0')}
-if(sessionStorage.getItem('qookie.owner')==='1'){$('login').hidden=true;$('app').hidden=false;load()}
+if(localStorage.getItem('qookie.owner')==='1'){$('login').hidden=true;$('app').hidden=false;load()}
 setInterval(function(){if(!$('app').hidden)load()},15000);
 })();
 </script>
