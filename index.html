@@ -80,11 +80,11 @@
   .product-tile .pprice{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
   .product-tile .pbar{position:absolute;right:8px;top:8px;font-size:10px;padding:2px 6px;border-radius:999px;background:rgba(255,253,249,.92);border:1px solid var(--line)}
   .product-tile.low .pbar{color:var(--danger);border-color:#E3C4C4}
-  .cart-panel{border:1px solid var(--line);background:var(--paper);border-radius:12px;display:flex;flex-direction:column;max-height:calc(100dvh - 116px);position:sticky;top:0}
+  .cart-panel{border:1px solid var(--line);background:var(--paper);border-radius:12px;display:flex;flex-direction:column;max-height:calc(100dvh - 116px);position:sticky;top:0;overflow:hidden}
   .cart-head{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .cart-head strong{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:18px}
   .cart-head .spacer{flex:1}
-  #cartLines{padding:8px 14px;overflow-y:auto;flex:1;min-height:120px}
+  #cartLines{padding:8px 14px;overflow-y:auto;flex:1 1 auto;min-height:90px}
   .cart-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:9px 0;border-bottom:1px dashed var(--line)}
   .cart-line .lname{font-size:14px;font-weight:700}
   .cart-line .lmeta{font-size:11px;color:var(--muted);margin-top:2px}
@@ -95,12 +95,12 @@
   .stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:7px;overflow:hidden}
   .stepper button{width:28px;height:28px;border:0;background:var(--paper);font-size:16px}
   .stepper span{min-width:24px;text-align:center;font-size:13px}
-  .cart-actions{display:flex;gap:6px;padding:8px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
-  .cart-totals{padding:10px 14px;border-top:1px solid var(--line);font-size:13px}
+  .cart-actions{display:flex;gap:6px;padding:8px 14px;border-top:1px solid var(--line);flex-wrap:wrap;flex-shrink:0;max-height:34vh;overflow-y:auto}
+  .cart-totals{padding:10px 14px;border-top:1px solid var(--line);font-size:13px;flex-shrink:0}
   .tot-row{display:flex;justify-content:space-between;padding:3px 0}
   .tot-row.grand{font-size:22px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-weight:700;padding-top:8px}
   #orderNotes{width:calc(100% - 28px);margin:0 14px 8px;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;resize:vertical}
-  .charge-wrap{padding:0 14px 14px}
+  .charge-wrap{padding:8px 14px 14px;flex-shrink:0;position:sticky;bottom:0;background:var(--paper)}
   #chargeBtn{width:100%;min-height:54px;border:0;border-radius:10px;background:var(--accent);color:#FFFDF9;font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
   #chargeBtn:disabled{opacity:.4}
   #mobileCartBtn{display:none;position:fixed;right:14px;bottom:14px;z-index:30;min-height:52px;padding:0 18px;border:0;border-radius:999px;background:var(--accent);color:#FFFDF9;font-weight:700;box-shadow:0 6px 20px rgba(42,27,18,.25)}
@@ -186,7 +186,7 @@
     #cartLines{padding:10px 18px}
     .cart-line .lname{font-size:16px}
     .cart-line .lamt{font-size:18px}
-    .cart-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 18px}
+    .cart-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 18px;max-height:30vh;overflow-y:auto;flex-shrink:0}
     .cart-totals{padding:12px 18px;font-size:15px}
     .tot-row.grand{font-size:26px}
     #orderNotes{min-height:52px;font-size:14px;margin:0 18px 10px;width:calc(100% - 36px)}
@@ -226,7 +226,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-11-29-0230';window.__BUILD=BUILD;
+  var BUILD='v2026-11-29-0810';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
