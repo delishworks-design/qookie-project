@@ -93,6 +93,10 @@
     border-radius:10px;padding:3px 8px;font-size:10px;font-weight:700;margin-bottom:7px;
   }
   .card-name{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:18px;letter-spacing:-.02em;margin-bottom:8px}
+  .card.na{opacity:.55}
+  .na-tag{position:absolute;left:8px;top:8px;background:#A33A3A;color:#fff;padding:3px 8px;border-radius:999px;font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+  .plate{position:relative}
+  .na-add{width:36px;height:36px;display:grid;place-items:center;color:var(--muted)}
   .card-meta{display:flex;justify-content:space-between;align-items:center;gap:10px}
   .card-meta span{font-size:12px;color:#F1E4D6;letter-spacing:.03em;font-weight:700}
   .card-meta b{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:18px;letter-spacing:-.03em}
@@ -237,7 +241,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-11-29-0810';window.__BUILD=BUILD;
+  var BUILD='v2026-11-29-0825';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -493,6 +497,8 @@
     return Promise.resolve(order);
   }
 
+var ING_NAMES={"espresso": "Espresso shot", "lungo": "Lungo shot", "ristretto": "Ristretto shot", "water": "Water", "ice": "Ice", "milk": "Milk", "sugar": "Sugar sachet", "choc_sauce": "Chocolate sauce", "chocolate": "Chocolate", "matcha": "Matcha", "biscoff": "Biscoff", "caramel": "Caramel", "hazelnut": "Hazelnut", "vanilla": "Vanilla", "strawberry": "Strawberry", "blueberry": "Blueberry", "raspberry": "Raspberry", "lychee": "Lychee", "cheesecake": "Cheesecake", "cookies": "Cookies", "oreo": "Oreo", "cinnamon": "Cinnamon", "tea": "Tea", "coffee": "Coffee", "butter": "Butter", "popcorn": "Popcorn", "pandan": "Pandan", "kasoy": "Kasoy", "ube": "Ube"};
+var DRINK_ING={"americano": ["water", "espresso", "lungo"], "cappuccino": ["milk", "espresso", "lungo", "ice"], "cafe-mocha": ["milk", "espresso", "choc_sauce", "chocolate", "lungo", "ice"], "hazelnut-mocha": ["milk", "espresso", "choc_sauce", "chocolate", "hazelnut", "ice", "lungo"], "salted-caramel-latte": ["milk", "espresso", "caramel", "lungo", "ice"], "caramel-macchiato": ["milk", "espresso", "caramel", "vanilla", "lungo"], "spanish-latte": ["milk", "espresso", "lungo", "vanilla", "ice"], "dirty-matcha-latte": ["matcha", "water", "espresso", "chocolate"], "biscoff-latte": ["espresso", "biscoff", "ice"], "signature-hot-chocolate": ["milk", "choc_sauce", "chocolate"], "green-tea-matcha-latte": ["milk", "matcha", "water", "chocolate", "ice"], "vanilla-brulee-latte": ["vanilla", "espresso", "ice"], "java-chip-frappuccino": ["choc_sauce", "chocolate", "espresso", "ice"], "smores-frappuccino": ["choc_sauce", "chocolate", "ice"], "caramel-popcorn-frappuccino": ["caramel", "ice", "popcorn"], "green-tea-matcha-frappe": ["matcha", "vanilla", "ice"], "strawberry-soda": ["strawberry", "water", "ice"]};
   var MENU=[
     {id:"americano",name:"Americano",cat:"coffee",price:90,iced:110,img:"assets/photos/coffee-iced.jpg",unitLabel:"",desc:"Espresso and water. Clean and strong."},
     {id:"cappuccino",name:"Cappuccino",cat:"coffee",price:100,iced:120,img:"assets/photos/coffee-latte.jpg",unitLabel:"",desc:"Espresso, steamed milk, and thick foam."},
@@ -568,7 +574,7 @@
   function repoName(){return getLs(REPO_KEY)||REPO_DEFAULT}
   function rawUrl(){return 'https://raw.githubusercontent.com/'+repoName()+'/main/data.json?t='+Date.now()}
 
-  var products=[],photos=[],activeCat='all',searchTerm='',cart=[],checkoutStep=1,orderMode=null;
+  var products=[],photos=[],inventory={},activeCat='all',searchTerm='',cart=[],checkoutStep=1,orderMode=null;
   var tableNo='';
   try{var tq=parseInt(new URLSearchParams(location.search).get('table'),10);if(tq>=1&&tq<=5)tableNo=String(tq)}catch(e){}
   function applyTable(){
@@ -694,6 +700,7 @@
       if(!r.ok){toast('Menu loaded offline. Orders may not send.');return true}
       if(r.payload){
         var src=(r.payload.state&&r.payload.state.photos)||r.payload.photos;
+        inventory=(r.payload.state&&r.payload.state.inventory)||r.payload.inventory||{};
         photos=Array.isArray(src)?src.filter(function(x){return x&&x.id&&typeof x.data==='string'&&x.data.indexOf('data:image/')===0}):[];
         var rp=(r.payload.state&&r.payload.state.products)||r.payload.products;
         if(Array.isArray(rp)){
@@ -739,16 +746,20 @@
     if(activeCat==='pastry')return PASTRY_CATS.indexOf(p.cat)>-1;
     return p.cat===activeCat;
   }
+  function drinkAvail(p){
+    var ids=DRINK_ING[p.id]||[];
+    return !ids.length||ids.every(function(k){return inventory[k]!==false});
+  }
   function cardHTML(p){
     var hasIced=p.iced!=null;
     var meta=hasIced?('Hot '+money(p.price)+' · Iced '+money(p.iced)):(p.unitLabel||'');
-    var price=hasIced?(money(p.price)+' / '+money(p.iced)):money(p.price);
-    return '<div class="card" role="button" tabindex="0" data-open="'+esc(p.id)+'">'+
-      '<div class="plate"><img src="'+heroFor(p)+'" alt="" loading="lazy"></div>'+
+    var price=hasIced?(money(p.price)+' / '+money(p.iced)):money(p.price),na=!drinkAvail(p);
+    return '<div class="card'+(na?' na':'')+'" role="button" tabindex="0" data-open="'+esc(p.id)+'">'+
+      '<div class="plate"><img src="'+heroFor(p)+'" alt="" loading="lazy">'+(na?'<span class="na-tag">Not Available</span>':'')+'</div>'+
       '<div class="card-body"><span class="rating">'+esc(GROUPS[p.cat]||'Menu')+'</span>'+
         '<div class="card-name">'+esc(p.name)+'</div>'+
         '<div class="card-meta"><span>'+meta+'</span><b>'+price+'</b>'+
-          '<button class="card-add" type="button" data-add="'+esc(p.id)+'" aria-label="Add '+esc(p.name)+'">+</button>'+
+          (na?'<span class="na-add">—</span>':'<button class="card-add" type="button" data-add="'+esc(p.id)+'" aria-label="Add '+esc(p.name)+'">+</button>')+
         '</div>'+
       '</div></div>';
   }
@@ -772,6 +783,8 @@
   function openDetail(id){
     var p=null;products.forEach(function(x){if(String(x.id)===String(id))p=x});
     if(!p)return;
+    var na=!drinkAvail(p);
+    $('buyBtn').disabled=na;$('buyBtn').textContent=na?'Not Available':'Buy now';
     detailId=id;detailVariant=p.iced!=null?'Iced':null;detailQty=1;
     $('detailHero').src=heroFor(p);
     $('detailName').textContent=p.name;
@@ -802,6 +815,8 @@
   function cartQty(){return cart.reduce(function(s,it){return s+it.qty},0)}
   function cartTotal(){return cart.reduce(function(s,it){return s+lineTotal(it)},0)}
   function addItem(id,variant,qty){
+    var pp=products.find(function(x){return String(x.id)===String(id)});
+    if(pp&&!drinkAvail(pp)){toast(pp.name+' — Not Available');return}
     var p=null;products.forEach(function(x){if(String(x.id)===String(id))p=x});
     if(!p)return;
     if(p.iced!=null){if(variant!=='Hot')variant='Iced'}else{variant=null}

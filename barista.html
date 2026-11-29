@@ -100,10 +100,12 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-11-29-0810';
+var BUILD='v2026-11-29-0825';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.build&&j.build!==BUILD){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}
 }).catch(function(){});
+var ING_NAMES={"espresso": "Espresso shot", "lungo": "Lungo shot", "ristretto": "Ristretto shot", "water": "Water", "ice": "Ice", "milk": "Milk", "sugar": "Sugar sachet", "choc_sauce": "Chocolate sauce", "chocolate": "Chocolate", "matcha": "Matcha", "biscoff": "Biscoff", "caramel": "Caramel", "hazelnut": "Hazelnut", "vanilla": "Vanilla", "strawberry": "Strawberry", "blueberry": "Blueberry", "raspberry": "Raspberry", "lychee": "Lychee", "cheesecake": "Cheesecake", "cookies": "Cookies", "oreo": "Oreo", "cinnamon": "Cinnamon", "tea": "Tea", "coffee": "Coffee", "butter": "Butter", "popcorn": "Popcorn", "pandan": "Pandan", "kasoy": "Kasoy", "ube": "Ube"};
+var DRINK_ING={"americano": ["water", "espresso", "lungo"], "cappuccino": ["milk", "espresso", "lungo", "ice"], "cafe-mocha": ["milk", "espresso", "choc_sauce", "chocolate", "lungo", "ice"], "hazelnut-mocha": ["milk", "espresso", "choc_sauce", "chocolate", "hazelnut", "ice", "lungo"], "salted-caramel-latte": ["milk", "espresso", "caramel", "lungo", "ice"], "caramel-macchiato": ["milk", "espresso", "caramel", "vanilla", "lungo"], "spanish-latte": ["milk", "espresso", "lungo", "vanilla", "ice"], "dirty-matcha-latte": ["matcha", "water", "espresso", "chocolate"], "biscoff-latte": ["espresso", "biscoff", "ice"], "signature-hot-chocolate": ["milk", "choc_sauce", "chocolate"], "green-tea-matcha-latte": ["milk", "matcha", "water", "chocolate", "ice"], "vanilla-brulee-latte": ["vanilla", "espresso", "ice"], "java-chip-frappuccino": ["choc_sauce", "chocolate", "espresso", "ice"], "smores-frappuccino": ["choc_sauce", "chocolate", "ice"], "caramel-popcorn-frappuccino": ["caramel", "ice", "popcorn"], "green-tea-matcha-frappe": ["matcha", "vanilla", "ice"], "strawberry-soda": ["strawberry", "water", "ice"]};
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZnZ2Fzd2Jqc215dmZoZW9mbm5qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE2MzU5MDgsImV4cCI6MjEwNzIxMTkwOH0.5iV_nWSia3LaKSjTqoQtb8e3ZcAvJd8K3Vhg8b9Dwx4';
 var SB_QKU='b74f06cf-0b89-4af2-9b5a-bc9d62d0bd53',SB_QREF='m4kydkh7qwbe';
 var RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
@@ -673,7 +675,7 @@ var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},2200)}
 function pad(n){return '#'+String(n).padStart(3,'0')}
-var orders=[],statuses={},tab='new',recipeCat='all',selected='',sbAt='',sbAtExp=0;
+var orders=[],statuses={},inventory={},tab='new',recipeCat='all',selected='',sbAt='',sbAtExp=0;
 async function sbToken(){
   if(sbAt&&Date.now()<sbAtExp)return sbAt;
   var r=await fetch('https://vggaswbjsmyvfheofnnj.supabase.co/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:SB_QREF})});
@@ -696,6 +698,7 @@ function statusOf(o){var s=statuses[String(o.uid)];return s?s.status:(o.status||
 function load(){
   return fetch(RAW+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
     orders=(j&&(j.orders||(j.state&&j.state.orders)))||[];
+    inventory=(j&&j.state&&j.state.inventory)||{};
     return sbRow().then(function(row){
       statuses=row.doc.statuses||{};
       var known={};orders.forEach(function(o){known[String(o.uid)]=true});
@@ -738,11 +741,13 @@ function renderRecipes(){
   var list=CATALOG.filter(function(p){return (recipeCat==='all'||p.cat===recipeCat)&&(!q||p.name.toLowerCase().indexOf(q)>-1)&&PROCEDURES[p.id]});
   $('rlist').innerHTML=list.map(function(p){return '<button type="button" data-recipe="'+esc(p.id)+'" class="'+(selected===p.id?'on':'')+'">'+esc(p.name)+'</button>'}).join('')||'<span style="font-size:12px;color:var(--muted)">No recipe found</span>';
 }
+function drinkAvail(id){var ids=DRINK_ING[id]||[];return !ids.length||ids.every(function(k){return inventory[k]!==false})}
 function showRecipe(id){
   selected=id;renderRecipes();
   var blocks=PROCEDURES[id]||[];
   if(!blocks.length){$('recipe').textContent='No published procedure. Follow the counter standard.';return}
-  $('recipe').innerHTML=blocks.map(function(b){
+  var pn=(CATALOG.find(function(x){return x.id===id})||{}).name||'';
+  $('recipe').innerHTML='<div class="tag '+(drinkAvail(id)?'ok':'danger')+'" style="display:inline-block;margin-bottom:8px">'+(drinkAvail(id)?'AVAILABLE':'NOT AVAILABLE')+' · '+esc(pn)+'</div>'+blocks.map(function(b){
     return '<h3>'+esc(b.name)+'</h3><b>Ratio</b><ul>'+b.ratio.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+
       '</ul><b>Procedure</b><ol>'+b.steps.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol>';
   }).join('');
