@@ -20,7 +20,7 @@
   .kpi.primary span{color:#FBEBDD}
   .kpi.primary b{font-size:46px}
   .section{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:20px 0 10px;font-weight:700}
-  .bar .logout{border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;font-size:11px;text-transform:uppercase;letter-spacing:.07em}
+  .bar .logout{background:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:8px 16px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;font-weight:700;color:#FFFDF9;cursor:pointer;box-shadow:0 4px 14px rgba(201,142,82,.3)}
   .kpi{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:16px}
   .kpi span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block}
   .kpi b{display:block;font-size:28px;letter-spacing:-.04em;margin-top:4px;font-variant-numeric:tabular-nums}
@@ -52,6 +52,7 @@
   .owner-dock button:hover{color:var(--ink)}
   .owner-dock button i{font-style:normal;font-size:20px;line-height:1}
   .owner-dock button span{font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  .owner-dock .exit{margin-left:auto;color:var(--danger);border-left:1px solid var(--line);border-radius:0 14px 14px 0}
   @media print{body{background:#fff}.bar,.owner-dock,#toast,#login{display:none!important}main{padding:0}.card,.kpi{break-inside:avoid}}
   #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#FFFDF9;padding:10px 18px;border-radius:999px;font-size:13px;z-index:60}
   @media(max-width:860px){.kpis{grid-template-columns:1fr 1fr}.kpi.primary{grid-column:span 2}.kpi.primary b{font-size:36px}}
@@ -88,12 +89,13 @@
   <button id="dockHome" class="active" type="button"><i>▤</i><span>Overview</span></button>
   <button id="dockRefresh" type="button"><i>↻</i><span>Refresh</span></button>
   <button id="dockPrint" type="button"><i>⎙</i><span>Print</span></button>
+  <button id="dockLogout" class="exit" type="button"><i>⏻</i><span>Log out</span></button>
 </div>
 <div id="toast" hidden></div>
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-11-29-2200',RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
+var BUILD='v2026-11-29-2205',RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}}).catch(function(){});
 var $=function(id){return document.getElementById(id)};
 function money(n){n=Number(n)||0;return '₱'+n.toLocaleString('en-PH',{minimumFractionDigits:0,maximumFractionDigits:2})}
@@ -107,7 +109,9 @@ function login(){
 }
 $('loginBtn').addEventListener('click',login);
 $('pass').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
-$('logoutBtn').addEventListener('click',function(){localStorage.removeItem('qookie.owner');$('app').hidden=true;$('login').hidden=false});
+function doLogout(){localStorage.removeItem('qookie.owner');$('app').hidden=true;$('login').hidden=false;$('user').value='Cecille123';$('pass').value='';$('loginErr').hidden=true}
+$('logoutBtn').addEventListener('click',doLogout);
+$('dockLogout').addEventListener('click',doLogout);
 $('dockRefresh').addEventListener('click',function(){load();toast('Refreshed')});
 $('dockPrint').addEventListener('click',function(){window.print()});
 $('dockHome').addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});load()});
