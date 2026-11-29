@@ -186,13 +186,19 @@
   .mode-opt.on{border-color:var(--tan);background:#FBF1E4;color:var(--brown);box-shadow:0 0 0 2px rgba(201,142,82,.22) inset}
   .sheet-actions{display:flex;gap:10px;margin-top:16px}
   .sheet-actions .btn{flex:1}
-  .onboard{position:fixed;inset:0;z-index:60;background:var(--brown);overflow:hidden}
-  .onboard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .4s ease}
-  .onboard img.swap{opacity:0}
+  .onboard{position:fixed;inset:0;z-index:60;background:var(--brown);overflow:hidden;opacity:1;transition:opacity .45s ease}
+  .onboard.closing{opacity:0;pointer-events:none}
+  .onboard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.03);transition:opacity .6s ease,transform 7s linear;will-change:opacity,transform}
+  .onboard img.on{opacity:1;transform:scale(1.1)}
   .onboard-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,12,7,.08) 30%,rgba(20,12,7,.78) 100%)}
-  .onboard-table{position:absolute;top:calc(22px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(255,253,249,.92);color:var(--brown);border-radius:16px;padding:9px 16px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
-  .onboard-title{position:absolute;left:0;right:0;bottom:12%;text-align:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:clamp(30px,9vw,44px);color:#fff;letter-spacing:-.02em;animation:onboardBlink 2.6s ease-in-out infinite}
-  @keyframes onboardBlink{0%,100%{opacity:1}50%{opacity:.32}}
+  .onboard-table{position:absolute;top:calc(22px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(255,253,249,.92);color:var(--brown);border-radius:16px;padding:9px 16px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;animation:fadeDown .5s ease both}
+  .onboard-title{position:absolute;left:0;right:0;bottom:12%;text-align:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:clamp(30px,9vw,44px);color:#fff;letter-spacing:-.02em;animation:onboardBlink 2.2s ease-in-out infinite}
+  .onboard-pulse{position:absolute;left:50%;bottom:calc(12% - 30px);width:54px;height:54px;margin-left:-27px;border:2px solid rgba(255,255,255,.65);border-radius:50%;animation:onboardPulse 2.2s ease-out infinite}
+  @keyframes onboardBlink{0%,100%{opacity:1;transform:translateY(0)}50%{opacity:.45;transform:translateY(-3px)}}
+  @keyframes onboardPulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.1);opacity:0}}
+  @keyframes fadeDown{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
+  @keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .view{animation:viewIn .3s ease both}
   .t-note{font-size:12px;color:var(--brown-3);font-weight:700;margin:0 0 12px;line-height:1.5}
   .ticket-top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
   .ticket-top h2{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:20px;margin:0;flex:1}
@@ -241,7 +247,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-11-29-1630';window.__BUILD=BUILD;
+  var BUILD='v2026-11-29-1645';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -415,8 +421,10 @@
 </div>
 <div id="onboard" class="onboard" hidden>
   <img id="onboardImg" src="assets/photos/coffee-latte.jpg" alt="">
+  <img id="onboardImgNext" src="" alt="">
   <div class="onboard-shade"></div>
   <span id="onboardTable" class="onboard-table" hidden>Table 1</span>
+  <div class="onboard-pulse"></div>
   <b class="onboard-title">Tap to order</b>
 </div>
 <div id="toast" role="status" hidden></div>
@@ -1147,30 +1155,40 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   $('navOrders').addEventListener('click',function(){showView('ticket');poll();pollStatuses()});
 
   var onboardIds=['spanish-latte','biscoff-latte','salted-caramel-latte','blueberry-cheesecake','biscoff-drip','cinnamon-sunday'];
-  var onboardIdx=0,onboardTimer=null;
+  var onboardIdx=0,onboardTimer=null,onboardCur=$('onboardImg'),onboardNext=$('onboardImgNext'),onboardBusy=false;
+  function onboardProduct(idx){var map={};products.forEach(function(p){map[p.id]=p});return map[onboardIds[idx]]}
   function paintOnboard(){
-    var map={};products.forEach(function(p){map[p.id]=p});
-    var p=map[onboardIds[onboardIdx]];if(!p)return;
-    $('onboardImg').src=heroFor(p);
+    var p=onboardProduct(onboardIdx);if(!p)return;
+    var src=heroFor(p);
+    if(onboardCur.getAttribute('src')===src){onboardCur.classList.add('on');return}
+    var done=false,pre=new Image();
+    function go(){
+      if(done)return;done=true;
+      onboardNext.src=src;
+      requestAnimationFrame(function(){requestAnimationFrame(function(){
+        onboardNext.classList.add('on');onboardCur.classList.remove('on');
+        setTimeout(function(){
+          onboardCur.src=src;onboardCur.classList.add('on');onboardNext.classList.remove('on');onboardBusy=false;
+        },620);
+      })});
+    }
+    pre.onload=go;pre.onerror=function(){onboardBusy=false};pre.src=src;
+    setTimeout(go,300);
   }
-  function rotateOnboard(){
-    $('onboardImg').classList.add('swap');
-    setTimeout(function(){
-      onboardIdx=(onboardIdx+1)%onboardIds.length;
-      paintOnboard();
-      $('onboardImg').classList.remove('swap');
-    },420);
-  }
+  function rotateOnboard(){if(onboardBusy)return;onboardBusy=true;onboardIdx=(onboardIdx+1)%onboardIds.length;paintOnboard()}
   function maybeOnboard(){
     try{if(localStorage.getItem('qookie.menu.onboarded')==='1')return}catch(e){}
-    onboardIdx=0;paintOnboard();
-    $('onboard').hidden=false;
-    onboardTimer=setInterval(rotateOnboard,3000);
+    onboardIdx=0;
+    var p=onboardProduct(0);if(p)onboardCur.src=heroFor(p);
+    onboardCur.classList.add('on');onboardNext.classList.remove('on');
+    var ob=$('onboard');ob.classList.remove('closing');ob.hidden=false;
+    onboardTimer=setInterval(rotateOnboard,2800);
   }
   function closeOnboard(){
     try{localStorage.setItem('qookie.menu.onboarded','1')}catch(e){}
-    $('onboard').hidden=true;
+    var ob=$('onboard');ob.classList.add('closing');
     if(onboardTimer){clearInterval(onboardTimer);onboardTimer=null}
+    setTimeout(function(){ob.hidden=true;ob.classList.remove('closing')},460);
   }
   $('onboard').addEventListener('click',closeOnboard);
 
