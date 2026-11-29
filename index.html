@@ -256,7 +256,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-11-29-1645';window.__BUILD=BUILD;
+  var BUILD='v2026-11-29-1715';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -1914,6 +1914,15 @@ try{
       if(PASTRY_CATS.indexOf(p.cat)>-1&&(p.stockQty==null||num(p.stockQty)<=0))p.stockQty=10;
     });
     localStorage.setItem('qookie.sales.reset.2026-11-29c','1');save();
+  }
+  if(!localStorage.getItem('qookie.sales.reset.2026-11-29d')){
+    clearSales();
+    state.inventory={};state.shopping={};state.shoppingQty={};
+    state.products.forEach(function(p){
+      p.active=true;
+      if(PASTRY_CATS.indexOf(p.cat)>-1&&(p.stockQty==null||num(p.stockQty)<=0))p.stockQty=10;
+    });
+    localStorage.setItem('qookie.sales.reset.2026-11-29d','1');save();
   }
   if(!localStorage.getItem('qookie.admin.fix')){
     var au=state.users.find(function(u){return u.login==='Qookie'});
