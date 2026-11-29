@@ -12,7 +12,7 @@
   .bar{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#2A1B12,#4A3224);color:#FFFDF9;padding:16px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 4px 18px rgba(42,27,18,.2)}
   .bar b{font-size:24px;letter-spacing:-.04em}.bar small{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#C9B7A4}
   .bar .spacer{flex:1}.bar .tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 12px;color:#E8DACA}
-  main{max-width:1200px;margin:0 auto;padding:22px 16px 70px}
+  main{max-width:1200px;margin:0 auto;padding:22px 16px 110px}
   .head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
   .head h1{font-size:28px;letter-spacing:-.04em;margin:0}.head .spacer{flex:1}
   .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
@@ -21,7 +21,7 @@
   .kpi b{display:block;font-size:28px;letter-spacing:-.04em;margin-top:4px;font-variant-numeric:tabular-nums}
   .kpi.ok b{color:var(--ok)}.kpi.danger b{color:var(--danger)}.kpi.info b{color:var(--info)}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  .card{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:18px;margin-bottom:16px}
+  .card{border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:20px;margin-bottom:16px;box-shadow:0 6px 22px rgba(42,27,18,.05)}
   .card h2{font-size:20px;margin:0 0 14px;letter-spacing:-.03em}
   table{width:100%;border-collapse:collapse;font-size:13px}
   th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
@@ -41,11 +41,12 @@
   #login input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:9px;padding:0 12px;margin-bottom:10px;font-size:15px}
   #login button{width:100%;min-height:52px;border:0;border-radius:9px;background:var(--ink);color:#FFFDF9;font-weight:700;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
   #loginErr{color:var(--danger);font-size:12px;margin-bottom:10px}
-  .owner-dock{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:30;display:flex;gap:6px;background:var(--ink);padding:8px 12px;border-radius:999px;box-shadow:0 10px 30px rgba(42,27,18,.35)}
-  .owner-dock button{min-width:74px;min-height:56px;border:0;border-radius:14px;background:transparent;color:#FFFDF9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
-  .owner-dock button:hover{background:rgba(255,255,255,.12)}
-  .owner-dock button i{font-style:normal;font-size:19px;line-height:1}
-  .owner-dock button span{font-size:10px;text-transform:uppercase;letter-spacing:.07em}
+  .owner-dock{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;justify-content:space-around;background:var(--paper);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(42,27,18,.08)}
+  .owner-dock button{min-width:64px;min-height:54px;border:0;border-radius:14px;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+  .owner-dock button.active{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--paper))}
+  .owner-dock button:hover{color:var(--ink)}
+  .owner-dock button i{font-style:normal;font-size:20px;line-height:1}
+  .owner-dock button span{font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:700}
   @media print{body{background:#fff}.bar,.owner-dock,#toast,#login{display:none!important}main{padding:0}.card,.kpi{break-inside:avoid}}
   #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#FFFDF9;padding:10px 18px;border-radius:999px;font-size:13px;z-index:60}
   @media(max-width:760px){.grid{grid-template-columns:1fr}}
@@ -60,7 +61,7 @@
   <button id="loginBtn" type="button">Sign in</button>
 </div></div>
 <div id="app" hidden>
-  <div class="bar"><b>KAPEtid</b><small>Owner</small><span class="spacer"></span><span id="status" style="font-size:11px"></span></div>
+  <div class="bar"><b>KAPEtid</b><small>Owner</small><span class="spacer"></span><span class="tag">Overview only</span></div>
   <main>
     <div class="head"><h1>CEO Overview</h1><span class="spacer"></span><span class="muted" id="asOf"></span></div>
     <div class="kpis" id="kpis"></div>
@@ -69,10 +70,12 @@
       <div class="card"><h2>Cash movement</h2><div id="cash"></div></div>
       <div class="card"><h2>Best sellers</h2><div id="best"></div></div>
       <div class="card"><h2>Recent transactions</h2><div id="recent"></div></div>
+      <div class="card"><h2>Out of stock</h2><div id="stockouts"></div></div>
     </div>
   </main>
 </div>
 <div class="owner-dock">
+  <button id="dockHome" class="active" type="button"><i>▤</i><span>Overview</span></button>
   <button id="dockRefresh" type="button"><i>↻</i><span>Refresh</span></button>
   <button id="dockPrint" type="button"><i>⎙</i><span>Print</span></button>
   <button id="dockLogout" type="button"><i>⏻</i><span>Log out</span></button>
@@ -81,7 +84,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-11-29-2110',RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
+var BUILD='v2026-11-29-2155',RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}}).catch(function(){});
 var $=function(id){return document.getElementById(id)};
 function money(n){n=Number(n)||0;return '₱'+n.toLocaleString('en-PH',{minimumFractionDigits:0,maximumFractionDigits:2})}
@@ -98,6 +101,7 @@ $('pass').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
 $('dockLogout').addEventListener('click',function(){sessionStorage.removeItem('qookie.owner');$('app').hidden=true;$('login').hidden=false});
 $('dockRefresh').addEventListener('click',function(){load();toast('Refreshed')});
 $('dockPrint').addEventListener('click',function(){window.print()});
+$('dockHome').addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});load()});
 function valid(o){return ['void','refunded'].indexOf(o.status||'done')===-1}
 function dayKey(ts){return new Date(ts).toDateString()}
 function amount(o){return Number(o.total)||0}
@@ -128,9 +132,11 @@ function load(){
     $('best').innerHTML=best.length?'<table><thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Amount</th></tr></thead><tbody>'+best.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td class="num">'+x.qty+'</td><td class="num">'+money(x.amt)+'</td></tr>'}).join('')+'</tbody></table>':'<p class="muted">No sales this week.</p>';
     var recent=orders.slice().sort(function(a,b){return new Date(b.ts)-new Date(a.ts)}).slice(0,8);
     $('recent').innerHTML=recent.length?recent.map(function(o){return '<div class="row"><span>'+pad(o.id)+' · '+esc(o.customer||'Walk-in')+'</span><span>'+money(o.total)+'</span></div>'}).join(''):'<p class="muted">No transactions yet.</p>';
-    $('asOf').textContent='As of '+new Date().toLocaleString('en-PH');
-    $('status').textContent='Live · '+new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
-  }).catch(function(){ $('status').textContent='Offline' });
+    var inv=st.inventory||{},outs=Object.keys(inv).filter(function(k){return inv[k]===false}).map(function(k){return k.split('_').map(function(x){return x.charAt(0).toUpperCase()+x.slice(1)}).join(' ')});
+    (st.products||[]).forEach(function(p){if(p.active!==false&&p.stockQty!=null&&Number(p.stockQty)<=0)outs.push(p.name)});
+    $('stockouts').innerHTML=outs.length?outs.slice(0,12).map(function(n){return '<div class="row"><span>'+esc(n)+'</span><span class="tag" style="color:var(--danger)">Out</span></div>'}).join(''):'<p class="muted">Everything is in stock.</p>';
+    $('asOf').textContent='Updated '+new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
+  }).catch(function(){});
 }
 function pad(n){return '#'+String(n).padStart(3,'0')}
 if(sessionStorage.getItem('qookie.owner')==='1'){$('login').hidden=true;$('app').hidden=false;load()}
