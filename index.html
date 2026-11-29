@@ -156,6 +156,10 @@
   @media (max-width:599px){
   }
   #printArea{display:none}
+  .pastry-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .pastry-row span{flex:1}
+  .pastry-row button{width:42px;height:42px;border:1px solid var(--line);background:var(--paper);border-radius:8px;font-size:18px}
+  .pastry-row .qty{font-weight:700;min-width:44px;text-align:center}
   .group-h{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
   .shop-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
   .shop-item button{min-height:42px}
@@ -240,7 +244,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-11-29-0855';window.__BUILD=BUILD;
+  var BUILD='v2026-11-29-0915';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -371,6 +375,7 @@
         <div class="view-head"><h2>Stock &amp; recipes</h2><span class="spacer"></span><span id="stockSummary" class="tag"></span></div>
         <div class="panel"><h3>Shopping list — to buy</h3><div id="shopList"></div></div>
         <div class="panel"><h3>Inventory audit — tap to mark out of stock</h3><div id="ingGrid"></div></div>
+        <div class="panel"><h3>Pastries stock — tap + / −</h3><div id="pastryStock"></div></div>
         <div class="panel"><h3>Drinks availability</h3><div class="chips" id="stockCats"></div><div id="stockDrinks"></div></div>
       </section>
 
@@ -586,9 +591,9 @@
 <script>
 (function(){
 'use strict';
-var ING_NAMES={"coffee_beans": "Coffee Beans", "matcha_powder": "Matcha Powder", "ube_powder": "Ube Powder", "cinnamon_powder": "Cinnamon Powder", "frappease": "Frappease Powder", "cheesecake_powder": "Cheesecake Powder", "strawberry_mix": "Strawberry Fruit Mix", "strawberry_jam": "Strawberry Jam", "milk": "Full Cream Milk", "condensed_milk": "Condensed Milk", "oatmilk": "Oatmilk (Oatside)", "whipping_cream": "Whipping Cream", "cream_cheese": "Cream Cheese", "milk_essence": "Milk Essence", "creamer": "Creamer Sachet", "milktea_powder": "Milktea Powder (Flavor)", "choc_sauce": "Chocolate Sauce", "white_choc_sauce": "White Chocolate Sauce", "caramel_sauce": "Caramel Sauce", "salted_caramel_sauce": "Salted Caramel Sauce", "hazelnut_syrup": "Hazelnut Syrup", "vanilla_syrup": "Vanilla Syrup", "strawberry_syrup": "Strawberry Syrup", "biscoff_sauce": "Biscoff Sauce", "creamy_vanilla": "Creamy Vanilla Sauce", "syrup_coffee": "Coffee/Milktea Syrup (Flavor)", "marshmallow": "Marshmallow", "popcorn": "Popcorn / Salted Caramel Popcorn", "choco_chips": "Chocolate Chips", "graham": "Graham", "cookies_cream": "Cookies & Cream Topping", "sugar": "Sugar Sachet", "stirrer": "Stirrer", "water": "Water", "soda": "Soda Water / Sprite", "ice": "Ice", "cup12": "12 oz Cup (Hot)", "cup16": "16 oz Cup (Iced)", "cup22": "22 oz Cup", "cup_milktea": "Milktea Cup"};
-var SHOP_GROUPS={"COFFEE & POWDERS": ["coffee_beans", "matcha_powder", "ube_powder", "cinnamon_powder", "frappease", "cheesecake_powder", "strawberry_mix", "strawberry_jam"], "MILK & CREAM": ["milk", "condensed_milk", "oatmilk", "whipping_cream", "cream_cheese", "milk_essence", "creamer", "milktea_powder"], "SYRUPS & SAUCES": ["choc_sauce", "white_choc_sauce", "caramel_sauce", "salted_caramel_sauce", "hazelnut_syrup", "vanilla_syrup", "strawberry_syrup", "biscoff_sauce", "creamy_vanilla", "syrup_coffee"], "TOPPINGS": ["marshmallow", "popcorn", "choco_chips", "graham", "cookies_cream"], "SWEETENERS & SUPPLIES": ["sugar", "stirrer", "water", "soda", "ice", "cup12", "cup16", "cup22", "cup_milktea"]};
-var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "cup22"], "cappuccino": ["milk", "coffee_beans", "cup12", "cup16", "ice", "cup22"], "cafe-mocha": ["milk", "coffee_beans", "choc_sauce", "cup12", "cup16", "ice", "cup22"], "hazelnut-mocha": ["milk", "coffee_beans", "choc_sauce", "hazelnut_syrup", "cup12", "cup16", "ice", "cup22"], "salted-caramel-latte": ["milk", "coffee_beans", "salted_caramel_sauce", "cup12", "cup16", "ice", "cup22"], "caramel-macchiato": ["milk", "coffee_beans", "caramel_sauce", "vanilla_syrup", "cup12", "cup16"], "spanish-latte": ["milk", "coffee_beans", "condensed_milk", "cup12", "cup16", "creamy_vanilla", "ice"], "dirty-matcha-latte": ["milk", "matcha_powder", "water", "ice", "cup16", "coffee_beans", "white_choc_sauce", "condensed_milk"], "toffee-nut": ["coffee_beans", "milk", "sugar", "cup12", "stirrer"], "biscoff-latte": ["oatmilk", "coffee_beans", "cream_cheese", "biscoff_sauce", "cup16", "ice"], "signature-hot-chocolate": ["milk", "choc_sauce", "cup12", "cup16"], "green-tea-matcha-latte": ["milk", "matcha_powder", "water", "cup12", "white_choc_sauce", "condensed_milk", "cup16", "oatmilk", "ice"], "butterscotch-latte": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "syrup_coffee"], "pandan-americano": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "syrup_coffee"], "popcorn-latte": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "syrup_coffee"], "kasoy-latte": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "syrup_coffee"], "vanilla-brulee-latte": ["whipping_cream", "vanilla_syrup", "cup16", "coffee_beans", "oatmilk", "ice"], "java-chip-frappuccino": ["choc_sauce", "coffee_beans", "frappease", "milk", "cup16", "ice", "choco_chips", "whipping_cream"], "smores-frappuccino": ["choc_sauce", "frappease", "ice", "milk", "cup16", "marshmallow", "whipping_cream"], "green-tea-matcha-frappe": ["matcha_powder", "vanilla_syrup", "frappease", "milk", "cup16", "ice", "whipping_cream"], "caramel-popcorn-frappuccino": ["salted_caramel_sauce", "frappease", "ice", "milk", "cup16", "popcorn", "whipping_cream"], "blueberry-soda": ["soda", "ice", "cup16", "stirrer"], "raspberry-soda": ["soda", "ice", "cup16", "stirrer"], "lychee-soda": ["soda", "ice", "cup16", "stirrer"], "mt-cookies-cream": ["milktea_powder", "milk_essence", "milk", "cup_milktea", "stirrer", "ice"], "mt-matcha": ["milktea_powder", "milk_essence", "milk", "cup_milktea", "stirrer", "ice"], "mt-winter-melon": ["milktea_powder", "milk_essence", "milk", "cup_milktea", "stirrer", "ice"], "mt-mixed-berries": ["milktea_powder", "milk_essence", "milk", "cup_milktea", "stirrer", "ice"], "mt-hazelnut": ["milktea_powder", "milk_essence", "milk", "cup_milktea", "stirrer", "ice"], "mt-vanilla": ["milktea_powder", "milk_essence", "milk", "cup_milktea", "stirrer", "ice"], "mt-salted-caramel": ["milktea_powder", "milk_essence", "milk", "cup_milktea", "stirrer", "ice"], "mt-cheesecake": ["milktea_powder", "milk_essence", "milk", "cup_milktea", "stirrer", "ice"], "classic-chocolate-chip": [], "chocolate-madness-cookie": [], "red-velvet-cream-cheese": [], "matcha-cashew": [], "biscoff-drip": [], "blueberry-cheesecake": [], "strawberry-cake": [], "chocolate-moist-cake": [], "ube-cake": [], "cloud-cake": [], "chocolate-cupcake": [], "cinnamon-sunday": ["coffee_beans", "milk", "cinnamon_powder", "cup12"], "biscoff-bliss": ["coffee_beans", "milk", "cinnamon_powder", "cup12"], "chocolate-madness-roll": ["coffee_beans", "milk", "cinnamon_powder", "cup12"], "strawberry-streusel": ["coffee_beans", "milk", "cinnamon_powder", "cup12"], "mini-classic": [], "mini-matcha": [], "mini-red-velvet": [], "mini-chocolate-madness": [], "mini-biscoff": []};
+var ING_NAMES={"coffee_beans": "Coffee Beans", "matcha_powder": "Matcha Powder", "ube_powder": "Ube Powder", "cinnamon_powder": "Cinnamon Powder", "frappease": "Frappease Powder", "cheesecake_powder": "Cheesecake Powder", "strawberry_mix": "Strawberry Fruit Mix", "strawberry_jam": "Strawberry Jam", "milk": "Barista Milk", "condensed_milk": "Condensed Milk", "whipping_cream": "Whipping Cream", "cream_cheese": "Cream Cheese", "milk_essence": "Milk Essence", "creamer": "Creamer Sachet", "choc_sauce": "Chocolate Sauce", "white_choc_sauce": "White Chocolate Sauce", "caramel_sauce": "Caramel Sauce", "salted_caramel_sauce": "Salted Caramel Sauce", "hazelnut_syrup": "Hazelnut Syrup", "vanilla_syrup": "Vanilla Syrup", "strawberry_syrup": "Strawberry Syrup", "biscoff_sauce": "Biscoff Sauce", "creamy_vanilla": "Creamy Vanilla Sauce", "syrup_coffee": "Coffee/Milktea Syrup (Flavor)", "marshmallow": "Marshmallow", "popcorn": "Popcorn / Salted Caramel Popcorn", "choco_chips": "Chocolate Chips", "graham": "Graham", "cookies_cream": "Cookies & Cream Topping", "sugar": "Sugar Sachet", "stirrer": "Stirrer", "water": "Water", "soda": "Soda Water / Sprite", "ice": "Ice", "cup12": "12 oz Cup (Hot)", "cup16": "16 oz Cup (Iced)", "cup22": "22 oz Cup", "cup_milktea": "Milktea Cup", "black_tea": "Black Tea", "mt_cookies": "Milktea Powder — Cookies & Cream", "mt_matcha": "Milktea Powder — Matcha", "mt_winter": "Milktea Powder — Winter Melon", "mt_berries": "Milktea Powder — Mixed Berries", "mt_hazelnut": "Milktea Powder — Hazelnut", "mt_vanilla": "Milktea Powder — Vanilla", "mt_salted": "Milktea Powder — Salted Caramel", "mt_cheesecake": "Milktea Powder — Cheesecake"};
+var SHOP_GROUPS={"COFFEE & POWDERS": ["coffee_beans", "matcha_powder", "ube_powder", "cinnamon_powder", "frappease", "cheesecake_powder", "strawberry_mix", "strawberry_jam"], "MILK & CREAM": ["milk", "condensed_milk", "whipping_cream", "cream_cheese", "creamer", "milk"], "SYRUPS & SAUCES": ["choc_sauce", "white_choc_sauce", "caramel_sauce", "salted_caramel_sauce", "hazelnut_syrup", "vanilla_syrup", "strawberry_syrup", "biscoff_sauce", "creamy_vanilla", "syrup_coffee"], "TOPPINGS": ["marshmallow", "popcorn", "choco_chips", "graham", "cookies_cream"], "SWEETENERS & SUPPLIES": ["sugar", "stirrer", "water", "soda", "ice", "cup12", "cup16", "cup22", "cup_milktea"], "MILKTEA BASE": ["black_tea", "milk_essence", "mt_cookies", "mt_matcha", "mt_winter", "mt_berries", "mt_hazelnut", "mt_vanilla", "mt_salted", "mt_cheesecake"]};
+var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "cup22"], "cappuccino": ["milk", "coffee_beans", "cup12", "cup16", "ice", "cup22"], "cafe-mocha": ["milk", "coffee_beans", "choc_sauce", "cup12", "cup16", "ice", "cup22"], "hazelnut-mocha": ["milk", "coffee_beans", "choc_sauce", "hazelnut_syrup", "cup12", "cup16", "ice", "cup22"], "salted-caramel-latte": ["milk", "coffee_beans", "salted_caramel_sauce", "cup12", "cup16", "ice", "cup22"], "caramel-macchiato": ["milk", "coffee_beans", "caramel_sauce", "vanilla_syrup", "cup12", "cup16"], "spanish-latte": ["milk", "coffee_beans", "condensed_milk", "cup12", "cup16", "creamy_vanilla", "ice"], "dirty-matcha-latte": ["milk", "matcha_powder", "water", "ice", "cup16", "coffee_beans", "white_choc_sauce", "condensed_milk"], "toffee-nut": ["coffee_beans", "milk", "sugar", "cup12", "stirrer"], "biscoff-latte": ["coffee_beans", "cream_cheese", "biscoff_sauce", "cup16", "ice"], "signature-hot-chocolate": ["milk", "choc_sauce", "cup12", "cup16"], "green-tea-matcha-latte": ["milk", "matcha_powder", "water", "cup12", "white_choc_sauce", "condensed_milk", "cup16", "ice"], "butterscotch-latte": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "syrup_coffee"], "pandan-americano": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "syrup_coffee"], "popcorn-latte": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "syrup_coffee"], "kasoy-latte": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "syrup_coffee"], "vanilla-brulee-latte": ["whipping_cream", "vanilla_syrup", "cup16", "coffee_beans", "ice"], "java-chip-frappuccino": ["choc_sauce", "coffee_beans", "frappease", "milk", "cup16", "ice", "choco_chips", "whipping_cream"], "smores-frappuccino": ["choc_sauce", "frappease", "ice", "milk", "cup16", "marshmallow", "whipping_cream"], "green-tea-matcha-frappe": ["matcha_powder", "vanilla_syrup", "frappease", "milk", "cup16", "ice", "whipping_cream"], "caramel-popcorn-frappuccino": ["salted_caramel_sauce", "frappease", "ice", "milk", "cup16", "popcorn", "whipping_cream"], "blueberry-soda": ["soda", "ice", "cup16", "stirrer"], "raspberry-soda": ["soda", "ice", "cup16", "stirrer"], "lychee-soda": ["soda", "ice", "cup16", "stirrer"], "mt-cookies-cream": ["black_tea", "mt_cookies", "milk_essence", "milk", "cup_milktea", "stirrer", "ice"], "mt-matcha": ["black_tea", "mt_matcha", "milk_essence", "milk", "cup_milktea", "stirrer", "ice"], "mt-winter-melon": ["black_tea", "mt_winter", "milk_essence", "milk", "cup_milktea", "stirrer", "ice"], "mt-mixed-berries": ["black_tea", "mt_berries", "milk_essence", "milk", "cup_milktea", "stirrer", "ice"], "mt-hazelnut": ["black_tea", "mt_hazelnut", "milk_essence", "milk", "cup_milktea", "stirrer", "ice"], "mt-vanilla": ["black_tea", "mt_vanilla", "milk_essence", "milk", "cup_milktea", "stirrer", "ice"], "mt-salted-caramel": ["black_tea", "mt_salted", "milk_essence", "milk", "cup_milktea", "stirrer", "ice"], "mt-cheesecake": ["black_tea", "mt_cheesecake", "milk_essence", "milk", "cup_milktea", "stirrer", "ice"], "classic-chocolate-chip": [], "chocolate-madness-cookie": [], "red-velvet-cream-cheese": [], "matcha-cashew": [], "biscoff-drip": [], "blueberry-cheesecake": [], "strawberry-cake": [], "chocolate-moist-cake": [], "ube-cake": [], "cloud-cake": [], "chocolate-cupcake": [], "cinnamon-sunday": [], "biscoff-bliss": [], "chocolate-madness-roll": [], "strawberry-streusel": [], "mini-classic": [], "mini-matcha": [], "mini-red-velvet": [], "mini-chocolate-madness": [], "mini-biscoff": []};
 var KEY='cookieproject.pos.v1';
 var AUTH_KEY='qookie.auth.v1',USER_KEY='qookie.auth.user';
 var LOGIN_EMAIL='Qookie',LOGIN_PASS='Qookie123';
@@ -653,6 +658,7 @@ var CATALOG=[
   {id:"mini-chocolate-madness",name:"Mini Chocolate Madness",cat:"minicookies",price:25,img:"assets/photos/cookies-chocolate.jpg",unit:"1 pc",desc:"Small bite cookie — Chocolate Madness."},
   {id:"mini-biscoff",name:"Mini Biscoff",cat:"minicookies",price:25,img:"assets/photos/cookies-bowl.jpg",unit:"1 pc",desc:"Small bite cookie — Biscoff."},
 ];
+var PASTRY_CATS=['cookies','cheesecake','cakes','cinnamon','minicookies'];
 var CAT_NAMES={coffee:'Coffee',noncoffee:'Non-Coffee',bestseller:'Best Seller',frappe:'Frappe',refresher:'Refresher',milktea:'Milktea',cookies:'Cookies',minicookies:'Small Bite Cookie',cheesecake:'Cheesecake',cakes:'Cakes',cinnamon:'Cinnamon Roll'};
 var DEFAULTS={
   products:[],orders:[],deleted:[],photos:[],seq:1,updatedAt:0,
@@ -783,7 +789,7 @@ function normalize(p){
     o.sku=String(o.sku||'');o.barcode=String(o.barcode||'');
     o.cost=num(o.cost);o.mrp=num(o.mrp);o.stockQty=o.stockQty!=null?Number(o.stockQty):null;
     o.lowStockAt=o.lowStockAt!=null?Number(o.lowStockAt):Number(s.shop&&s.shop.lowStock)||5;
-    o.trackStock=!!o.trackStock;o.active=o.active!==false;o.group=o.group||o.cat;
+    o.trackStock=o.trackStock!==undefined?!!o.trackStock:PASTRY_CATS.indexOf(o.cat)>-1;o.active=o.active!==false;o.group=o.group||o.cat;
     o.priceLists=Array.isArray(o.priceLists)?o.priceLists:[];o.history=Array.isArray(o.history)?o.history:[];
     return o;
   });
@@ -960,8 +966,9 @@ function ingOk(id){return state.inventory[id]!==false}
 function toggleIng(id){state.inventory[id]=!ingOk(id);save();renderStock();renderPOS()}
 function drinkAvail(p){
   var ids=DRINK_ING[p.id]||[];
-  if(!ids.length)return true;
-  return ids.every(ingOk);
+  if(ids.length)return ids.every(ingOk);
+  if(PASTRY_CATS.indexOf(p.cat)>-1&&p.trackStock&&p.stockQty!=null)return num(p.stockQty)>0;
+  return true;
 }
 function renderStock(){
   var keys=Object.keys(ING_NAMES),out=keys.filter(function(k){return !ingOk(k)}).length;
@@ -980,6 +987,12 @@ function renderStock(){
     }).join('');
   }).join(''):'<p class="muted">Nothing to buy — all ingredients are in stock.</p>';
   var cats=[{id:'all',name:'All'}].concat((state.categories||[]).filter(function(c){return c.id!=='all'}));
+  $('pastryStock').innerHTML=state.products.filter(function(p){return PASTRY_CATS.indexOf(p.cat)>-1&&p.active}).map(function(p){
+    var q=p.stockQty!=null?num(p.stockQty):0;
+    return '<div class="pastry-row"><span>'+esc(p.name)+(q<=0?' <span class="tag danger">Not Available</span>':'')+'</span>'+
+      '<button type="button" data-pastry="'+esc(p.id)+'" data-delta="-1">−</button><span class="qty">'+q+'</span>'+
+      '<button type="button" data-pastry="'+esc(p.id)+'" data-delta="1">+</button></div>';
+  }).join('')||'<p class="muted">No pastries.</p>';
   var prev=($('stockCats').querySelector('.on')||{}).dataset?$('stockCats').querySelector('.on').dataset.scat:'all';
   $('stockCats').innerHTML=cats.map(function(c){return '<button class="chip '+(prev===c.id?'on':'')+'" type="button" data-scat="'+esc(c.id)+'">'+esc(c.name)+'</button>'}).join('');
   var cat=($('stockCats').querySelector('.on')||{}).dataset||{};
@@ -1793,6 +1806,14 @@ document.addEventListener('click',function(e){
     else if(act==='drawer'){openDrawer()}
     else if(act==='clear'){cart=[];renderPOS();toast('Order cleared')}
     else if(act==='charge')startCharge();
+    return;
+  }
+  var ps=t.closest('[data-pastry]');
+  if(ps){
+    var pp=state.products.find(function(x){return x.id===ps.dataset.pastry});
+    if(pp){pp.trackStock=true;pp.stockQty=num((pp.stockQty||0)+Number(ps.dataset.delta));
+      state.stockLogs.unshift({ts:new Date().toISOString(),name:pp.name,delta:Number(ps.dataset.delta),reason:'Stock count',by:currentUserId});
+      audit('stock adjust',pp.name+' '+(Number(ps.dataset.delta)>0?'+':'')+ps.dataset.delta);save();renderStock();renderPOS();}
     return;
   }
   var ing=t.closest('[data-ing]');if(ing){toggleIng(ing.dataset.ing);return}
