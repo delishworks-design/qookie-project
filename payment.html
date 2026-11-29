@@ -9,7 +9,7 @@
   :root{--bg:#F6EFE5;--paper:#FFFDF9;--ink:#2A1B12;--muted:#8A7462;--line:#E8DED1;--accent:#C98E52}
   *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
   button,a{font:inherit;color:inherit}[hidden]{display:none!important}
-  .bar{background:var(--ink);color:#FFFDF9;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .bar{position:sticky;top:0;z-index:20;background:var(--ink);color:#FFFDF9;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
   .bar b{font-size:24px;letter-spacing:-.04em}
   .bar small{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#C9B7A4}
   .bar .spacer{flex:1}
@@ -66,7 +66,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-11-29-2000';
+var BUILD='v2026-11-29-2110';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}}).catch(function(){});
 var RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
 var $=function(id){return document.getElementById(id)};

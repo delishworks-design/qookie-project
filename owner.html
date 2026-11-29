@@ -9,7 +9,7 @@
   :root{--bg:#F6EFE5;--paper:#FFFDF9;--ink:#2A1B12;--muted:#8A7462;--line:#E8DED1;--accent:#C98E52;--ok:#5A7A4A;--danger:#A33A3A;--info:#3B6E8C}
   *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
   button,input{font:inherit;color:inherit}[hidden]{display:none!important}
-  .bar{background:linear-gradient(135deg,#2A1B12,#4A3224);color:#FFFDF9;padding:16px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 4px 18px rgba(42,27,18,.2)}
+  .bar{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#2A1B12,#4A3224);color:#FFFDF9;padding:16px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 4px 18px rgba(42,27,18,.2)}
   .bar b{font-size:24px;letter-spacing:-.04em}.bar small{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#C9B7A4}
   .bar .spacer{flex:1}.bar .tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 12px;color:#E8DACA}
   main{max-width:1200px;margin:0 auto;padding:22px 16px 70px}
@@ -81,7 +81,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-11-29-2000',RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
+var BUILD='v2026-11-29-2110',RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}}).catch(function(){});
 var $=function(id){return document.getElementById(id)};
 function money(n){n=Number(n)||0;return '₱'+n.toLocaleString('en-PH',{minimumFractionDigits:0,maximumFractionDigits:2})}
