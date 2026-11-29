@@ -9,9 +9,9 @@
   :root{--bg:#F6EFE5;--paper:#FFFDF9;--ink:#2A1B12;--muted:#8A7462;--line:#E8DED1;--accent:#C98E52;--ok:#5A7A4A;--danger:#A33A3A;--info:#3B6E8C}
   *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
   button,input{font:inherit;color:inherit}[hidden]{display:none!important}
-  .bar{background:var(--ink);color:#FFFDF9;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .bar{background:linear-gradient(135deg,#2A1B12,#4A3224);color:#FFFDF9;padding:16px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 4px 18px rgba(42,27,18,.2)}
   .bar b{font-size:24px;letter-spacing:-.04em}.bar small{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#C9B7A4}
-  .bar .spacer{flex:1}.bar a,.bar button{font-size:12px;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;border:1px solid rgba(255,255,255,.35);background:transparent;color:#FFFDF9;border-radius:999px;padding:8px 14px;cursor:pointer}
+  .bar .spacer{flex:1}.bar .tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 12px;color:#E8DACA}
   main{max-width:1200px;margin:0 auto;padding:22px 16px 70px}
   .head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
   .head h1{font-size:28px;letter-spacing:-.04em;margin:0}.head .spacer{flex:1}
@@ -41,6 +41,12 @@
   #login input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:9px;padding:0 12px;margin-bottom:10px;font-size:15px}
   #login button{width:100%;min-height:52px;border:0;border-radius:9px;background:var(--ink);color:#FFFDF9;font-weight:700;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
   #loginErr{color:var(--danger);font-size:12px;margin-bottom:10px}
+  .owner-dock{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:30;display:flex;gap:6px;background:var(--ink);padding:8px 12px;border-radius:999px;box-shadow:0 10px 30px rgba(42,27,18,.35)}
+  .owner-dock button{min-width:74px;min-height:56px;border:0;border-radius:14px;background:transparent;color:#FFFDF9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+  .owner-dock button:hover{background:rgba(255,255,255,.12)}
+  .owner-dock button i{font-style:normal;font-size:19px;line-height:1}
+  .owner-dock button span{font-size:10px;text-transform:uppercase;letter-spacing:.07em}
+  @media print{body{background:#fff}.bar,.owner-dock,#toast,#login{display:none!important}main{padding:0}.card,.kpi{break-inside:avoid}}
   #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#FFFDF9;padding:10px 18px;border-radius:999px;font-size:13px;z-index:60}
   @media(max-width:760px){.grid{grid-template-columns:1fr}}
 </style>
@@ -54,7 +60,7 @@
   <button id="loginBtn" type="button">Sign in</button>
 </div></div>
 <div id="app" hidden>
-  <div class="bar"><b>KAPEtid</b><small>Owner</small><span class="spacer"></span><span id="status" style="font-size:11px"></span><a href="index.html">Counter</a><a href="barista.html">Barista</a><a href="payment.html">Payment</a><button id="refresh" type="button">Refresh</button><button id="logout" type="button">Log out</button></div>
+  <div class="bar"><b>KAPEtid</b><small>Owner</small><span class="spacer"></span><span id="status" style="font-size:11px"></span></div>
   <main>
     <div class="head"><h1>CEO Overview</h1><span class="spacer"></span><span class="muted" id="asOf"></span></div>
     <div class="kpis" id="kpis"></div>
@@ -66,11 +72,16 @@
     </div>
   </main>
 </div>
+<div class="owner-dock">
+  <button id="dockRefresh" type="button"><i>↻</i><span>Refresh</span></button>
+  <button id="dockPrint" type="button"><i>⎙</i><span>Print</span></button>
+  <button id="dockLogout" type="button"><i>⏻</i><span>Log out</span></button>
+</div>
 <div id="toast" hidden></div>
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-11-29-1935',RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
+var BUILD='v2026-11-29-2000',RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}}).catch(function(){});
 var $=function(id){return document.getElementById(id)};
 function money(n){n=Number(n)||0;return '₱'+n.toLocaleString('en-PH',{minimumFractionDigits:0,maximumFractionDigits:2})}
@@ -84,8 +95,9 @@ function login(){
 }
 $('loginBtn').addEventListener('click',login);
 $('pass').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
-$('logout').addEventListener('click',function(){sessionStorage.removeItem('qookie.owner');$('app').hidden=true;$('login').hidden=false});
-$('refresh').addEventListener('click',function(){load();toast('Refreshed')});
+$('dockLogout').addEventListener('click',function(){sessionStorage.removeItem('qookie.owner');$('app').hidden=true;$('login').hidden=false});
+$('dockRefresh').addEventListener('click',function(){load();toast('Refreshed')});
+$('dockPrint').addEventListener('click',function(){window.print()});
 function valid(o){return ['void','refunded'].indexOf(o.status||'done')===-1}
 function dayKey(ts){return new Date(ts).toDateString()}
 function amount(o){return Number(o.total)||0}
