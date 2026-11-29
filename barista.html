@@ -100,7 +100,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-11-29-1135';
+var BUILD='v2026-11-29-1215';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.build&&j.build!==BUILD){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}
 }).catch(function(){});
@@ -759,7 +759,7 @@ function drinkAvail(id){
   var ids=DRINK_ING[id]||[];
   if(ids.length)return ids.every(function(k){return inventory[k]!==false});
   var cp=cloudProducts.find(function(x){return String(x.id)===String(id)});
-  if(cp&&cp.trackStock&&cp.stockQty!=null)return Number(cp.stockQty)>0;
+  if(cp&&cp.stockQty!=null)return Number(cp.stockQty)>0;
   return true;
 }
 function showRecipe(id){

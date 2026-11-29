@@ -161,6 +161,7 @@
   .pastry-row button{width:42px;height:42px;border:1px solid var(--line);background:var(--paper);border-radius:8px;font-size:18px}
   .pastry-row .qty{font-weight:700;min-width:44px;text-align:center}
   .group-h{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
+  .shop-qty{width:62px;min-height:38px;text-align:center;padding:4px}
   .shop-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
   .shop-item button{min-height:42px}
   .ing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -217,6 +218,17 @@
     .queue-row .items{font-size:14px}
     .card-stat b{font-size:32px}
   }
+  #view-cash .cash-panel{margin-bottom:0;padding:12px}
+  #view-cash .cash-panel h3{font-size:16px;margin-bottom:8px}
+  .cash-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+  .cash-stats div{border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;background:var(--bg)}
+  .cash-stats span{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .cash-stats b{display:block;font-size:18px;font-variant-numeric:tabular-nums;margin-top:2px}
+  .cash-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .cash-row input{flex:1;min-width:110px;min-height:42px}
+  .cash-row .btn{min-height:42px;padding:0 12px;font-size:11px}
+  .cash-log{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding:8px 0}
+  @media(max-width:599px){.cash-stats{grid-template-columns:1fr 1fr}}
   @media print{
     body{background:#fff}
     #app,#toast,.overlay{display:none!important}
@@ -244,7 +256,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-11-29-1135';window.__BUILD=BUILD;
+  var BUILD='v2026-11-29-1215';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -664,7 +676,7 @@ var CAT_NAMES={coffee:'Coffee',noncoffee:'Non-Coffee',bestseller:'Best Seller',f
 var DEFAULTS={
   products:[],orders:[],deleted:[],photos:[],seq:1,updatedAt:0,
   categories:Object.keys(CAT_NAMES).map(function(k){return {id:k,name:CAT_NAMES[k]}}),
-  customers:[],tickets:[],cashSessions:[],stockLogs:[],audit:[],inventory:{},shopping:{},
+  customers:[],tickets:[],cashSessions:[],stockLogs:[],audit:[],inventory:{},shopping:{},shoppingQty:{},
   users:[{id:'u-admin',name:'Owner',login:'Qookie',pass:'Qookie123',role:'admin',active:true}],
   shop:{name:'KAPEtid',header:'cookies & coffee',footer:'',thanks:'Thank you!',logo:'',taxOn:false,taxRate:0,lowStock:5},
   settings:{}
@@ -790,7 +802,7 @@ function normalize(p){
     o.sku=String(o.sku||'');o.barcode=String(o.barcode||'');
     o.cost=num(o.cost);o.mrp=num(o.mrp);o.stockQty=o.stockQty!=null?Number(o.stockQty):null;
     o.lowStockAt=o.lowStockAt!=null?Number(o.lowStockAt):Number(s.shop&&s.shop.lowStock)||5;
-    o.trackStock=o.trackStock!==undefined?!!o.trackStock:PASTRY_CATS.indexOf(o.cat)>-1;o.active=o.active!==false;o.group=o.group||o.cat;
+    o.trackStock=PASTRY_CATS.indexOf(o.cat)>-1?true:(o.trackStock!==undefined?!!o.trackStock:false);o.active=o.active!==false;o.group=o.group||o.cat;
     o.priceLists=Array.isArray(o.priceLists)?o.priceLists:[];o.history=Array.isArray(o.history)?o.history:[];
     return o;
   });
@@ -803,6 +815,7 @@ function normalize(p){
   s.settings=Object.assign({},d.settings,s.settings||{});
   s.inventory=(p.inventory&&typeof p.inventory==='object')?p.inventory:{};
   s.shopping=(p.shopping&&typeof p.shopping==='object')?p.shopping:{};
+  s.shoppingQty=(p.shoppingQty&&typeof p.shoppingQty==='object')?p.shoppingQty:{};
   s.seq=Number.isFinite(+p.seq)?+p.seq:1;
   s.updatedAt=Number.isFinite(+p.updatedAt)?+p.updatedAt:0;
   s.seq=Math.max(s.seq,s.orders.reduce(function(m,o){return Math.max(m,Number(o.id)||0)},0)+1);
@@ -969,7 +982,7 @@ function toggleIng(id){state.inventory[id]=!ingOk(id);save();renderStock();rende
 function drinkAvail(p){
   var ids=DRINK_ING[p.id]||[];
   if(ids.length)return ids.every(ingOk);
-  if(PASTRY_CATS.indexOf(p.cat)>-1&&p.trackStock&&p.stockQty!=null)return num(p.stockQty)>0;
+  if(PASTRY_CATS.indexOf(p.cat)>-1&&p.stockQty!=null)return num(p.stockQty)>0;
   return true;
 }
 function renderStock(){
@@ -982,9 +995,14 @@ function renderStock(){
     }).join('')+'</div>';
   }).join('');
   $('shopCount').textContent=out+' TO BUY';
-  var est=outKeys.reduce(function(a,k){return a+(ING_PRICE[k]||0)},0);
-  $('shopList').innerHTML=out?'<div class="tiny" style="margin-bottom:8px">Estimated market price · ₱'+est.toLocaleString('en-PH')+'</div>'+outKeys.map(function(k){
-      return '<div class="shop-item"><span style="flex:1">'+esc(ING_NAMES[k])+' <span class="tiny">≈ ₱'+(ING_PRICE[k]||0)+'</span></span><button class="btn sm primary" type="button" data-ing="'+esc(k)+'">Bought ✓</button></div>';
+  var usage={};Object.keys(DRINK_ING).forEach(function(id){DRINK_ING[id].forEach(function(k){usage[k]=(usage[k]||0)+1})});
+  function sug(k){return Math.max(1,Math.min(5,Math.ceil((usage[k]||1)/2)))}
+  function qty(k){return state.shoppingQty[k]!=null?num(state.shoppingQty[k]):sug(k)}
+  var est=outKeys.reduce(function(a,k){return a+qty(k)*(ING_PRICE[k]||0)},0);
+  $('shopList').innerHTML=out?'<div class="cash-row" style="justify-content:space-between"><span class="tiny">Estimated market price · ₱'+est.toLocaleString('en-PH')+'</span><button class="btn sm" type="button" data-act="estimate-qty">Compute qty</button></div>'+outKeys.map(function(k){
+      return '<div class="shop-item"><span style="flex:1">'+esc(ING_NAMES[k])+' <span class="tiny">≈ ₱'+(ING_PRICE[k]||0)+'</span></span>'+
+        '<input class="shop-qty" type="number" min="1" step="1" value="'+qty(k)+'" data-qty="'+esc(k)+'" aria-label="Quantity for '+esc(ING_NAMES[k])+'">'+
+        '<button class="btn sm primary" type="button" data-ing="'+esc(k)+'">Bought ✓</button></div>';
     }).join('')+'<div class="btn-row" style="margin-top:12px"><button class="btn primary" type="button" data-act="buy-all">Mark all bought</button></div>':
     '<p class="muted">Nothing to buy — all ingredients are available.</p>';
   var cats=[{id:'all',name:'All'}].concat((state.categories||[]).filter(function(c){return c.id!=='all'}));
@@ -1261,16 +1279,15 @@ function renderCash(){
   var s=activeSession();
   $('cashSessionTag').textContent=s?'Session open':'No open session';
   if(!s){
-    $('cashSessionCard').innerHTML='<div class="panel"><h3>Start a cash session</h3><div class="form-row"><div><label>Starting cash ₱</label><input id="startCash" type="number" min="0" step="0.25" value="0"></div></div><button class="btn primary" id="startSessionBtn" type="button">Open drawer / start shift</button></div>';
+    $('cashSessionCard').innerHTML='<div class="panel cash-panel"><h3>Start shift</h3><div class="cash-row"><input id="startCash" type="number" min="0" step="0.25" value="0" placeholder="Starting cash"><button class="btn primary" id="startSessionBtn" type="button">Open drawer</button></div></div>';
     return;
   }
-  var exp=expectedCash(s);
-  $('cashSessionCard').innerHTML=
-    '<div class="panel"><h3>Open session · '+new Date(s.openedAt).toLocaleString('en-PH')+'</h3>'+
-    '<div class="grid3"><div class="card-stat"><span>Starting cash</span><b>'+money(s.startingCash)+'</b></div><div class="card-stat"><span>Cash in</span><b>'+money((s.cashIn||[]).reduce(function(a,x){return a+num(x.amount)},0))+'</b></div><div class="card-stat"><span>Cash out</span><b>'+money((s.cashOut||[]).reduce(function(a,x){return a+num(x.amount)},0))+'</b></div><div class="card-stat"><span>Expected cash</span><b>'+money(exp)+'</b></div></div></div>'+
-    '<div class="panel"><h3>Cash movements</h3><div class="form-row"><input id="cashAmt" type="number" min="0" step="0.25" placeholder="Amount"><input id="cashReason" placeholder="Reason"><button class="btn" id="cashInBtn" type="button">Cash in</button><button class="btn" id="cashOutBtn" type="button">Cash out</button></div>'+
-    (s.cashIn.concat(s.cashOut).map(function(x){return '<div class="tiny">'+new Date(x.ts).toLocaleTimeString('en-PH')+' · '+esc(x.type)+' '+money(x.amount)+' · '+esc(x.reason||'')+'</div>'}).join('')||'<p class="tiny muted">No movements.</p>')+'</div>'+
-    '<div class="panel"><h3>Close shift</h3><div class="form-row"><div><label>Counted cash ₱</label><input id="countedCash" type="number" min="0" step="0.25"></div></div><div class="btn-row"><button class="btn" id="xReportBtn2" type="button">X report</button><button class="btn dark" id="closeSessionBtn" type="button">Close &amp; print Z report</button></div></div>';
+  var exp=expectedCash(s),inn=(s.cashIn||[]).reduce(function(a,x){return a+num(x.amount)},0),out=(s.cashOut||[]).reduce(function(a,x){return a+num(x.amount)},0);
+  $('cashSessionCard').innerHTML='<div class="panel cash-panel">'+
+    '<div class="cash-stats"><div><span>Opening</span><b>'+money(s.startingCash)+'</b></div><div><span>In</span><b>'+money(inn)+'</b></div><div><span>Out</span><b>'+money(out)+'</b></div><div><span>Expected</span><b>'+money(exp)+'</b></div></div>'+
+    '<div class="cash-row"><input id="cashAmt" type="number" min="0" step="0.25" placeholder="Amount"><input id="cashReason" placeholder="Reason"><button class="btn" id="cashInBtn" type="button">Cash in</button><button class="btn" id="cashOutBtn" type="button">Cash out</button></div>'+
+    '<div class="cash-log">'+(s.cashIn.concat(s.cashOut).slice(-4).map(function(x){return '<span>'+new Date(x.ts).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})+' '+esc(x.type)+' '+money(x.amount)+'</span>'}).join('')||'<span class="muted">No movements</span>')+'</div>'+
+    '<div class="cash-row"><input id="countedCash" type="number" min="0" step="0.25" placeholder="Counted cash"><button class="btn" id="xReportBtn2" type="button">X report</button><button class="btn dark" id="closeSessionBtn" type="button">Close / Z</button></div></div>';
 }
 function cashMove(type){
   var s=activeSession();if(!s)return;
@@ -1752,6 +1769,10 @@ on('addUserBtn','click',function(){
   $('newUserName').value='';$('newUserLogin').value='';$('newUserPass').value='';
   save();renderSettings();toast('User added');
 });
+on('shopList','change',function(e){
+  var el=e.target.closest('[data-qty]');if(!el)return;
+  state.shoppingQty[el.dataset.qty]=Math.max(1,Number(el.value)||1);save();renderStock();
+});
 on('drawerOnSale','change',function(){state.settings.drawerOnSale=$('drawerOnSale').checked;save();toast('Drawer setting saved')});
 on('syncConnect','click',function(){connectSync(true)});
 on('syncNow','click',function(){connectSync(true)});
@@ -1817,6 +1838,7 @@ document.addEventListener('click',function(e){
       audit('stock adjust',pp.name+' '+(Number(ps.dataset.delta)>0?'+':'')+ps.dataset.delta);save();renderStock();renderPOS();}
     return;
   }
+  var eq=t.closest('[data-act="estimate-qty"]');if(eq){Object.keys(ING_NAMES).forEach(function(k){delete state.shoppingQty[k]});save();renderStock();toast('Quantities estimated from recipe usage');return}
   var ba=t.closest('[data-act="buy-all"]');if(ba){Object.keys(ING_NAMES).forEach(function(k){state.inventory[k]=true});save();renderStock();renderPOS();toast('All marked bought');return}
   var ing=t.closest('[data-ing]');if(ing){toggleIng(ing.dataset.ing);return}
   var scat=t.closest('[data-scat]');if(scat){[].forEach.call($('stockCats').querySelectorAll('.chip'),function(x){x.classList.toggle('on',x===scat)});renderStock();return}
