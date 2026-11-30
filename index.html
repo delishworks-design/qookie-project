@@ -256,7 +256,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-11-30-1620';window.__BUILD=BUILD;
+  var BUILD='v2026-11-30-1855';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -1587,15 +1587,16 @@ function splitAtAmount(){
   splitTicket(move,'Split ticket B');cart=keep;ticket.id=null;ticket.name='Split ticket A';
   save();closeModal('splitOverlay');renderPOS();toast('Order split');
 }
+function setVal(id,val){var el=$(id);if(el&&document.activeElement!==el)el.value=val==null?'':val}
 function renderSettings(){
   var sh=state.shop;
-  $('setShopName').value=sh.name||'';$('setHeader').value=sh.header||'';$('setFooter').value=sh.footer||'';$('setThanks').value=sh.thanks||'';$('setLogo').value=sh.logo||'';$('setLowStock').value=sh.lowStock||5;
-  $('setTaxOn').checked=!!sh.taxOn;$('setTaxRate').value=sh.taxRate||0;
-  $('syncRepo').value=syncRepo;$('syncToken').value=syncToken;
+  setVal('setShopName',sh.name||'');setVal('setHeader',sh.header||'');setVal('setFooter',sh.footer||'');setVal('setThanks',sh.thanks||'');setVal('setLogo',sh.logo||'');setVal('setLowStock',sh.lowStock||5);
+  $('setTaxOn').checked=!!sh.taxOn;setVal('setTaxRate',sh.taxRate||0);
+  setVal('syncRepo',syncRepo);setVal('syncToken',syncToken);
   $('drawerOnSale').checked=!!(state.settings&&state.settings.drawerOnSale);
-  $('gcashNumber').value=(state.settings&&state.settings.gcashNumber)||'';
-  $('wifiSsid').value=(state.settings&&state.settings.wifiSsid)||'';
-  $('wifiPass').value=(state.settings&&state.settings.wifiPass)||'';
+  setVal('gcashNumber',(state.settings&&state.settings.gcashNumber)||'');
+  setVal('wifiSsid',(state.settings&&state.settings.wifiSsid)||'');
+  setVal('wifiPass',(state.settings&&state.settings.wifiPass)||'');
   ['gcash','wifi'].forEach(function(k){
     var img=$(k+'QrPreview'),src=(state.settings&&state.settings[k+'Qr'])||'';
     img.src=src;img.style.display=src?'block':'none';
