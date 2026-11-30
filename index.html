@@ -256,7 +256,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-11-30-1925';window.__BUILD=BUILD;
+  var BUILD='v2026-11-30-2150';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -643,6 +643,7 @@ var SB_TOPIC='realtime:qookie-orders';
 var SB_QKU='b74f06cf-0b89-4af2-9b5a-bc9d62d0bd53',SB_QREF='m4kydkh7qwbe';
 var sbAt='',sbAtExp=0;
 var CATALOG=[
+  {id:"chicharon",name:"Chicharon",cat:"snacks",price:120,img:"assets/photos/cookies-bowl.jpg",unit:"1 pack",desc:"Crispy fried pork rind."},
   {id:"americano",name:"Americano",cat:"coffee",price:90,alt:110,img:"assets/photos/coffee-iced.jpg",unit:"",desc:"Espresso and water. Clean and strong."},
   {id:"cappuccino",name:"Cappuccino",cat:"coffee",price:100,alt:120,img:"assets/photos/coffee-latte.jpg",unit:"",desc:"Espresso, steamed milk, and thick foam."},
   {id:"cafe-mocha",name:"Café Mocha",cat:"coffee",price:120,alt:140,img:"assets/photos/coffee-latte.jpg",unit:"",desc:"Espresso, chocolate, and steamed milk."},
@@ -697,7 +698,7 @@ var CATALOG=[
   {id:"mini-biscoff",name:"Mini Biscoff",cat:"minicookies",price:25,img:"assets/photos/cookies-bowl.jpg",unit:"1 pc",desc:"Small bite cookie — Biscoff."},
 ];
 var PASTRY_CATS=['cookies','cheesecake','cakes','cinnamon','minicookies'];
-var CAT_NAMES={coffee:'Coffee',noncoffee:'Non-Coffee',bestseller:'Best Seller',frappe:'Frappe',refresher:'Refresher',milktea:'Milktea',cookies:'Cookies',minicookies:'Small Bite Cookie',cheesecake:'Cheesecake',cakes:'Cakes',cinnamon:'Cinnamon Roll'};
+var CAT_NAMES={coffee:'Coffee',noncoffee:'Non-Coffee',bestseller:'Best Seller',frappe:'Frappe',refresher:'Refresher',milktea:'Milktea',cookies:'Cookies',minicookies:'Small Bite Cookie',cheesecake:'Cheesecake',cakes:'Cakes',cinnamon:'Cinnamon Roll',snacks:'Snacks'};
 var DEFAULTS={
   products:[],orders:[],deleted:[],photos:[],seq:1,updatedAt:0,
   categories:Object.keys(CAT_NAMES).map(function(k){return {id:k,name:CAT_NAMES[k]}}),
@@ -995,6 +996,7 @@ function artFor(p){
 }
 function productLabel(p){return p.unit||''}
 function renderCats(){
+  Object.keys(CAT_NAMES).forEach(function(id){if(!(state.categories||[]).some(function(c){return String(c.id)===id}))state.categories.push({id:id,name:CAT_NAMES[id]})});
   var cats=[{id:'all',name:'All'}].concat((state.categories||[]).filter(function(c){return c.id!=='all'}));
   $('catStrip').innerHTML=cats.map(function(c){return '<button class="chip '+(activeCat===c.id?'on':'')+'" type="button" data-cat="'+esc(c.id)+'">'+esc(c.name)+'</button>'}).join('');
 }
