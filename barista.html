@@ -48,6 +48,11 @@
   .rlist{display:flex;flex-wrap:wrap;gap:6px}
   .rlist button{min-height:36px;padding:0 10px;border:1px solid var(--line);background:var(--paper);border-radius:8px;font-size:12px}
   .rlist button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--paper));font-weight:700}
+.barista-alert{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:50;width:min(92vw,620px);background:#2A1B12;color:#FFFDF9;border:2px solid var(--accent);border-radius:14px;padding:14px 16px;box-shadow:0 14px 34px rgba(42,27,18,.35)}
+.barista-alert b{font-size:20px;color:var(--accent)}
+.barista-alert p{font-size:13px;margin:6px 0 10px}
+.barista-alert button{min-height:40px;padding:0 14px;border:1px solid rgba(255,255,255,.35);border-radius:9px;background:transparent;color:#fff;font-size:12px;text-transform:uppercase;font-weight:700;cursor:pointer}
+.barista-alert button.go{background:var(--accent);border-color:var(--accent)}
   #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#FFFDF9;padding:10px 18px;border-radius:999px;font-size:13px;z-index:60}
   @media(min-width:600px){
     body{font-size:15px}
@@ -69,6 +74,12 @@
 </head>
 <body>
 <div class="bar"><b>KAPEtid</b><small>Barista</small><span class="spacer"></span><span id="clock" style="font-size:12px"></span><a class="pill" href="index.html" style="background:transparent;border:1px solid rgba(255,255,255,.35);text-decoration:none">Counter</a><button class="pill" id="refresh" type="button">Refresh</button></div>
+<div class="barista-alert" id="baristaAlert" hidden>
+  <b>NEW ORDER <span id="baNum"></span></b>
+  <p id="baItems"></p>
+  <button class="go" id="baView" type="button">View</button>
+  <button id="baDismiss" type="button">Dismiss</button>
+</div>
 <main>
   <div class="col">
     <div class="tabs" id="tabs">
@@ -100,7 +111,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-11-30-2150';
+var BUILD='v2026-11-30-2205';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.build&&j.build!==BUILD){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}
 }).catch(function(){});
@@ -111,11 +122,25 @@ var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI
 var SB_QKU='b74f06cf-0b89-4af2-9b5a-bc9d62d0bd53',SB_QREF='m4kydkh7qwbe';
 var SB_WS='wss://vggaswbjsmyvfheofnnj.supabase.co/realtime/v1/websocket?apikey='+encodeURIComponent(SB_KEY)+'&vsn=1.0.0',SB_TOPIC='realtime:qookie-orders',rt=null;
 function rtRaw(ev,payload,ref){try{rt.send(JSON.stringify({topic:SB_TOPIC,event:ev,payload:payload,ref:ref,join_ref:'1'}))}catch(e){}}
+function baristaBeep(){try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var ac=new C(),t=ac.currentTime;[0,.22].forEach(function(d){var o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(880,t+d);g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.3,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.16);o.connect(g);g.connect(ac.destination);o.start(t+d);o.stop(t+d+.18)});setTimeout(function(){ac.close()},1000)}catch(e){}try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}
+function showBaristaAlert(o){
+  $('baNum').textContent='#'+String(o.id).padStart(3,'0');
+  $('baItems').textContent=(o.items||[]).map(function(i){return i.name+' x '+i.qty}).join(', ')||'';
+  $('baristaAlert').hidden=false;baristaBeep();
+  clearTimeout(showBaristaAlert.timer);
+  showBaristaAlert.timer=setTimeout(function(){$('baristaAlert').hidden=true},45000);
+}
 function upsertOrder(o){
   if(!o||!o.uid)return;
   var i=orders.findIndex(function(x){return String(x.uid)===String(o.uid)});
+  var isNew=i<0;
   if(i>-1)orders[i]=o;else orders.unshift(o);
   orders.sort(function(a,b){return new Date(b.ts||0)-new Date(a.ts||0)});
+  if(isNew){
+    tab='new';
+    [].forEach.call(document.querySelectorAll('#tabs .tab'),function(b){b.classList.toggle('on',b.dataset.tab==='new')});
+    showBaristaAlert(o);
+  }
   render();
 }
 function rtConnect(){
@@ -802,6 +827,8 @@ $('tabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab
 $('chips').addEventListener('click',function(e){var b=e.target.closest('[data-cat]');if(!b)return;recipeCat=b.dataset.cat;[].forEach.call(this.querySelectorAll('.chip'),function(x){x.classList.toggle('on',x===b)});renderRecipes()});
 $('rlist').addEventListener('click',function(e){var b=e.target.closest('[data-recipe]');if(b)showRecipe(b.dataset.recipe)});
 $('recipeSearch').addEventListener('input',renderRecipes);
+$('baDismiss').addEventListener('click',function(){$('baristaAlert').hidden=true});
+$('baView').addEventListener('click',function(){$('baristaAlert').hidden=true;window.scrollTo({top:0,behavior:'smooth'})});
 $('refresh').addEventListener('click',function(){load();toast('Refreshed')});
 $('orders').addEventListener('click',function(e){
   var b=e.target.closest('[data-act]');if(!b)return;
@@ -818,7 +845,7 @@ $('orders').addEventListener('click',function(e){
 setInterval(function(){
   var c=$('clock');if(c)c.textContent=new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
 },1000);
-setInterval(load,3000);rtConnect();
+setInterval(load,3000);rtConnect();document.addEventListener('visibilitychange',function(){if(!document.hidden){load();if(rt&&rt.readyState===3){try{rt.close()}catch(e){}}}});
 renderRecipes();load();
 })();
 </script>
