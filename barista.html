@@ -100,7 +100,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-11-30-1855';
+var BUILD='v2026-11-30-1925';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.build&&j.build!==BUILD){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}
 }).catch(function(){});
@@ -109,6 +109,31 @@ var SHOP_GROUPS={"COFFEE & POWDERS": ["coffee_beans", "matcha_powder", "ube_powd
 var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "cup22"], "cappuccino": ["milk", "coffee_beans", "cup12", "cup16", "ice", "cup22"], "cafe-mocha": ["milk", "coffee_beans", "choc_sauce", "cup12", "cup16", "ice", "cup22"], "hazelnut-mocha": ["milk", "coffee_beans", "choc_sauce", "hazelnut_syrup", "cup12", "cup16", "ice", "cup22"], "salted-caramel-latte": ["milk", "coffee_beans", "salted_caramel_sauce", "cup12", "cup16", "ice", "cup22"], "caramel-macchiato": ["milk", "coffee_beans", "caramel_sauce", "vanilla_syrup", "cup12", "cup16"], "spanish-latte": ["milk", "coffee_beans", "condensed_milk", "cup12", "cup16", "creamy_vanilla", "ice"], "dirty-matcha-latte": ["milk", "matcha_powder", "water", "ice", "cup16", "coffee_beans", "white_choc_sauce", "condensed_milk"], "toffee-nut": ["coffee_beans", "milk", "sugar", "cup12", "stirrer"], "biscoff-latte": ["coffee_beans", "cream_cheese", "biscoff_sauce", "cup16", "ice"], "signature-hot-chocolate": ["milk", "choc_sauce", "cup12", "cup16"], "green-tea-matcha-latte": ["milk", "matcha_powder", "water", "cup12", "white_choc_sauce", "condensed_milk", "cup16", "ice"], "butterscotch-latte": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "butterscotch_syrup"], "pandan-americano": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "pandan_syrup"], "popcorn-latte": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "caramel_sauce"], "kasoy-latte": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "kasoy_syrup"], "vanilla-brulee-latte": ["whipping_cream", "vanilla_syrup", "cup16", "coffee_beans", "ice"], "java-chip-frappuccino": ["choc_sauce", "coffee_beans", "frappease", "milk", "cup16", "ice", "choco_chips", "whipping_cream"], "smores-frappuccino": ["choc_sauce", "frappease", "ice", "milk", "cup16", "marshmallow", "whipping_cream"], "green-tea-matcha-frappe": ["matcha_powder", "vanilla_syrup", "frappease", "milk", "cup16", "ice", "whipping_cream"], "caramel-popcorn-frappuccino": ["salted_caramel_sauce", "frappease", "ice", "milk", "cup16", "popcorn", "whipping_cream"], "blueberry-soda": ["soda", "ice", "cup16", "stirrer"], "raspberry-soda": ["soda", "ice", "cup16", "stirrer"], "lychee-soda": ["soda", "ice", "cup16", "stirrer"], "mt-cookies-cream": ["black_tea", "mt_cookies", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-matcha": ["black_tea", "mt_matcha", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-winter-melon": ["black_tea", "mt_winter", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-mixed-berries": ["mixed_berries_syrup", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-hazelnut": ["hazelnut_syrup", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-vanilla": ["vanilla_syrup", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-salted-caramel": ["black_tea", "mt_salted", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-cheesecake": ["black_tea", "mt_cheesecake", "milk_essence", "cup_milktea", "stirrer", "ice"], "classic-chocolate-chip": [], "chocolate-madness-cookie": [], "red-velvet-cream-cheese": [], "matcha-cashew": [], "biscoff-drip": [], "blueberry-cheesecake": [], "strawberry-cake": [], "chocolate-moist-cake": [], "ube-cake": [], "cloud-cake": [], "chocolate-cupcake": [], "cinnamon-sunday": [], "biscoff-bliss": [], "chocolate-madness-roll": [], "strawberry-streusel": [], "mini-classic": [], "mini-matcha": [], "mini-red-velvet": [], "mini-chocolate-madness": [], "mini-biscoff": []};
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZnZ2Fzd2Jqc215dmZoZW9mbm5qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE2MzU5MDgsImV4cCI6MjEwNzIxMTkwOH0.5iV_nWSia3LaKSjTqoQtb8e3ZcAvJd8K3Vhg8b9Dwx4';
 var SB_QKU='b74f06cf-0b89-4af2-9b5a-bc9d62d0bd53',SB_QREF='m4kydkh7qwbe';
+var SB_WS='wss://vggaswbjsmyvfheofnnj.supabase.co/realtime/v1/websocket?apikey='+encodeURIComponent(SB_KEY)+'&vsn=1.0.0',SB_TOPIC='realtime:qookie-orders',rt=null;
+function rtRaw(ev,payload,ref){try{rt.send(JSON.stringify({topic:SB_TOPIC,event:ev,payload:payload,ref:ref,join_ref:'1'}))}catch(e){}}
+function upsertOrder(o){
+  if(!o||!o.uid)return;
+  var i=orders.findIndex(function(x){return String(x.uid)===String(o.uid)});
+  if(i>-1)orders[i]=o;else orders.unshift(o);
+  orders.sort(function(a,b){return new Date(b.ts||0)-new Date(a.ts||0)});
+  render();
+}
+function rtConnect(){
+  if(rt)return;
+  try{rt=new WebSocket(SB_WS)}catch(e){return}
+  rt.onopen=function(){rtRaw('phx_join',{config:{broadcast:{self:false}}},'1')};
+  rt.onmessage=function(ev){try{
+    var m=JSON.parse(ev.data);
+    if(m.event==='broadcast'&&m.payload){
+      var p=m.payload.payload||{};
+      if(m.payload.event==='order')upsertOrder(p);
+      else if(m.payload.event==='status'&&p.uid){statuses[String(p.uid)]={status:p.status,statusAt:p.statusAt};render()}
+    }
+  }catch(e){}};
+  rt.onclose=function(){rt=null;setTimeout(rtConnect,4000)};
+  rt.onerror=function(){try{rt.close()}catch(e){}};
+}
+
 var RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
 var PROCEDURES={
  "americano": [
@@ -742,7 +767,8 @@ function render(){
       '<button class="done" data-act="done" type="button">Done</button>';
     return '<div class="order '+cls+'" data-uid="'+esc(o.uid)+'">'+
       '<div class="order-head"><span class="num">'+pad(o.id)+'</span><span class="tag '+cls+'">'+esc(st)+'</span>'+
-      (o.table?'<span class="tag">Table '+esc(o.table)+'</span>':'')+(o.mode?'<span class="tag">'+esc(o.mode)+'</span>':'')+'</div>'+
+      (o.table?'<span class="tag">Table '+esc(o.table)+'</span>':'')+(o.mode?'<span class="tag">'+esc(o.mode)+'</span>':'')+
+      (o.paidAt||o.payment?'<span class="tag ok">Paid</span>':'<span class="tag warn">Unpaid</span>')+'</div>'+
       '<div class="items">'+esc(itemNames(o))+'</div>'+
       (o.customer?'<div class="meta">For '+esc(o.customer)+'</div>':'')+
       (o.notes?'<div class="meta">'+esc(o.notes)+'</div>':'')+
@@ -792,7 +818,7 @@ $('orders').addEventListener('click',function(e){
 setInterval(function(){
   var c=$('clock');if(c)c.textContent=new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
 },1000);
-setInterval(load,3000);
+setInterval(load,3000);rtConnect();
 renderRecipes();load();
 })();
 </script>
