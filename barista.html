@@ -111,7 +111,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-11-30-2220';
+var BUILD='v2026-11-30-2250';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.build&&j.build!==BUILD){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}
 }).catch(function(){});
@@ -771,7 +771,9 @@ function load(){
     }).catch(function(){render()});
   }).catch(function(){render()});
 }
-function itemNames(o){return (o.items||[]).map(function(i){return i.name+' × '+i.qty}).join(', ')||'—'}
+var CAT_NAMES={coffee:'Coffee',noncoffee:'Non-Coffee',bestseller:'Best Seller',frappe:'Frappe',refresher:'Refresher',milktea:'Milktea',snacks:'Snacks',cookies:'Cookies',minicookies:'Small Bite Cookie',cheesecake:'Cheesecake',cakes:'Cakes',cinnamon:'Cinnamon Roll'};
+function catLabel(i){if(i.cat&&CAT_NAMES[i.cat])return CAT_NAMES[i.cat];var p=CATALOG.find(function(x){return x.name===i.name});return p&&CAT_NAMES[p.cat]?CAT_NAMES[p.cat]:''}
+function itemNames(o){return (o.items||[]).map(function(i){return esc(i.name)+(catLabel(i)?' ['+esc(catLabel(i))+']':'')+' × '+i.qty}).join(', ')||'—'}
 function findRecipe(name){
   var hit=CATALOG.find(function(p){return p.name===name||name&&(p.name.toLowerCase()===name.toLowerCase())});
   if(hit&&PROCEDURES[hit.id])return {id:hit.id,name:hit.name,cat:hit.cat};

@@ -256,7 +256,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-11-30-2220';window.__BUILD=BUILD;
+  var BUILD='v2026-11-30-2250';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -1125,6 +1125,12 @@ function orderTabList(){
   else if(orderTab==='held')return state.tickets;
   return list.sort(sortTime);
 }
+function catLabel(i){
+  if(i.cat&&CAT_NAMES[i.cat])return CAT_NAMES[i.cat];
+  var p=state.products.find(function(x){return x.name===i.name});
+  return p&&CAT_NAMES[p.cat]?CAT_NAMES[p.cat]:'';
+}
+function itemTag(i){var c=catLabel(i);return esc(i.name)+(c?' <span class="tag">'+esc(c)+'</span>':'')+' × '+num(i.qty)}
 function renderOrders(){
   $$('#orderTabs .chip').forEach(function(c){c.classList.toggle('on',c.dataset.tab===orderTab)});
   var list=orderTabList();
@@ -1132,13 +1138,13 @@ function renderOrders(){
   if(orderTab==='held'){
     $('orderList').innerHTML=list.map(function(t){
       return '<div class="queue-row"><div class="rowhead"><b class="serif">'+esc(t.name)+'</b><span class="tag">'+money(t.total||0)+'</span></div>'+
-        '<div class="items">'+esc((t.items||[]).map(function(i){return i.name+' × '+i.qty}).join(', '))+'</div>'+
+        '<div class="items">'+(t.items||[]).map(itemTag).join(', ')+'</div>'+
         '<div class="btn-row"><button class="btn sm" data-recall="'+esc(t.id)+'" type="button">Recall</button><button class="btn sm" data-lock="'+esc(t.id)+'" type="button">'+(t.locked?'Unlock':'Lock')+'</button><button class="btn sm danger" data-del-ticket="'+esc(t.id)+'" type="button">Delete</button></div></div>';
     }).join('');return;
   }
   $('orderList').innerHTML=list.map(function(o){
     var st=orderStatus(o),age=Math.max(0,Math.round((Date.now()-new Date(o.ts||0))/60000));
-    var items=(o.items||[]).map(function(i){return esc(i.name)+' × '+num(i.qty)}).join(', ');
+    var items=(o.items||[]).map(itemTag).join(', ');
     var tags='<span class="tag '+(st==='pending'?'warn':st==='done'?'ok':st==='preparing'?'info':'')+'">'+esc(st)+'</span>';
     if(o.mode)tags+=' <span class="tag">'+esc(o.mode)+(o.table?' · Table '+esc(o.table):'')+'</span>';
     if(o.priority)tags+=' <span class="tag danger">Priority</span>';
