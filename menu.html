@@ -247,7 +247,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-11-30-1445';window.__BUILD=BUILD;
+  var BUILD='v2026-11-30-1535';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -1155,24 +1155,24 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   $('navOrders').addEventListener('click',function(){showView('ticket');poll();pollStatuses()});
 
   var onboardIds=['spanish-latte','biscoff-latte','salted-caramel-latte','blueberry-cheesecake','biscoff-drip','cinnamon-sunday'];
-  var onboardIdx=0,onboardTimer=null,onboardCur=$('onboardImg'),onboardNext=$('onboardImgNext'),onboardBusy=false;
+  var onboardIdx=0,onboardTimer=null,onboardCur=$('onboardImg'),onboardNext=$('onboardImgNext'),onboardBusy=false,onboardPending=null;
   function onboardProduct(idx){var map={};products.forEach(function(p){map[p.id]=p});return map[onboardIds[idx]]}
   function paintOnboard(){
-    var p=onboardProduct(onboardIdx);if(!p)return;
+    var p=onboardProduct(onboardIdx);if(!p){onboardBusy=false;return}
     var src=heroFor(p);
-    if(onboardCur.getAttribute('src')===src){onboardCur.classList.add('on');return}
+    if(onboardCur.getAttribute('src')===src){onboardCur.classList.add('on');onboardBusy=false;return}
     var done=false,pre=new Image();
     function go(){
       if(done)return;done=true;
       onboardNext.src=src;
       requestAnimationFrame(function(){requestAnimationFrame(function(){
         onboardNext.classList.add('on');onboardCur.classList.remove('on');
-        setTimeout(function(){
-          onboardCur.src=src;onboardCur.classList.add('on');onboardNext.classList.remove('on');onboardBusy=false;
+        onboardPending=setTimeout(function(){
+          onboardCur.src=src;onboardCur.classList.add('on');onboardNext.classList.remove('on');onboardBusy=false;onboardPending=null;
         },620);
       })});
     }
-    pre.onload=go;pre.onerror=function(){onboardBusy=false};pre.src=src;
+    pre.onload=go;pre.onerror=go;pre.src=src;
     setTimeout(go,300);
   }
   function rotateOnboard(){if(onboardBusy)return;onboardBusy=true;onboardIdx=(onboardIdx+1)%onboardIds.length;paintOnboard()}
@@ -1180,7 +1180,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     try{if(localStorage.getItem('qookie.menu.onboarded')==='1')return}catch(e){}
     onboardIdx=0;
     var p=onboardProduct(0);if(p)onboardCur.src=heroFor(p);
-    onboardCur.classList.add('on');onboardNext.classList.remove('on');
+    onboardBusy=false;onboardCur.classList.add('on');onboardNext.classList.remove('on');
     var ob=$('onboard');ob.classList.remove('closing');ob.hidden=false;
     onboardTimer=setInterval(rotateOnboard,2800);
   }
@@ -1188,6 +1188,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     try{localStorage.setItem('qookie.menu.onboarded','1')}catch(e){}
     var ob=$('onboard');ob.classList.add('closing');
     if(onboardTimer){clearInterval(onboardTimer);onboardTimer=null}
+    if(onboardPending){clearTimeout(onboardPending);onboardPending=null;onboardBusy=false}
     setTimeout(function(){ob.hidden=true;ob.classList.remove('closing')},460);
   }
   $('onboard').addEventListener('click',closeOnboard);
