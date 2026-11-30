@@ -53,6 +53,28 @@
   .owner-dock button i{font-style:normal;font-size:20px;line-height:1}
   .owner-dock button span{font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:700}
   .owner-dock .exit{margin-left:auto;color:var(--danger);border-left:1px solid var(--line);border-radius:0 14px 14px 0}
+  .owner-side{display:none}
+  @media(min-width:900px){
+    .owner-side{display:flex;position:fixed;left:0;top:0;bottom:0;width:216px;z-index:40;background:#2A1B12;color:#FFFDF9;flex-direction:column;padding:20px 14px;gap:6px}
+    .owner-side .brand{font-size:22px;letter-spacing:-.04em;padding:0 8px 20px;border-bottom:1px solid rgba(255,255,255,.14);margin-bottom:14px}
+    .owner-side .brand small{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#C9B7A4;margin-top:4px}
+    .owner-side button{width:100%;min-height:50px;display:flex;align-items:center;gap:12px;border:0;border-radius:10px;background:transparent;color:#E8DACA;text-align:left;padding:0 14px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
+    .owner-side button:hover{background:rgba(255,255,255,.08)}
+    .owner-side button.active{background:var(--accent);color:#FFFDF9;font-weight:700}
+    .owner-side button i{font-style:normal;font-size:18px;width:20px;text-align:center}
+    .owner-side .foot{margin-top:auto;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#C9B7A4;padding:0 10px}
+    .bar{margin-left:216px}
+    main{margin-left:216px;max-width:1100px}
+    .owner-dock{display:none}
+  }
+  .card h2{display:flex;align-items:center;gap:8px}
+  .card h2 i{font-style:normal;color:var(--accent)}
+  table tbody tr:nth-child(even){background:var(--bg)}
+  .kpi.primary{display:flex;flex-direction:column;justify-content:space-between}
+  .kpi.primary small{font-size:11px;color:#FBEBDD;margin-top:6px}
+  #login .box{box-shadow:0 24px 60px rgba(0,0,0,.35)}
+  button{transition:transform .15s ease,background .2s ease}
+  button:active{transform:scale(.97)}
   @media print{body{background:#fff}.bar,.owner-dock,#toast,#login{display:none!important}main{padding:0}.card,.kpi{break-inside:avoid}}
   #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#FFFDF9;padding:10px 18px;border-radius:999px;font-size:13px;z-index:60}
   @media(max-width:860px){.kpis{grid-template-columns:1fr 1fr}.kpi.primary{grid-column:span 2}.kpi.primary b{font-size:36px}}
@@ -68,20 +90,28 @@
   <button id="loginBtn" type="button">Sign in</button>
 </div></div>
 <div id="app" hidden>
+  <aside class="owner-side">
+    <div class="brand">KAPEtid<small>Owner Console</small></div>
+    <button class="active" type="button" data-side="home"><i>▤</i>Overview</button>
+    <button type="button" data-side="refresh"><i>↻</i>Refresh</button>
+    <button type="button" data-side="print"><i>⎙</i>Print</button>
+    <button type="button" data-side="logout"><i>⏻</i>Log out</button>
+    <div class="foot">Overview only · KAPEtid</div>
+  </aside>
   <div class="bar"><b>KAPEtid</b><small>Owner</small><span class="spacer"></span><span class="tag">Overview only</span><button id="logoutBtn" class="logout" type="button">Log out</button></div>
   <main>
     <div class="head"><h1>CEO Overview</h1><span class="spacer"></span><span class="muted" id="asOf"></span></div>
     <div class="kpis" id="kpis"></div>
     <div class="section">Performance</div>
     <div class="grid">
-      <div class="card"><h2>Daily sales · last 7 days</h2><div class="bars" id="bars"></div></div>
-      <div class="card"><h2>Cash movement</h2><div id="cash"></div></div>
+      <div class="card"><h2><i>▧</i> Daily sales · last 7 days</h2><div class="bars" id="bars"></div></div>
+      <div class="card"><h2><i>₱</i> Cash movement</h2><div id="cash"></div></div>
     </div>
     <div class="section">Products &amp; stock</div>
     <div class="grid">
-      <div class="card"><h2>Best sellers</h2><div id="best"></div></div>
-      <div class="card"><h2>Recent transactions</h2><div id="recent"></div></div>
-      <div class="card"><h2>Out of stock</h2><div id="stockouts"></div></div>
+      <div class="card"><h2><i>★</i> Best sellers</h2><div id="best"></div></div>
+      <div class="card"><h2><i>≡</i> Recent transactions</h2><div id="recent"></div></div>
+      <div class="card"><h2><i>!</i> Out of stock</h2><div id="stockouts"></div></div>
     </div>
   </main>
 </div>
@@ -95,7 +125,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-11-30-1555',RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
+var BUILD='v2026-11-30-1610',RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}}).catch(function(){});
 var $=function(id){return document.getElementById(id)};
 function money(n){n=Number(n)||0;return '₱'+n.toLocaleString('en-PH',{minimumFractionDigits:0,maximumFractionDigits:2})}
@@ -114,7 +144,16 @@ $('logoutBtn').addEventListener('click',doLogout);
 $('dockLogout').addEventListener('click',doLogout);
 $('dockRefresh').addEventListener('click',function(){load();toast('Refreshed')});
 $('dockPrint').addEventListener('click',function(){window.print()});
-$('dockHome').addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});load()});
+function goHome(){window.scrollTo({top:0,behavior:'smooth'});load()}
+$('dockHome').addEventListener('click',goHome);
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-side]');if(!b)return;
+  var a=b.dataset.side;
+  if(a==='home')goHome();
+  else if(a==='refresh'){load();toast('Refreshed')}
+  else if(a==='print')window.print();
+  else if(a==='logout')doLogout();
+});
 function valid(o){return ['void','refunded'].indexOf(o.status||'done')===-1}
 function dayKey(ts){return new Date(ts).toDateString()}
 function amount(o){return Number(o.total)||0}
@@ -133,7 +172,7 @@ function load(){
       ['Today sales',money(todaySum),'ok'],['Orders today',todayList.length,''],['Weekly sales',money(weekSum),'info'],
       ['Cash in',money(cashIn),'ok'],['Cash out',money(cashOut),'danger'],['Est. profit',money(profit),''],
       ['Avg / order',money(weekList.length?weekSum/weekList.length:0),''],['Open session',active?'Yes':'No','']
-    ].map(function(x,i){return '<div class="kpi '+(i===0?'primary ':'')+x[2]+'"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join('');
+    ].map(function(x,i){return '<div class="kpi '+(i===0?'primary ':'')+x[2]+'"><span>'+x[0]+'</span><b>'+x[1]+'</b>'+(i===0?'<small>Updated just now</small>':'')+'</div>'}).join('');
     var days=[];
     for(var i=6;i>=0;i--){var d=new Date(now.getTime()-i*86400000),k=dayKey(d);days.push({label:d.toLocaleDateString('en-PH',{weekday:'short'}),total:orders.filter(function(o){return valid(o)&&dayKey(o.ts)===k}).reduce(function(a,o){return a+amount(o)},0)})}
     var max=Math.max.apply(null,days.map(function(d){return d.total}).concat([1]));
