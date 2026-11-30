@@ -256,7 +256,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-11-29-2205';window.__BUILD=BUILD;
+  var BUILD='v2026-11-30-1445';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -1130,6 +1130,7 @@ function renderOrders(){
       '<button class="btn sm" data-print-order="'+esc(o.uid)+'" type="button">Kitchen ticket</button></div>'+
       '<div class="items">'+items+'</div>'+
       (o.notes?'<div class="tiny">Note: '+esc(o.notes)+'</div>':'')+
+      ((o.payments||[]).filter(function(p){return p.type==='cash'}).length?'<div class="tiny">Cash '+money((o.payments||[]).filter(function(p){return p.type==='cash'}).reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0))+' · Change '+money((o.payments||[]).reduce(function(a,p){return a+num(p.change||0)},0))+'</div>':'')+
       '<div class="btn-row">'+
         (st==='pending'?'<button class="btn sm primary" data-status="preparing" type="button">Start preparing</button>':'')+
         (st==='preparing'?'<button class="btn sm" data-status="ready" type="button">Mark ready</button>':'')+
@@ -1298,6 +1299,7 @@ function renderCash(){
     '<div class="cash-stats"><div><span>Opening</span><b>'+money(s.startingCash)+'</b></div><div><span>In</span><b>'+money(inn)+'</b></div><div><span>Out</span><b>'+money(out)+'</b></div><div><span>Expected</span><b>'+money(exp)+'</b></div></div>'+
     '<div class="cash-row"><input id="cashAmt" type="number" min="0" step="0.25" placeholder="Amount"><input id="cashReason" placeholder="Reason"><button class="btn" id="cashInBtn" type="button">Cash in</button><button class="btn" id="cashOutBtn" type="button">Cash out</button></div>'+
     '<div class="cash-log">'+(s.cashIn.concat(s.cashOut).slice(-4).map(function(x){return '<span>'+new Date(x.ts).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})+' '+esc(x.type)+' '+money(x.amount)+'</span>'}).join('')||'<span class="muted">No movements</span>')+'</div>'+
+    '<div class="cash-log"><span class="tiny">Cash sales &amp; sukli</span>'+(state.orders.filter(function(o){return (o.payments||[]).some(function(p){return p.type==='cash'})}).slice(0,4).map(function(o){var cp=(o.payments||[]).filter(function(p){return p.type==='cash'});return '<span>'+pad(o.id)+' '+money(cp.reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0))+' → sukli '+money(cp.reduce(function(a,p){return a+num(p.change||0)},0))+'</span>'}).join('')||'<span class="muted">None</span>')+'</div>'+
     '<div class="cash-row"><input id="countedCash" type="number" min="0" step="0.25" placeholder="Counted cash"><button class="btn" id="xReportBtn2" type="button">X report</button><button class="btn dark" id="closeSessionBtn" type="button">Close / Z</button></div></div>';
 }
 function cashMove(type){
@@ -1329,7 +1331,7 @@ function receiptHtml(o){
     (num(o.discount)?'<div class="rr"><span>Discount</span><span>-'+money(o.discount)+'</span></div>':'')+
     (num(o.tax)?'<div class="rr"><span>Tax</span><span>'+money(o.tax)+'</span></div>':'')+
     '<div class="rt rr"><span>TOTAL</span><span>'+money(o.total)+'</span></div>'+
-    (o.payments?'<div class="rr"><span>Paid '+esc(o.payments.map(function(p){return p.type}).join('+'))+'</span><span>'+money(o.payments.reduce(function(s,p){return s+num(p.amount)},0))+(o.payments.some(function(p){return num(p.change)>0})?' · change '+money(o.payments.reduce(function(s,p){return s+num(p.change||0)},0)):'')+'</span></div>':'')+
+    (o.payments||[]).map(function(p){return '<div class="rr"><span>'+esc(p.type)+' tendered</span><span>'+money(p.tendered!=null?num(p.tendered):num(p.amount))+'</span></div>'+(num(p.change)>0?'<div class="rr"><span>Change</span><span>'+money(p.change)+'</span></div>':'')}).join('')+
     (o.notes?'<div style="margin-top:6px">Note: '+esc(o.notes)+'</div>':'')+
     '<div class="rf">'+esc(sh.footer||'')+'<br>'+esc(sh.thanks||'Thank you!')+'</div></div>';
 }
