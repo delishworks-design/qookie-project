@@ -256,7 +256,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-11-30-1535';window.__BUILD=BUILD;
+  var BUILD='v2026-11-30-1545';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -598,6 +598,18 @@
   <div class="btn-row" style="margin-top:12px"><button class="btn" id="detailPrint" type="button">Print receipt</button><button class="btn danger" id="detailVoid" type="button" data-perm="void">Void</button><button class="btn danger" id="detailRefund" type="button" data-perm="refund">Refund</button></div>
 </div></div>
 
+<div class="overlay" id="orderPayOverlay" hidden><div class="sheet">
+  <div class="sheet-head"><h2>Payment confirmation</h2><button class="close-x" data-close="orderPayOverlay" type="button">×</button></div>
+  <div class="big-amount" id="opAmount">₱0</div>
+  <div class="pay-grid" id="opMethods">
+    <button class="pay-opt on" type="button" data-method="cash">Cash</button>
+    <button class="pay-opt" type="button" data-method="card">Card</button>
+    <button class="pay-opt" type="button" data-method="digital">Digital / GCash</button>
+  </div>
+  <div class="form-row"><div><label>Amount received ₱</label><input id="opTendered" type="number" min="0" step="0.25" inputmode="decimal"></div></div>
+  <p id="opChange" class="tag ok">Change: ₱0</p>
+  <button class="btn primary" id="opConfirm" type="button" style="width:100%;min-height:52px;margin-top:12px">Confirm payment</button>
+</div></div>
 <div class="overlay" id="helpOverlay" hidden><div class="sheet">
   <div class="sheet-head"><h2>Shortcuts</h2><button class="close-x" data-close="helpOverlay" type="button">×</button></div>
   <p><kbd>F1</kbd> Help &nbsp; <kbd>F2</kbd> Search / barcode &nbsp; <kbd>F3</kbd> New order</p>
@@ -1124,6 +1136,8 @@ function renderOrders(){
     var tags='<span class="tag '+(st==='pending'?'warn':st==='done'?'ok':st==='preparing'?'info':'')+'">'+esc(st)+'</span>';
     if(o.mode)tags+=' <span class="tag">'+esc(o.mode)+(o.table?' · Table '+esc(o.table):'')+'</span>';
     if(o.priority)tags+=' <span class="tag danger">Priority</span>';
+    var unpaid=o.source!=='counter'&&!o.paidAt;
+    if(unpaid)tags+=' <span class="tag warn">Unpaid</span>';
     return '<div class="queue-row" data-uid="'+esc(o.uid)+'"><div class="rowhead"><b class="serif">'+pad(o.id)+'</b>'+tags+
       '<span class="elapsed">'+age+' min ago</span><span class="spacer" style="flex:1"></span>'+
       '<button class="btn sm" data-detail="'+esc(o.uid)+'" type="button">Details</button>'+
@@ -1132,14 +1146,16 @@ function renderOrders(){
       (o.notes?'<div class="tiny">Note: '+esc(o.notes)+'</div>':'')+
       ((o.payments||[]).filter(function(p){return p.type==='cash'}).length?'<div class="tiny">Cash '+money((o.payments||[]).filter(function(p){return p.type==='cash'}).reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0))+' · Change '+money((o.payments||[]).reduce(function(a,p){return a+num(p.change||0)},0))+'</div>':'')+
       '<div class="btn-row">'+
-        (st==='pending'?'<button class="btn sm primary" data-status="preparing" type="button">Start preparing</button>':'')+
+        (unpaid?'<button class="btn sm primary" data-pay="'+esc(o.uid)+'" type="button">Payment</button>':'')+
+        (st==='pending'&&!unpaid?'<button class="btn sm primary" data-status="preparing" type="button">Start preparing</button>':'')+
         (st==='preparing'?'<button class="btn sm" data-status="ready" type="button">Mark ready</button>':'')+
-        (st==='ready'||st==='pending'||st==='preparing'?'<button class="btn sm dark" data-status="done" type="button">Done</button>':'')+
+        (!unpaid&&(st==='ready'||st==='pending'||st==='preparing')?'<button class="btn sm dark" data-status="done" type="button">Done</button>':'')+
         '<button class="btn sm" data-priority="'+esc(o.uid)+'" type="button">Toggle priority</button>'+
       '</div></div>';
   }).join('');
 }
 function setOrderStatus(o,st){
+  if(st==='done'&&o.source!=='counter'&&!o.paidAt){toast('Confirm payment first');return}
   o.status=st;o.statusAt=new Date().toISOString();save();
   try{if(rtReady)rtRaw('broadcast',{event:'status',payload:{uid:o.uid,status:st,statusAt:o.statusAt}},'s'+Date.now())}catch(e){}
   sbSetStatus(o.uid,o.statusAt,st).catch(function(){});
@@ -1513,6 +1529,29 @@ function completePayment(){
   renderAll();toast(pad(order.id)+' paid · '+money(total));
   if(state.settings&&state.settings.drawerOnSale)openDrawer();
 }
+function openOrderPay(o){
+  if(!o)return;
+  detailOrder=o;payMethod='cash';payments=[];
+  $('opAmount').textContent=money(o.total);
+  $('opTendered').value=num(o.total);
+  renderOrderPay();openModal('orderPayOverlay');
+}
+function renderOrderPay(){
+  var o=detailOrder;if(!o)return;
+  $$('#opMethods .pay-opt').forEach(function(b){b.classList.toggle('on',b.dataset.method===payMethod)});
+  var t=num($('opTendered').value),chg=payMethod==='cash'?Math.max(0,t-num(o.total)):0;
+  $('opChange').textContent='Change: '+money(chg);
+}
+function confirmOrderPay(){
+  var o=detailOrder;if(!o)return;
+  var amount=num(o.total),tendered=num($('opTendered').value)||amount;
+  o.paidAt=new Date().toISOString();
+  o.payment={type:payMethod,amount:amount,tendered:tendered,change:Math.max(0,tendered-amount),by:currentUserId};
+  o.payments=[o.payment];
+  audit('payment '+pad(o.id),payMethod);save();renderOrders();renderPOS();closeModal('orderPayOverlay');
+  toast(pad(o.id)+' paid · '+money(amount));
+  if(payMethod==='cash')openDrawer();
+}
 function voidOrRefund(o,type){
   if(o.status==='void'||o.status==='refunded'){toast('Already '+o.status);return}
   o.status=type;o.statusAt=new Date().toISOString();
@@ -1691,6 +1730,9 @@ on('printReceiptBtn','click',function(){printReceiptDevice(lastReceipt)});
 on('printInvoiceBtn','click',function(){if(lastReceipt)printReport('INVOICE · '+pad(lastReceipt.id),receiptHtml(lastReceipt))});
 on('escposBtn','click',function(){if(lastReceipt)escpos(lastReceipt)});
 on('orderTabs','click',function(e){var b=e.target.closest('[data-tab]');if(!b)return;orderTab=b.dataset.tab;renderOrders()});
+on('opMethods','click',function(e){var b=e.target.closest('[data-method]');if(!b)return;payMethod=b.dataset.method;renderOrderPay()});
+on('opTendered','input',renderOrderPay);
+on('opConfirm','click',confirmOrderPay);
 on('printKitchenAll','click',function(){
   var list=state.orders.filter(function(o){return ['pending','preparing','ready'].indexOf(orderStatus(o))>-1});
   if(!list.length){toast('No active kitchen tickets');return}
@@ -1700,7 +1742,8 @@ on('printKitchenAll','click',function(){
 on('orderList','click',function(e){
   var row=e.target.closest('.queue-row');if(!row)return;
   var uid=row.dataset.uid,o=state.orders.find(function(x){return String(x.uid)===String(uid)});
-  var st=e.target.closest('[data-status]'),pr=e.target.closest('[data-priority]'),det=e.target.closest('[data-detail]'),prt=e.target.closest('[data-print-order]');
+  var st=e.target.closest('[data-status]'),pr=e.target.closest('[data-priority]'),det=e.target.closest('[data-detail]'),prt=e.target.closest('[data-print-order]'),pay=e.target.closest('[data-pay]');
+  if(pay&&o){openOrderPay(o);return}
   if(st&&o)setOrderStatus(o,st.dataset.status);
   else if(pr&&o){o.priority=!o.priority;save();renderOrders()}
   else if(det&&o)openOrderDetail(o);
