@@ -42,11 +42,11 @@
   [hidden]{display:none!important}
   .phone{
     width:100%;max-width:430px;margin:0 auto;background:var(--paper);
-    border-radius:28px;overflow:hidden;position:relative;
+    border-radius:28px;overflow:clip;position:relative;
     box-shadow:0 28px 60px rgba(0,0,0,.42),0 2px 0 rgba(255,255,255,.08) inset;
   }
   .view{padding:22px 20px 96px;min-height:620px}
-  .sticky-head{position:sticky;top:0;z-index:20;background:var(--paper);margin:-22px -20px 0;padding:14px 20px 2px;border-bottom:1px solid var(--line)}
+  .sticky-head{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);background:var(--paper);margin:-22px -20px 0;padding:14px 20px 2px;border-bottom:1px solid var(--line)}
   .sticky-head .search{margin:14px 0 12px}
   .sticky-head .chips{margin-bottom:10px}
   .grid{margin-top:14px}
@@ -247,7 +247,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-11-30-2205';window.__BUILD=BUILD;
+  var BUILD='v2026-11-30-2220';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
