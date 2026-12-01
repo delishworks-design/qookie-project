@@ -256,7 +256,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-01-1815';window.__BUILD=BUILD;
+  var BUILD='v2026-12-01-1825';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -1514,7 +1514,7 @@ function completePayment(){
   var session=activeSession(),nowTs=new Date().toISOString();
   var order={
     id:state.seq,uid:newUid(),items:cart.map(function(it){return {name:it.name,cat:it.cat||'',price:num(it.unit),unit:num(it.unit),size:null,variant:it.variant||null,note:it.note||'',discount:num(it.discount),discountType:it.discountType,qty:num(it.qty)}}),
-    total:num(total),profit:num(total-cartCost()),ts:nowTs,status:'done',statusAt:nowTs,
+    total:num(total),profit:num(total-cartCost()),ts:nowTs,status:'pending',statusAt:'',
     customer:ticket.customer||'',customerId:ticket.customerId,source:'counter',
     mode:ticket.mode||'Dine in',notes:$('orderNotes').value.trim(),table:'',
     subtotal:num(cartSubtotal()),discount:num(cartItemDiscount()+cartOrderDiscount()),tax:num(cartTax()),
@@ -1536,7 +1536,7 @@ function completePayment(){
   cart=[];ticket=blankTicket();
   save();closeModal('paymentOverlay');document.body.classList.remove('cart-open');
   lastReceipt=order;$('receiptPreview').innerHTML=receiptHtml(order);openModal('receiptOverlay');
-  renderAll();toast(pad(order.id)+' paid · '+money(total));
+  renderAll();showKitchenAlert(order);toast(pad(order.id)+' paid · '+money(total));
   if(state.settings&&state.settings.drawerOnSale)openDrawer();
 }
 function openOrderPay(o){
