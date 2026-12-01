@@ -256,7 +256,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-01-1932';window.__BUILD=BUILD;
+  var BUILD='v2026-12-01-1936';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -1590,7 +1590,8 @@ function confirmOrderPay(){
   o.payment={type:payMethod,amount:amount,tendered:tendered,change:Math.max(0,tendered-amount),by:currentUserId};
   o.payments=[o.payment];
   audit('payment '+pad(o.id),payMethod);save();renderOrders();renderPOS();closeModal('orderPayOverlay');
-  sbBroadcast('status',{uid:o.uid,status:orderStatus(o),statusAt:o.statusAt,order:o});
+  if(orderStatus(o)==='pending')setOrderStatus(o,'preparing');
+  else sbBroadcast('status',{uid:o.uid,status:orderStatus(o),statusAt:o.statusAt,order:o});
   toast(pad(o.id)+' paid · '+money(amount));
   if(payMethod==='cash')openDrawer();
 }
