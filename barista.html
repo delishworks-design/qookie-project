@@ -110,13 +110,13 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-01-2015';
+var BUILD='v2026-12-01-2023';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.build&&j.build!==BUILD&&new URL(location.href).searchParams.get('v')!==j.build){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}
 }).catch(function(){});
-var ING_NAMES={"coffee_beans": "Coffee Beans", "matcha_powder": "Matcha Powder", "ube_powder": "Ube Powder", "cinnamon_powder": "Cinnamon Powder", "frappease": "Frappease Powder", "cheesecake_powder": "Cheesecake Powder", "strawberry_mix": "Strawberry Fruit Mix", "strawberry_jam": "Strawberry Jam", "milk": "Barista Milk", "condensed_milk": "Condensed Milk", "whipping_cream": "Whipping Cream", "cream_cheese": "Cream Cheese", "milk_essence": "Milk Essence", "creamer": "Creamer Sachet", "choc_sauce": "Chocolate Sauce", "white_choc_sauce": "White Chocolate Sauce", "caramel_sauce": "Caramel Sauce", "salted_caramel_sauce": "Salted Caramel Sauce", "hazelnut_syrup": "Hazelnut Syrup", "vanilla_syrup": "Vanilla Syrup", "strawberry_syrup": "Strawberry Syrup", "biscoff_sauce": "Biscoff Sauce", "creamy_vanilla": "Creamy Vanilla Sauce", "marshmallow": "Marshmallow", "popcorn": "Popcorn / Salted Caramel Popcorn", "choco_chips": "Chocolate Chips", "graham": "Graham", "cookies_cream": "Cookies & Cream Topping", "sugar": "Sugar Sachet", "stirrer": "Stirrer", "water": "Water", "soda": "Soda Water / Sprite", "ice": "Ice", "cup12": "12 oz Cup (Hot)", "cup16": "16 oz Cup (Iced)", "cup22": "22 oz Cup", "cup_milktea": "Milktea Cup", "black_tea": "Black Tea", "mt_cookies": "Milktea Powder — Cookies & Cream", "mt_matcha": "Milktea Powder — Matcha", "mt_winter": "Milktea Powder — Winter Melon", "mt_salted": "Milktea Powder — Salted Caramel", "mt_cheesecake": "Milktea Powder — Cheesecake", "pandan_syrup": "Pandan Syrup (Coffee/Milktea)", "butterscotch_syrup": "Butterscotch Syrup (Coffee/Milktea)", "kasoy_syrup": "Kasoy Syrup (Coffee/Milktea)", "mixed_berries_syrup": "Mixed Berries Syrup (Milktea)"};
-var SHOP_GROUPS={"COFFEE & POWDERS": ["coffee_beans", "matcha_powder", "ube_powder", "cinnamon_powder", "frappease", "cheesecake_powder", "strawberry_mix", "strawberry_jam"], "MILK & CREAM": ["milk", "condensed_milk", "whipping_cream", "cream_cheese", "creamer"], "SYRUPS & SAUCES": ["choc_sauce", "white_choc_sauce", "caramel_sauce", "salted_caramel_sauce", "hazelnut_syrup", "vanilla_syrup", "strawberry_syrup", "biscoff_sauce", "creamy_vanilla", "pandan_syrup", "butterscotch_syrup", "kasoy_syrup", "mixed_berries_syrup"], "TOPPINGS": ["marshmallow", "popcorn", "choco_chips", "graham", "cookies_cream"], "SWEETENERS & SUPPLIES": ["sugar", "stirrer", "water", "soda", "ice", "cup12", "cup16", "cup22", "cup_milktea"], "MILKTEA BASE": ["black_tea", "milk_essence", "mt_cookies", "mt_matcha", "mt_winter", "mt_salted", "mt_cheesecake"]};
-var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "cup22"], "cappuccino": ["milk", "coffee_beans", "cup12", "cup16", "ice", "cup22"], "cafe-mocha": ["milk", "coffee_beans", "choc_sauce", "cup12", "cup16", "ice", "cup22"], "hazelnut-mocha": ["milk", "coffee_beans", "choc_sauce", "hazelnut_syrup", "cup12", "cup16", "ice", "cup22"], "salted-caramel-latte": ["milk", "coffee_beans", "salted_caramel_sauce", "cup12", "cup16", "ice", "cup22"], "caramel-macchiato": ["milk", "coffee_beans", "caramel_sauce", "vanilla_syrup", "cup12", "cup16"], "spanish-latte": ["milk", "coffee_beans", "condensed_milk", "cup12", "cup16", "creamy_vanilla", "ice"], "dirty-matcha-latte": ["milk", "matcha_powder", "water", "ice", "cup16", "coffee_beans", "white_choc_sauce", "condensed_milk"], "toffee-nut": ["coffee_beans", "milk", "sugar", "cup12", "stirrer"], "biscoff-latte": ["coffee_beans", "cream_cheese", "biscoff_sauce", "cup16", "ice"], "signature-hot-chocolate": ["milk", "choc_sauce", "cup12", "cup16"], "green-tea-matcha-latte": ["milk", "matcha_powder", "water", "cup12", "white_choc_sauce", "condensed_milk", "cup16", "ice"], "butterscotch-latte": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "butterscotch_syrup"], "pandan-americano": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "pandan_syrup"], "popcorn-latte": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "caramel_sauce"], "kasoy-latte": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "kasoy_syrup"], "vanilla-brulee-latte": ["whipping_cream", "vanilla_syrup", "cup16", "coffee_beans", "ice"], "java-chip-frappuccino": ["choc_sauce", "coffee_beans", "frappease", "milk", "cup16", "ice", "choco_chips", "whipping_cream"], "smores-frappuccino": ["choc_sauce", "frappease", "ice", "milk", "cup16", "marshmallow", "whipping_cream"], "green-tea-matcha-frappe": ["matcha_powder", "vanilla_syrup", "frappease", "milk", "cup16", "ice", "whipping_cream"], "caramel-popcorn-frappuccino": ["salted_caramel_sauce", "frappease", "ice", "milk", "cup16", "popcorn", "whipping_cream"], "blueberry-soda": ["soda", "ice", "cup16", "stirrer"], "raspberry-soda": ["soda", "ice", "cup16", "stirrer"], "lychee-soda": ["soda", "ice", "cup16", "stirrer"], "mt-cookies-cream": ["black_tea", "mt_cookies", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-matcha": ["black_tea", "mt_matcha", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-winter-melon": ["black_tea", "mt_winter", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-mixed-berries": ["mixed_berries_syrup", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-hazelnut": ["hazelnut_syrup", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-vanilla": ["vanilla_syrup", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-salted-caramel": ["black_tea", "mt_salted", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-cheesecake": ["black_tea", "mt_cheesecake", "milk_essence", "cup_milktea", "stirrer", "ice"], "classic-chocolate-chip": [], "chocolate-madness-cookie": [], "red-velvet-cream-cheese": [], "matcha-cashew": [], "biscoff-drip": [], "blueberry-cheesecake": [], "strawberry-cake": [], "chocolate-moist-cake": [], "ube-cake": [], "cloud-cake": [], "chocolate-cupcake": [], "cinnamon-sunday": [], "biscoff-bliss": [], "chocolate-madness-roll": [], "strawberry-streusel": [], "mini-classic": [], "mini-matcha": [], "mini-red-velvet": [], "mini-chocolate-madness": [], "mini-biscoff": []};
+var ING_NAMES={"coffee_beans": "Coffee Beans", "matcha_powder": "Matcha Powder", "ube_powder": "Ube Powder", "cinnamon_powder": "Cinnamon Powder", "frappease": "Frappease Powder", "cheesecake_powder": "Cheesecake Powder", "strawberry_mix": "Strawberry Fruit Mix", "strawberry_jam": "Strawberry Jam", "milk": "Barista Milk", "condensed_milk": "Condensed Milk", "whipping_cream": "Whipping Cream", "cream_cheese": "Cream Cheese", "milk_essence": "Milk Essence", "creamer": "Creamer Sachet", "choc_sauce": "Chocolate Sauce", "white_choc_sauce": "White Chocolate Sauce", "caramel_sauce": "Caramel Sauce", "salted_caramel_sauce": "Salted Caramel Sauce", "hazelnut_syrup": "Hazelnut Syrup", "vanilla_syrup": "Vanilla Syrup", "strawberry_syrup": "Strawberry Syrup", "biscoff_sauce": "Biscoff Sauce", "creamy_vanilla": "Creamy Vanilla Sauce", "marshmallow": "Marshmallow", "popcorn": "Popcorn / Salted Caramel Popcorn", "choco_chips": "Chocolate Chips", "graham": "Graham", "cookies_cream": "Cookies & Cream Topping", "sugar": "Sugar Sachet", "stirrer": "Stirrer", "water": "Water", "soda": "Soda Water / Sprite", "ice": "Ice", "cup12": "12 oz Cup (Hot)", "cup16": "16 oz Cup (Iced)", "cup_milktea": "Milktea Cup", "black_tea": "Black Tea", "mt_cookies": "Milktea Powder — Cookies & Cream", "mt_matcha": "Milktea Powder — Matcha", "mt_winter": "Milktea Powder — Winter Melon", "mt_salted": "Milktea Powder — Salted Caramel", "mt_cheesecake": "Milktea Powder — Cheesecake", "pandan_syrup": "Pandan Syrup (Coffee/Milktea)", "butterscotch_syrup": "Butterscotch Syrup (Coffee/Milktea)", "kasoy_syrup": "Kasoy Syrup (Coffee/Milktea)", "mixed_berries_syrup": "Mixed Berries Syrup (Milktea)"};
+var SHOP_GROUPS={"COFFEE & POWDERS": ["coffee_beans", "matcha_powder", "ube_powder", "cinnamon_powder", "frappease", "cheesecake_powder", "strawberry_mix", "strawberry_jam"], "MILK & CREAM": ["milk", "condensed_milk", "whipping_cream", "cream_cheese", "creamer"], "SYRUPS & SAUCES": ["choc_sauce", "white_choc_sauce", "caramel_sauce", "salted_caramel_sauce", "hazelnut_syrup", "vanilla_syrup", "strawberry_syrup", "biscoff_sauce", "creamy_vanilla", "pandan_syrup", "butterscotch_syrup", "kasoy_syrup", "mixed_berries_syrup"], "TOPPINGS": ["marshmallow", "popcorn", "choco_chips", "graham", "cookies_cream"], "SWEETENERS & SUPPLIES": ["sugar", "stirrer", "water", "soda", "ice", "cup12", "cup16", "cup_milktea"], "MILKTEA BASE": ["black_tea", "milk_essence", "mt_cookies", "mt_matcha", "mt_winter", "mt_salted", "mt_cheesecake"]};
+var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice"], "cappuccino": ["milk", "coffee_beans", "cup12", "cup16", "ice"], "cafe-mocha": ["milk", "coffee_beans", "choc_sauce", "cup12", "cup16", "ice"], "hazelnut-mocha": ["milk", "coffee_beans", "choc_sauce", "hazelnut_syrup", "cup12", "cup16", "ice"], "salted-caramel-latte": ["milk", "coffee_beans", "salted_caramel_sauce", "cup12", "cup16", "ice"], "caramel-macchiato": ["milk", "coffee_beans", "caramel_sauce", "vanilla_syrup", "cup12", "cup16"], "spanish-latte": ["milk", "coffee_beans", "condensed_milk", "cup12", "cup16", "creamy_vanilla", "ice"], "dirty-matcha-latte": ["milk", "matcha_powder", "water", "ice", "cup16", "coffee_beans", "white_choc_sauce", "condensed_milk"], "toffee-nut": ["coffee_beans", "milk", "sugar", "cup12", "stirrer"], "biscoff-latte": ["coffee_beans", "cream_cheese", "biscoff_sauce", "cup16", "ice"], "signature-hot-chocolate": ["milk", "choc_sauce", "cup12", "cup16"], "green-tea-matcha-latte": ["milk", "matcha_powder", "water", "cup12", "white_choc_sauce", "condensed_milk", "cup16", "ice"], "butterscotch-latte": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "butterscotch_syrup"], "pandan-americano": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "pandan_syrup"], "popcorn-latte": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "caramel_sauce"], "kasoy-latte": ["coffee_beans", "milk", "sugar", "cup12", "stirrer", "kasoy_syrup"], "vanilla-brulee-latte": ["whipping_cream", "vanilla_syrup", "cup16", "coffee_beans", "ice"], "java-chip-frappuccino": ["choc_sauce", "coffee_beans", "frappease", "milk", "cup16", "ice", "choco_chips", "whipping_cream"], "smores-frappuccino": ["choc_sauce", "frappease", "ice", "milk", "cup16", "marshmallow", "whipping_cream"], "green-tea-matcha-frappe": ["matcha_powder", "vanilla_syrup", "frappease", "milk", "cup16", "ice", "whipping_cream"], "caramel-popcorn-frappuccino": ["salted_caramel_sauce", "frappease", "ice", "milk", "cup16", "popcorn", "whipping_cream"], "blueberry-soda": ["soda", "ice", "cup16", "stirrer"], "raspberry-soda": ["soda", "ice", "cup16", "stirrer"], "lychee-soda": ["soda", "ice", "cup16", "stirrer"], "mt-cookies-cream": ["black_tea", "mt_cookies", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-matcha": ["black_tea", "mt_matcha", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-winter-melon": ["black_tea", "mt_winter", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-mixed-berries": ["mixed_berries_syrup", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-hazelnut": ["hazelnut_syrup", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-vanilla": ["vanilla_syrup", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-salted-caramel": ["black_tea", "mt_salted", "milk_essence", "cup_milktea", "stirrer", "ice"], "mt-cheesecake": ["black_tea", "mt_cheesecake", "milk_essence", "cup_milktea", "stirrer", "ice"], "classic-chocolate-chip": [], "chocolate-madness-cookie": [], "red-velvet-cream-cheese": [], "matcha-cashew": [], "biscoff-drip": [], "blueberry-cheesecake": [], "strawberry-cake": [], "chocolate-moist-cake": [], "ube-cake": [], "cloud-cake": [], "chocolate-cupcake": [], "cinnamon-sunday": [], "biscoff-bliss": [], "chocolate-madness-roll": [], "strawberry-streusel": [], "mini-classic": [], "mini-matcha": [], "mini-red-velvet": [], "mini-chocolate-madness": [], "mini-biscoff": []};
 var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZnZ2Fzd2Jqc215dmZoZW9mbm5qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE2MzU5MDgsImV4cCI6MjEwNzIxMTkwOH0.5iV_nWSia3LaKSjTqoQtb8e3ZcAvJd8K3Vhg8b9Dwx4';
 var SB_QKU='b74f06cf-0b89-4af2-9b5a-bc9d62d0bd53',SB_QREF='m4kydkh7qwbe';
 var SB_WS='wss://vggaswbjsmyvfheofnnj.supabase.co/realtime/v1/websocket?apikey='+encodeURIComponent(SB_KEY)+'&vsn=1.0.0',SB_TOPIC='realtime:qookie-orders',rt=null;
@@ -211,19 +211,6 @@ var PROCEDURES={
     "1 full cup of ice, water and last is the 40ML espresso shot",
     "For sugar, add sugar sachet"
    ]
-  },
-  {
-   "name": "22OZ LUNGO SHOT",
-   "ratio": [
-    "Full Cup Iced",
-    "200ml water",
-    "60ML Lungo Shot",
-    "22 oz cup"
-   ],
-   "steps": [
-    "1 full cup of ice,water and last is the 60ML Lungo Shot",
-    "For sugar, add sugar sachet"
-   ]
   }
  ],
  "cappuccino": [
@@ -313,19 +300,6 @@ var PROCEDURES={
    "steps": [
     "1 Full Cup of Ice, Milk in cup, and pour the Espresso Shot with 30 ML Chocolate Sauce in shot glass, last stir well"
    ]
-  },
-  {
-   "name": "ICED / 22OZ LUNGO SHOT",
-   "ratio": [
-    "150 ML Full Cream milk",
-    "60ML Lungo Shot",
-    "30 ML Chocolate Sauce (2pumps)",
-    "22 OZ cup",
-    "Full Cup Ice"
-   ],
-   "steps": [
-    "1 Full Cup of Ice, Milk in cup, and pour the Lungo Shot with 40 ML Chocolate Sauce in shot glass, last stir well"
-   ]
   }
  ],
  "hazelnut-mocha": [
@@ -354,21 +328,6 @@ var PROCEDURES={
    ],
    "steps": [
     "Put the Espresso Shot with 15 ML Chocolate Sauce and 7.5 ML of Hazelnut Syrup in a Shot",
-    "Glass, Stir well. Then , pour it into a cup with steamed milk and foam, and Drizzle Chocolate on top."
-   ]
-  },
-  {
-   "name": "ICE / 22OZ LUNGO SHOT",
-   "ratio": [
-    "150 ML Full Cream Milk",
-    "60 ML Lungo Shot",
-    "30 ML Chocolate Sauce (1pump)",
-    "7.5ML Hazelnut Syrup (1 pumps )",
-    "22 OZ cup",
-    "Full Cup of ice"
-   ],
-   "steps": [
-    "Put the Espresso Shot with 30ML Chocolate Sauce and 15ML of Hazelnut Syrup in a Shot",
     "Glass, Stir well. Then , pour it into a cup with steamed milk and foam, and Drizzle Chocolate on top."
    ]
   }
@@ -409,19 +368,6 @@ var PROCEDURES={
    ],
    "steps": [
     "1 Full Cup of Ice, Milk in cup, and pour the Espresso Shot with 30 ML Salted Caramel Sauce in shot glass, last stir well"
-   ]
-  },
-  {
-   "name": "ICED / 22OZ LUNGO SHOT",
-   "ratio": [
-    "150 ML Full Cream milk",
-    "Lungo Shot",
-    "30 ML Salted Caramel Sauce (2pumps)",
-    "22 OZ cup",
-    "Full Cup Ice"
-   ],
-   "steps": [
-    "1 Full Cup of Ice, Milk in cup, and pour the Lungo Shot with 30 ML Salted Caramel Sauce in shot glass, last stir well"
    ]
   }
  ],
@@ -491,19 +437,6 @@ var PROCEDURES={
    "steps": [
     "1 Full Cup of Ice, Milk in cup, and pour the Espresso Shot with 30 ML of creamy vanilla in shot glass, last stir well"
    ]
-  },
-  {
-   "name": "ICED / 22oz LUNGO SHOT",
-   "ratio": [
-    "150 ML Full Cream milk",
-    "Lungo Shot",
-    "30 ML Creamy vanilla {2pumps}",
-    "16 OZ cup",
-    "Full Cup Ice"
-   ],
-   "steps": [
-    "1 Full Cup of Ice, Milk in cup, and pour the Lungo Shot with 40 ML of of creamy vanilla in shot glass, last stir well"
-   ]
   }
  ],
  "dirty-matcha-latte": [
@@ -512,27 +445,6 @@ var PROCEDURES={
    "ratio": [
     "120ml MILK",
     "15 grams Matcha (DAVINCI)",
-    "Or",
-    "4 grams Matcha (ceremonial)",
-    "45 ml Hot Water",
-    "Iced",
-    "16 OZ cup",
-    "Double shot Espresso",
-    "Or",
-    "Single shot Espresso",
-    "20ml White Chocolate or",
-    "Condensed"
-   ],
-   "steps": [
-    "Mix 45 ML Hot Water and 15 grams Matcha (DAVINCI) or 4 grams Matcha",
-    "(CEREMONIAL) in a shot glass. In a Full cup of ice, pour the matcha and the milk finish with espresso on top, then stir well."
-   ]
-  },
-  {
-   "name": "DIRTY MATCHA / MATCHA LATTE / 22 OZ CUP",
-   "ratio": [
-    "150ml MILK",
-    "30 grams Matcha (DAVINCI)",
     "Or",
     "4 grams Matcha (ceremonial)",
     "45 ml Hot Water",
@@ -824,7 +736,7 @@ function render(){
     return '<div class="order '+cls+'" data-uid="'+esc(o.uid)+'">'+
       '<div class="order-head"><span class="num">'+pad(o.id)+'</span><span class="tag '+cls+'">'+esc(st)+'</span>'+
       (o.table?'<span class="tag">Table '+esc(o.table)+'</span>':'')+(o.mode?'<span class="tag">'+esc(o.mode)+'</span>':'')+
-      (o.paidAt||o.payment?'<span class="tag ok">Paid</span>':'<span class="tag warn">Unpaid</span>')+'</div>'+
+      '</div>'+
       '<div class="items">'+esc(itemNames(o))+'</div>'+
       (o.customer?'<div class="meta">For '+esc(o.customer)+'</div>':'')+
       (o.notes?'<div class="meta">'+esc(o.notes)+'</div>':'')+
