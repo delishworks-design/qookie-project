@@ -256,7 +256,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-01-1825';window.__BUILD=BUILD;
+  var BUILD='v2026-12-01-1835';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -449,6 +449,7 @@
           <div class="panel"><h3>Printer &amp; drawer</h3>
             <div class="btn-row"><button class="btn primary" id="btConnect" type="button">Connect Bluetooth printer</button><button class="btn" id="serialConnect" type="button">Connect USB / Serial</button></div>
             <p id="deviceStatus" class="tiny" style="margin:10px 0">No device connected</p>
+            <p class="tiny" style="margin:-4px 0 10px;color:var(--muted)">Web Bluetooth works with BLE printers. Classic Bluetooth SPP printers can't be reached from the browser — use browser print or the ESC/POS download instead.</p>
             <div class="btn-row"><button class="btn" id="testPrint" type="button">Test print</button><button class="btn" id="openDrawerBtn" type="button">Open cash drawer</button></div>
             <div class="check" style="margin-top:10px"><input type="checkbox" id="drawerOnSale"><label for="drawerOnSale">Open drawer after each sale</label></div>
             <details style="margin-top:10px"><summary class="tiny">Advanced device settings</summary>
@@ -1383,26 +1384,41 @@ function enc(str){
   }
   return new Uint8Array(out);
 }
+function devEnc(str){return enc(String(str).replace(/₱/g,'PHP ').replace(/[‘’]/g,"'").replace(/[“”]/g,'"'))}
 function concatBytes(parts){var n=parts.reduce(function(s,p){return s+p.length},0),out=new Uint8Array(n),o=0;parts.forEach(function(p){out.set(p,o);o+=p.length});return out}
 function drawerBytes(){return new Uint8Array([27,112,0,25,250])}
 function receiptBytes(o){
-  var parts=[new Uint8Array([27,64]),enc(state.shop.name+'\n'+(state.shop.header||'')+'\n------------------------------\n')];
-  (o.items||[]).forEach(function(i){parts.push(enc(num(i.qty)+'x '+i.name+(i.variant?' ('+i.variant+')':'')+'\n   '+money((i.unit!=null?i.unit:num(i.price))*num(i.qty))+'\n'))});
-  parts.push(enc('------------------------------\nTOTAL: '+money(o.total)+'\n'+(o.customer?'Customer: '+o.customer+'\n':'')+(o.mode?'Mode: '+o.mode+(o.table?' / Table '+o.table:'')+'\n':'')+(o.notes?'Note: '+o.notes+'\n':'')+'\n'+(state.shop.footer||'')+'\n'+(state.shop.thanks||'Thank you!')+'\n\n\n'));
+  var parts=[new Uint8Array([27,64]),devEnc(state.shop.name+'\n'+(state.shop.header||'')+'\n------------------------------\n')];
+  (o.items||[]).forEach(function(i){parts.push(devEnc(num(i.qty)+'x '+i.name+(i.variant?' ('+i.variant+')':'')+'\n   '+money((i.unit!=null?i.unit:num(i.price))*num(i.qty))+'\n'))});
+  parts.push(devEnc('------------------------------\nTOTAL: '+money(o.total)+'\n'+(o.customer?'Customer: '+o.customer+'\n':'')+(o.mode?'Mode: '+o.mode+(o.table?' / Table '+o.table:'')+'\n':'')+(o.notes?'Note: '+o.notes+'\n':'')+'\n'+(state.shop.footer||'')+'\n'+(state.shop.thanks||'Thank you!')+'\n\n\n'));
   parts.push(new Uint8Array([29,86,66,0]));
   return concatBytes(parts);
 }
 function kitchenBytes(o){
-  var parts=[new Uint8Array([27,64]),enc('KITCHEN TICKET\n'+state.shop.name+'\n'+pad(o.id)+'  '+new Date(o.ts).toLocaleTimeString('en-PH')+'\n'+(o.mode||'')+(o.table?' / Table '+o.table:'')+'\n------------------------------\n')];
-  (o.items||[]).forEach(function(i){parts.push(enc(num(i.qty)+' x '+i.name+(i.variant?' ('+i.variant+')':'')+'\n'+(i.note?'   '+i.note+'\n':'')))});
-  if(o.notes)parts.push(enc('NOTE: '+o.notes+'\n'));
+  var parts=[new Uint8Array([27,64]),devEnc('KITCHEN TICKET\n'+state.shop.name+'\n'+pad(o.id)+'  '+new Date(o.ts).toLocaleTimeString('en-PH')+'\n'+(o.mode||'')+(o.table?' / Table '+o.table:'')+'\n------------------------------\n')];
+  (o.items||[]).forEach(function(i){parts.push(devEnc(num(i.qty)+' x '+i.name+(i.variant?' ('+i.variant+')':'')+'\n'+(i.note?'   '+i.note+'\n':'')))});
+  if(o.notes)parts.push(devEnc('NOTE: '+o.notes+'\n'));
   parts.push(enc('\n\n\n'));parts.push(new Uint8Array([29,86,66,0]));
   return concatBytes(parts);
 }
 async function deviceWrite(bytes){
   if(btChar){
-    if(btChar.writeValueWithoutResponse)await btChar.writeValueWithoutResponse(bytes);
-    else await btChar.writeValue(bytes);
+    var arr=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);
+    var size=20;
+    for(var off=0;off<arr.length;off+=size){
+      var chunk=arr.slice(off,off+size),props=btChar.properties||{},wrote=false;
+      if(props.writeWithoutResponse&&typeof btChar.writeValueWithoutResponse==='function'){
+        try{await btChar.writeValueWithoutResponse(chunk);wrote=true}catch(e){}
+      }
+      if(!wrote){
+        try{await btChar.writeValue(chunk);wrote=true}
+        catch(e){
+          if(typeof btChar.writeValueWithResponse!=='function')throw e;
+          await btChar.writeValueWithResponse(chunk);wrote=true;
+        }
+      }
+      if(off+size<arr.length)await new Promise(function(r){setTimeout(r,15)});
+    }
     return true;
   }
   if(serialWriter){await serialWriter.write(bytes);return true}
@@ -1414,23 +1430,36 @@ function updateDeviceStatus(){
   el.className='tag '+(btChar||serialWriter?'ok':'');
 }
 async function connectBt(){
-  if(!navigator.bluetooth){toast('Bluetooth not available — use Chrome on Android/desktop');return}
+  if(!navigator.bluetooth){toast('Bluetooth not available — use Chrome over HTTPS on Android/desktop');return}
   try{
-    btDevice=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:['000018f0-0000-1000-8000-00805f9b34fb','0000ff00-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb']});
-    var server=await btDevice.gatt.connect();
     var svcId=($('btService')||{}).value&&$('btService').value.trim(),chId=($('btChar')||{}).value&&$('btChar').value.trim();
+    var services=['000018f0-0000-1000-8000-00805f9b34fb','0000ff00-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb'];
+    if(svcId&&services.indexOf(svcId.toLowerCase())<0)services.push(svcId);
+    btDevice=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:services});
+    var server=await btDevice.gatt.connect();
     if(svcId&&chId){btChar=await(await server.getPrimaryService(svcId)).getCharacteristic(chId)}
     else{
-      var services=await server.getPrimaryServices();
-      outer: for(var i=0;i<services.length;i++){
-        var chars=await services[i].getCharacteristics();
+      var candidates=[],all=await server.getPrimaryServices();
+      for(var i=0;i<all.length;i++){
+        var chars=await all[i].getCharacteristics();
         for(var j=0;j<chars.length;j++){
           var p=chars[j].properties||{};
-          if(p.write||p.writeWithoutResponse){btChar=chars[j];break outer}
+          if(p.write||p.writeWithoutResponse)candidates.push(chars[j]);
         }
       }
+      if(!candidates.length)throw new Error('no writable printer characteristic found');
+      var preferred=['0000ff01-','0000ffe1-','0000ff02-','0000ffe2-','0000ff00-'];
+      candidates.sort(function(a,b){
+        var ai=99,bi=99;
+        preferred.forEach(function(pref,i){
+          if(String(a.uuid).indexOf(pref)>-1&&ai===99)ai=i;
+          if(String(b.uuid).indexOf(pref)>-1&&bi===99)bi=i;
+        });
+        return ai-bi;
+      });
+      btChar=candidates[0];
     }
-    if(!btChar)throw new Error('no writable printer characteristic found');
+    btDevice.addEventListener('gattserverdisconnected',function(){btChar=null;updateDeviceStatus();toast('Printer disconnected')});
     updateDeviceStatus();toast('Printer connected');
   }catch(e){toast('Bluetooth: '+((e&&e.message)||'failed'))}
 }
@@ -1736,7 +1765,7 @@ on('btConnect','click',connectBt);
 on('serialConnect','click',connectSerial);
 on('testPrint','click',function(){
   if(!btChar&&!serialWriter){toast('Connect a printer first');return}
-  deviceWrite(concatBytes([new Uint8Array([27,64]),enc('KAPEtid\nTEST PRINT\n----------------\n1234567890\n\n\n'),new Uint8Array([29,86,66,0])])).then(function(){toast('Test printed')}).catch(function(e){toast('Print failed: '+e.message)});
+  deviceWrite(concatBytes([new Uint8Array([27,64]),devEnc('KAPEtid\nTEST PRINT\n----------------\n1234567890\n\n\n'),new Uint8Array([29,86,66,0])])).then(function(){toast('Test printed')}).catch(function(e){toast('Print failed: '+e.message)});
 });
 on('openDrawerBtn','click',openDrawer);
 on('printReceiptBtn','click',function(){printReceiptDevice(lastReceipt)});
@@ -1747,10 +1776,10 @@ on('opMethods','click',function(e){var b=e.target.closest('[data-method]');if(!b
 on('opTendered','input',renderOrderPay);
 on('opQuick','click',function(e){var b=e.target.closest('[data-opquick]');if(!b)return;$('opTendered').value=num(b.dataset.opquick);renderOrderPay()});
 on('opConfirm','click',confirmOrderPay);
-on('printKitchenAll','click',function(){
+on('printKitchenAll','click',async function(){
   var list=state.orders.filter(function(o){return ['pending','preparing','ready'].indexOf(orderStatus(o))>-1});
   if(!list.length){toast('No active kitchen tickets');return}
-  if(btChar||serialWriter){list.forEach(function(o){printKitchenDevice(o)});return}
+  if(btChar||serialWriter){for(var i=0;i<list.length;i++){await printKitchenDevice(list[i])}return}
   printArea(list.map(kitchenHtml).join('<div style="page-break-after:always"></div>'),true);
 });
 on('orderList','click',function(e){
