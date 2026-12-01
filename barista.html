@@ -30,14 +30,14 @@
   .items{font-size:15px;line-height:1.6;margin:10px 0}
   .meta{font-size:12px;color:var(--muted);margin-bottom:10px}
   .acts{display:flex;gap:8px;flex-wrap:wrap}
-  .acts button{min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:9px;background:var(--paper);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  .acts button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:9px;background:var(--paper);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
   .acts button.go{background:var(--accent);border-color:var(--accent);color:#FFFDF9}
   .acts button.done{background:var(--ink);border-color:var(--ink);color:#FFFDF9}
   .panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;position:sticky;top:70px;max-height:calc(100dvh - 86px);overflow-y:auto}
   .panel h2{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:21px;margin:0 0 10px}
-  #recipeSearch{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;margin-bottom:10px;font-size:15px}
-  .chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
-  .chip{min-height:36px;padding:0 12px;border:1px solid var(--line);background:var(--paper);border-radius:999px;font-size:12px;white-space:nowrap}
+  #recipeSearch{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;margin-bottom:10px;font-size:16px}
+  .chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;-webkit-overflow-scrolling:touch}
+  .chip{min-height:38px;padding:0 12px;border:1px solid var(--line);background:var(--paper);border-radius:999px;font-size:12px;white-space:nowrap}
   .chip.on{background:var(--ink);border-color:var(--ink);color:#FFFDF9}
   .recipe{font-size:13px;line-height:1.7;background:var(--bg);border-radius:10px;padding:12px;margin-top:10px}
   .recipe h3{font-size:15px;margin:10px 0 4px;font-weight:700}
@@ -46,14 +46,15 @@
   .recipe ul,.recipe ol{margin:5px 0 8px;padding-left:22px}
   .recipe li{margin-bottom:4px}
   .rlist{display:flex;flex-wrap:wrap;gap:6px}
-  .rlist button{min-height:36px;padding:0 10px;border:1px solid var(--line);background:var(--paper);border-radius:8px;font-size:12px}
+  .rlist button{min-height:38px;padding:0 10px;border:1px solid var(--line);background:var(--paper);border-radius:8px;font-size:12px}
   .rlist button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--paper));font-weight:700}
 .barista-alert{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:50;width:min(92vw,620px);background:#2A1B12;color:#FFFDF9;border:2px solid var(--accent);border-radius:14px;padding:14px 16px;box-shadow:0 14px 34px rgba(42,27,18,.35)}
 .barista-alert b{font-size:20px;color:var(--accent)}
 .barista-alert p{font-size:13px;margin:6px 0 10px}
-.barista-alert button{min-height:40px;padding:0 14px;border:1px solid rgba(255,255,255,.35);border-radius:9px;background:transparent;color:#fff;font-size:12px;text-transform:uppercase;font-weight:700;cursor:pointer}
+.barista-alert .btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.barista-alert button{min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.35);border-radius:9px;background:transparent;color:#fff;font-size:12px;text-transform:uppercase;font-weight:700;cursor:pointer}
 .barista-alert button.go{background:var(--accent);border-color:var(--accent)}
-  #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#FFFDF9;padding:10px 18px;border-radius:999px;font-size:13px;z-index:60}
+  #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#FFFDF9;padding:10px 18px;border-radius:999px;font-size:13px;z-index:60;max-width:calc(100vw - 32px);text-align:center}
   @media(min-width:600px){
     body{font-size:15px}
     .bar{padding:14px 20px}.bar b{font-size:26px}.pill{min-height:46px;font-size:14px}
@@ -69,7 +70,21 @@
     .rlist button{min-height:44px;padding:0 14px;font-size:14px}
     .recipe{font-size:15px}
   }
-  @media(max-width:599px){main{grid-template-columns:1fr}.panel{position:static;max-height:none}.bar b{font-size:19px}}
+  @media(max-width:599px){
+    main{grid-template-columns:1fr;gap:12px;padding:12px}
+    .panel{position:static;max-height:none}
+    .bar{padding:10px 12px;gap:8px}
+    .bar b{font-size:20px}
+    .bar small{display:none}
+    .bar .spacer{display:none}
+    #clock{margin-left:auto;font-size:11px}
+    .pill{min-height:40px;padding:0 12px;font-size:11px}
+    .order{padding:12px}
+    .num{font-size:22px}
+    .items{font-size:14px}
+    .acts button{flex:1;min-width:0}
+    .barista-alert{top:auto;bottom:12px;width:calc(100vw - 24px)}
+  }
 </style>
 </head>
 <body>
@@ -77,8 +92,7 @@
 <div class="barista-alert" id="baristaAlert" hidden>
   <b>NEW ORDER <span id="baNum"></span></b>
   <p id="baItems"></p>
-  <button class="go" id="baView" type="button">View</button>
-  <button id="baDismiss" type="button">Dismiss</button>
+  <div class="btn-row"><button class="go" id="baView" type="button">View</button><button id="baDismiss" type="button">Dismiss</button></div>
 </div>
 <main>
   <div class="col">
@@ -110,7 +124,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-01-2023';
+var BUILD='v2026-12-01-2030';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.build&&j.build!==BUILD&&new URL(location.href).searchParams.get('v')!==j.build){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}
 }).catch(function(){});

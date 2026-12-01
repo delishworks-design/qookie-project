@@ -104,6 +104,10 @@
   #chargeBtn{width:100%;min-height:54px;border:0;border-radius:10px;background:var(--accent);color:#FFFDF9;font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
   #chargeBtn:disabled{opacity:.4}
   #mobileCartBtn{display:none;position:fixed;right:14px;bottom:14px;z-index:30;min-height:52px;padding:0 18px;border:0;border-radius:999px;background:var(--accent);color:#FFFDF9;font-weight:700;box-shadow:0 6px 20px rgba(42,27,18,.25)}
+  @media(max-width:599px){
+    .kitchen-alert{top:auto;bottom:calc(88px + env(safe-area-inset-bottom));width:calc(100vw - 24px)}
+    .kitchen-alert .btn-row .btn{flex:1}
+  }
   .panel{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:14px;margin-bottom:14px}
   .panel h3{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:18px;margin:0 0 10px}
   .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
@@ -240,23 +244,49 @@
   }
   @media (max-width:599px){
     #app{display:block;height:auto;min-height:100dvh;overflow:visible}
-    #navRail{position:fixed;bottom:0;left:0;right:0;z-index:40;flex-direction:row;padding:6px;gap:2px;overflow-x:auto;background:var(--ink)}
+    #navRail{position:fixed;bottom:0;left:0;right:0;z-index:40;flex-direction:row;padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));gap:2px;overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--ink)}
     .brand,.rail-foot{display:none}
-    .nav-btn{flex:0 0 auto;min-height:48px;flex-direction:column;gap:2px;font-size:9px;padding:0 10px}
-    .nav-btn .ico{font-size:16px}
-    main{padding:12px 12px 90px;overflow:visible}
-    .topbar{padding:8px 12px}
+    .nav-btn{flex:0 0 auto;min-height:52px;min-width:64px;flex-direction:column;gap:2px;font-size:10px;padding:4px 10px;border-radius:10px}
+    .nav-btn .ico{font-size:17px}
+    main{padding:12px 12px calc(96px + env(safe-area-inset-bottom));overflow:visible}
+    .topbar{padding:10px 12px;gap:8px}
+    .topbar h1{font-size:20px}
+    .topbar-right{gap:6px;flex-wrap:wrap;justify-content:flex-end}
+    #syncStatus{width:100%;text-align:right}
     .pos-grid{display:block}
-    .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .cart-panel{position:fixed;z-index:50;left:0;right:0;bottom:0;top:auto;max-height:86dvh;border-radius:16px 16px 0 0;transform:translateY(105%);transition:transform .2s ease}
+    .pos-toolbar{gap:8px}
+    #posSearch{min-width:0;flex-basis:100%}
+    .view-head{flex-direction:column;align-items:stretch}
+    .view-head .btn-row{width:100%}
+    .view-head .btn-row .btn{flex:1}
+    .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .product-tile{min-height:150px;padding:10px}
+    .product-tile img{height:64px}
+    .product-tile .pname{font-size:15px}
+    .panel-head,.cart-head{flex-direction:column;align-items:stretch}
+    .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+    .tab{white-space:nowrap}
+    .queue-row .qhead,.queue-row .qfoot{flex-direction:column;align-items:stretch}
+    .queue-row .qfoot .btn{flex:1}
+    .cart-panel{position:fixed;z-index:50;left:0;right:0;bottom:0;top:auto;max-height:86dvh;border-radius:16px 16px 0 0;transform:translateY(105%);transition:transform .2s ease;box-shadow:0 -10px 30px rgba(42,27,18,.18)}
     body.cart-open .cart-panel{transform:none}
-    #mobileCartBtn{display:block}
+    #mobileCartBtn{display:block;bottom:calc(78px + env(safe-area-inset-bottom))}
     body.cart-open #mobileCartBtn{display:none}
+    .sheet{width:100%;max-height:92dvh;border-radius:16px 16px 0 0;padding:16px 14px calc(14px + env(safe-area-inset-bottom))}
+    .sheet.wide{max-width:100%}
+    .form-row{grid-template-columns:1fr}
+    .grid2,.grid3,.cash-stats{grid-template-columns:1fr}
+    .pay-grid{grid-template-columns:1fr 1fr}
+    .cash-row{flex-direction:column;align-items:stretch}
+    .cash-row input,.cash-row .btn{width:100%}
+    .quick-dock{left:10px;right:10px;bottom:calc(78px + env(safe-area-inset-bottom));width:auto;max-height:min(56vh,420px)}
+    .qd-head{cursor:default}
+    .qd-toggle{min-width:72px}
   }
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-01-2023';window.__BUILD=BUILD;
+  var BUILD='v2026-12-01-2030';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
