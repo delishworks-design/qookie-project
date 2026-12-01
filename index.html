@@ -288,7 +288,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-01-2047';window.__BUILD=BUILD;
+  var BUILD='v2026-12-01-2059';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -1646,6 +1646,7 @@ function openOrderPay(o){
 }
 function renderOrderPay(){
   var o=detailOrder;if(!o)return;
+  o=state.orders.find(function(x){return String(x.uid)===String(o.uid)})||o;detailOrder=o;
   var q=$('opQuick');
   if(!q.dataset.built){q.innerHTML=[100,200,500,1000].map(function(v){return '<button class="btn sm" type="button" data-opquick="'+v+'">'+money(v)+'</button>'}).join('');q.dataset.built='1'}
   $$('#opMethods .pay-opt').forEach(function(b){b.classList.toggle('on',b.dataset.method===payMethod)});
@@ -1654,6 +1655,7 @@ function renderOrderPay(){
 }
 function confirmOrderPay(){
   var o=detailOrder;if(!o)return;
+  o=state.orders.find(function(x){return String(x.uid)===String(o.uid)})||o;detailOrder=o;
   var amount=num(o.total),tendered=num($('opTendered').value)||amount;
   o.paidAt=new Date().toISOString();
   o.payment={type:payMethod,amount:amount,tendered:tendered,change:Math.max(0,tendered-amount),by:currentUserId};
