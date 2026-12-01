@@ -110,7 +110,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-01-1845';
+var BUILD='v2026-12-01-1915';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.build&&j.build!==BUILD&&new URL(location.href).searchParams.get('v')!==j.build){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}
 }).catch(function(){});
@@ -154,8 +154,16 @@ function rtConnect(){
       var p=m.payload.payload||{};
       if(m.payload.event==='order')upsertOrder(p);
       else if(m.payload.event==='status'&&p.uid){
-        if(p.order)upsertOrder(p.order);else statuses[String(p.uid)]={status:p.status,statusAt:p.statusAt};
-        if(p.status==='preparing'){tab='preparing';[].forEach.call(document.querySelectorAll('#tabs .tab'),function(b){b.classList.toggle('on',b.dataset.tab==='preparing')})}
+        var cur=statuses[String(p.uid)],nextAt=new Date(p.statusAt||0).getTime(),curAt=new Date((cur&&cur.statusAt)||0).getTime();
+        if(!cur||nextAt>=curAt)statuses[String(p.uid)]={status:p.status,statusAt:p.statusAt};
+        var idx=orders.findIndex(function(x){return String(x.uid)===String(p.uid)});
+        var prev=idx>-1?statusOf(orders[idx]):null;
+        if(p.order)upsertOrder(p.order);
+        if(p.status==='preparing'&&prev!=='preparing'){
+          tab='preparing';
+          [].forEach.call(document.querySelectorAll('#tabs .tab'),function(b){b.classList.toggle('on',b.dataset.tab==='preparing')});
+          if(idx>-1)showBaristaAlert(orders[idx]);
+        }
         render();
       }
     }
@@ -764,17 +772,28 @@ async function sbSetStatus(uid,st){
 function statusOf(o){var s=statuses[String(o.uid)];return s?s.status:(o.status||'pending')}
 function load(){
   return fetch(RAW+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-    orders=(j&&(j.orders||(j.state&&j.state.orders)))||[];
+    var fresh=(j&&(j.orders||(j.state&&j.state.orders)))||[];
     inventory=(j&&j.state&&j.state.inventory)||{};
     cloudProducts=(j&&j.state&&j.state.products)||[];
     return sbRow().then(function(row){
       statuses=row.doc.statuses||{};
-      var known={};orders.forEach(function(o){known[String(o.uid)]=true});
-      (row.doc.orders||[]).forEach(function(o){if(o&&o.uid&&!known[String(o.uid)]){orders.unshift(o);known[String(o.uid)]=true}});
-      orders.sort(function(a,b){return new Date(b.ts||0)-new Date(a.ts||0)});
+      mergeOrders(fresh,(row.doc.orders||[]));
       render();
-    }).catch(function(){render()});
+    }).catch(function(){mergeOrders(fresh,[]);render()});
   }).catch(function(){render()});
+}
+function mergeOrders(fresh,queued){
+  var byUid={};
+  orders.forEach(function(o){if(o&&o.uid)byUid[String(o.uid)]=o});
+  [].concat(fresh||[],queued||[]).forEach(function(o){
+    if(!o||!o.uid)return;
+    var k=String(o.uid),prev=byUid[k];
+    if(!prev){byUid[k]=o;return}
+    var prevTs=new Date(prev.statusAt||prev.ts||0).getTime();
+    var nextTs=new Date(o.statusAt||o.ts||0).getTime();
+    byUid[k]=nextTs>=prevTs?Object.assign({},prev,o):Object.assign({},o,prev);
+  });
+  orders=Object.keys(byUid).map(function(k){return byUid[k]}).sort(function(a,b){return new Date(b.ts||0)-new Date(a.ts||0)});
 }
 var CAT_NAMES={coffee:'Coffee',noncoffee:'Non-Coffee',bestseller:'Best Seller',frappe:'Frappe',refresher:'Refresher',milktea:'Milktea',snacks:'Snacks',cookies:'Cookies',minicookies:'Small Bite Cookie',cheesecake:'Cheesecake',cakes:'Cakes',cinnamon:'Cinnamon Roll'};
 function catLabel(i){if(i.cat&&CAT_NAMES[i.cat])return CAT_NAMES[i.cat];var p=CATALOG.find(function(x){return x.name===i.name});return p&&CAT_NAMES[p.cat]?CAT_NAMES[p.cat]:''}

@@ -256,7 +256,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-01-1845';window.__BUILD=BUILD;
+  var BUILD='v2026-12-01-1915';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -1156,7 +1156,7 @@ function renderOrders(){
       (o.notes?'<div class="tiny">Note: '+esc(o.notes)+'</div>':'')+
       ((o.payments||[]).filter(function(p){return p.type==='cash'}).length?'<div class="tiny">Cash '+money((o.payments||[]).filter(function(p){return p.type==='cash'}).reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0))+' · Change '+money((o.payments||[]).reduce(function(a,p){return a+num(p.change||0)},0))+'</div>':'')+
       '<div class="btn-row">'+
-        (unpaid?'<button class="btn sm primary" data-pay="'+esc(o.uid)+'" type="button">Payment</button>':'<button class="btn sm" data-send="'+esc(o.uid)+'" type="button">Send to barista</button>')+
+        (unpaid?'<button class="btn sm primary" data-pay="'+esc(o.uid)+'" type="button">Payment</button>':'')+
         (st==='pending'&&!unpaid?'<button class="btn sm primary" data-status="preparing" type="button">Start preparing</button>':'')+
         (st==='preparing'?'<button class="btn sm" data-status="ready" type="button">Mark ready</button>':'')+
         (!unpaid&&(st==='ready'||st==='pending'||st==='preparing')?'<button class="btn sm dark" data-status="done" type="button">Done</button>':'')+
@@ -1589,7 +1589,8 @@ function confirmOrderPay(){
   o.paidAt=new Date().toISOString();
   o.payment={type:payMethod,amount:amount,tendered:tendered,change:Math.max(0,tendered-amount),by:currentUserId};
   o.payments=[o.payment];
-  audit('payment '+pad(o.id),payMethod);save();renderOrders();renderPOS();closeModal('orderPayOverlay');sendToBarista(o);
+  audit('payment '+pad(o.id),payMethod);save();renderOrders();renderPOS();closeModal('orderPayOverlay');
+  sbBroadcast('status',{uid:o.uid,status:orderStatus(o),statusAt:o.statusAt,order:o});
   toast(pad(o.id)+' paid · '+money(amount));
   if(payMethod==='cash')openDrawer();
 }
@@ -1787,7 +1788,7 @@ on('orderList','click',function(e){
   var uid=row.dataset.uid,o=state.orders.find(function(x){return String(x.uid)===String(uid)});
   var st=e.target.closest('[data-status]'),pr=e.target.closest('[data-priority]'),det=e.target.closest('[data-detail]'),prt=e.target.closest('[data-print-order]'),pay=e.target.closest('[data-pay]');
   if(pay&&o){openOrderPay(o);return}
-  var snd=e.target.closest('[data-send]');if(snd){var so=state.orders.find(function(x){return String(x.uid)===String(snd.dataset.send)});if(so&&orderStatus(so)==='pending')setOrderStatus(so,'preparing');else sendToBarista(so);return}
+
   if(st&&o)setOrderStatus(o,st.dataset.status);
   else if(pr&&o){o.priority=!o.priority;save();renderOrders()}
   else if(det&&o)openOrderDetail(o);
