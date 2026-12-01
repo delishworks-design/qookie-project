@@ -246,7 +246,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-01-2059';window.__BUILD=BUILD;
+  var BUILD='v2026-12-02-0140';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -510,7 +510,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   var PASTRY_CATS=["cookies","cheesecake","cakes","cinnamon","minicookies"];
   var MENU=[
     {id:"chicharon",name:"Chicharon",cat:"snacks",price:120,img:"assets/photos/cookies-bowl.jpg",unitLabel:"1 pack",desc:"Crispy fried pork rind."},
-    {id:"americano",name:"Americano",cat:"coffee",price:90,iced:110,img:"assets/photos/coffee-iced.jpg",unitLabel:"",desc:"Espresso and water. Clean and strong."},
+    {id:"americano",name:"Americano",cat:"coffee",price:60,iced:60,img:"assets/photos/coffee-iced.jpg",unitLabel:"",desc:"Espresso and water. Clean and strong."},
     {id:"cappuccino",name:"Cappuccino",cat:"coffee",price:100,iced:120,img:"assets/photos/coffee-latte.jpg",unitLabel:"",desc:"Espresso, steamed milk, and thick foam."},
     {id:"cafe-mocha",name:"Café Mocha",cat:"coffee",price:120,iced:140,img:"assets/photos/coffee-latte.jpg",unitLabel:"",desc:"Espresso, chocolate, and steamed milk."},
     {id:"hazelnut-mocha",name:"Hazel Nut Mocha",cat:"coffee",price:120,iced:140,img:"assets/photos/coffee-latte.jpg",unitLabel:"",desc:"Mocha with roasted hazelnut."},
@@ -534,14 +534,14 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     {id:"blueberry-soda",name:"Blueberry Soda",cat:"refresher",price:120,img:"assets/photos/refresher.jpg",unitLabel:"",desc:"Blueberry syrup, soda, and ice."},
     {id:"raspberry-soda",name:"Raspberry Soda",cat:"refresher",price:120,img:"assets/photos/refresher.jpg",unitLabel:"",desc:"Raspberry syrup, soda, and ice."},
     {id:"lychee-soda",name:"Lychee Soda",cat:"refresher",price:120,img:"assets/photos/refresher.jpg",unitLabel:"",desc:"Lychee syrup, soda, and ice."},
-    {id:"mt-cookies-cream",name:"Cookies and Cream",cat:"milktea",price:79,img:"assets/photos/coffee-iced.jpg",unitLabel:"",desc:"Creamy milktea with cookie and cream."},
-    {id:"mt-matcha",name:"Matcha",cat:"milktea",price:79,img:"assets/photos/matcha.jpg",unitLabel:"",desc:"Matcha milktea."},
-    {id:"mt-winter-melon",name:"Winter Melon",cat:"milktea",price:79,img:"assets/photos/coffee-iced.jpg",unitLabel:"",desc:"Winter melon milktea."},
-    {id:"mt-mixed-berries",name:"Mixed Berries",cat:"milktea",price:79,img:"assets/photos/refresher.jpg",unitLabel:"",desc:"Mixed berry milktea."},
-    {id:"mt-hazelnut",name:"Hazelnut",cat:"milktea",price:79,img:"assets/photos/coffee-latte.jpg",unitLabel:"",desc:"Hazelnut milktea."},
-    {id:"mt-vanilla",name:"Vanilla",cat:"milktea",price:79,img:"assets/photos/coffee-latte.jpg",unitLabel:"",desc:"Vanilla milktea."},
-    {id:"mt-salted-caramel",name:"Salted Caramel",cat:"milktea",price:79,img:"assets/photos/coffee-table.jpg",unitLabel:"",desc:"Salted caramel milktea."},
-    {id:"mt-cheesecake",name:"Cheesecake",cat:"milktea",price:79,img:"assets/photos/cheesecake.jpg",unitLabel:"",desc:"Cheesecake milktea."},
+    {id:"mt-cookies-cream",name:"Cookies and Cream",cat:"milktea",price:49,img:"assets/photos/coffee-iced.jpg",unitLabel:"",desc:"Creamy milktea with cookie and cream."},
+    {id:"mt-matcha",name:"Matcha",cat:"milktea",price:49,img:"assets/photos/matcha.jpg",unitLabel:"",desc:"Matcha milktea."},
+    {id:"mt-winter-melon",name:"Winter Melon",cat:"milktea",price:49,img:"assets/photos/coffee-iced.jpg",unitLabel:"",desc:"Winter melon milktea."},
+    {id:"mt-mixed-berries",name:"Mixed Berries",cat:"milktea",price:49,img:"assets/photos/refresher.jpg",unitLabel:"",desc:"Mixed berry milktea."},
+    {id:"mt-hazelnut",name:"Hazelnut",cat:"milktea",price:49,img:"assets/photos/coffee-latte.jpg",unitLabel:"",desc:"Hazelnut milktea."},
+    {id:"mt-vanilla",name:"Vanilla",cat:"milktea",price:49,img:"assets/photos/coffee-latte.jpg",unitLabel:"",desc:"Vanilla milktea."},
+    {id:"mt-salted-caramel",name:"Salted Caramel",cat:"milktea",price:49,img:"assets/photos/coffee-table.jpg",unitLabel:"",desc:"Salted caramel milktea."},
+    {id:"mt-cheesecake",name:"Cheesecake",cat:"milktea",price:49,img:"assets/photos/cheesecake.jpg",unitLabel:"",desc:"Cheesecake milktea."},
     {id:"classic-chocolate-chip",name:"Classic Chocolate Chip",cat:"cookies",price:90,img:"assets/photos/cookies-chocolate.jpg",unitLabel:"1 pc",desc:"Buttery cookie with chocolate chips."},
     {id:"chocolate-madness-cookie",name:"Chocolate Madness",cat:"cookies",price:95,img:"assets/photos/cookies-chocolate.jpg",unitLabel:"1 pc",desc:"Double chocolate cookie."},
     {id:"red-velvet-cream-cheese",name:"Red Velvet Cream Cheese",cat:"cookies",price:95,img:"assets/photos/cookies-chocolate.jpg",unitLabel:"1 pc",desc:"Red velvet cookie with cream cheese."},
