@@ -110,7 +110,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-01-1715';
+var BUILD='v2026-12-01-1725';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.build&&j.build!==BUILD){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}
 }).catch(function(){});
@@ -151,7 +151,7 @@ function rtConnect(){
     if(m.event==='broadcast'&&m.payload){
       var p=m.payload.payload||{};
       if(m.payload.event==='order')upsertOrder(p);
-      else if(m.payload.event==='status'&&p.uid){statuses[String(p.uid)]={status:p.status,statusAt:p.statusAt};render()}
+      else if(m.payload.event==='status'&&p.uid){statuses[String(p.uid)]={status:p.status,statusAt:p.statusAt};if(p.order)upsertOrder(p.order);render()}
     }
   }catch(e){}};
   rt.onclose=function(){rt=null;setTimeout(rtConnect,4000)};
@@ -752,7 +752,7 @@ async function sbSetStatus(uid,st){
   var ss=Object.assign({},doc.statuses||{});ss[String(uid)]={status:st,statusAt:new Date().toISOString()};
   var r=await fetch('https://vggaswbjsmyvfheofnnj.supabase.co/rest/v1/bloom_data?user_id=eq.'+SB_QKU+'&rev=eq.'+row.rev,{method:'PATCH',headers:{apikey:SB_KEY,Authorization:'Bearer '+at,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({doc:Object.assign({},doc,{statuses:ss}),rev:row.rev+1})});
   if(!r.ok)throw new Error('status failed');
-  try{await fetch('https://vggaswbjsmyvfheofnnj.supabase.co/realtime/v1/api/broadcast',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({topic:'qookie-orders',event:'status',payload:{uid:uid,status:st,statusAt:ss[uid].statusAt},priv:false})})}catch(e){}
+  try{await fetch('https://vggaswbjsmyvfheofnnj.supabase.co/realtime/v1/api/broadcast',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({messages:[{topic:'qookie-orders',event:'status',payload:{uid:uid,status:st,statusAt:ss[uid].statusAt}}]})})}catch(e){}
   statuses=ss;
 }
 function statusOf(o){var s=statuses[String(o.uid)];return s?s.status:(o.status||'pending')}

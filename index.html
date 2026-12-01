@@ -256,7 +256,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-01-1715';window.__BUILD=BUILD;
+  var BUILD='v2026-12-01-1725';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -797,7 +797,11 @@ async function sbHeartbeat(n){
 }
 var rt=null,rtReady=false;
 function rtRaw(event,payload,ref){try{rt.send(JSON.stringify({topic:SB_TOPIC,event:event,payload:payload,ref:ref,join_ref:'1'}))}catch(e){}}
-function sendToBarista(o){if(!o)return;try{if(rtReady)rtRaw('broadcast',{event:'order',payload:o},'o'+Date.now())}catch(e){}toast(pad(o.id)+' sent to barista')}
+function sbBroadcast(event,payload){
+  if(rtReady){try{rtRaw('broadcast',{event:event,payload:payload},'b'+Date.now());return Promise.resolve(true)}catch(e){}}
+  return fetch('https://vggaswbjsmyvfheofnnj.supabase.co/realtime/v1/api/broadcast',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({messages:[{topic:'qookie-orders',event:event,payload:payload}]})}).then(function(r){return r.ok}).catch(function(){return false});
+}
+function sendToBarista(o){if(!o)return;sbBroadcast('order',o).then(function(ok){toast(ok?pad(o.id)+' sent to barista':'Barista unreachable — check connection')})}
 function rtConnect(onOrder){
   if(rt)return;
   try{rt=new WebSocket(SB_WS)}catch(e){return}
@@ -1163,7 +1167,7 @@ function setOrderStatus(o,st){
   if(st==='done'&&o.source!=='counter'&&!o.paidAt){toast('Confirm payment first');return}
   o.status=st;o.statusAt=new Date().toISOString();save();
   if(st==='preparing')sendToBarista(o);
-  try{if(rtReady)rtRaw('broadcast',{event:'status',payload:{uid:o.uid,status:st,statusAt:o.statusAt}},'s'+Date.now())}catch(e){}
+  sbBroadcast('status',{uid:o.uid,status:st,statusAt:o.statusAt,order:o});
   sbSetStatus(o.uid,o.statusAt,st).catch(function(){});
   audit('status '+st,o.uid);renderOrders();toast(pad(o.id)+' → '+st);
 }
