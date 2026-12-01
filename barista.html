@@ -83,8 +83,7 @@
 <main>
   <div class="col">
     <div class="tabs" id="tabs">
-      <button class="tab on" type="button" data-tab="new">New</button>
-      <button class="tab" type="button" data-tab="preparing">Preparing</button>
+      <button class="tab on" type="button" data-tab="preparing">Preparing</button>
       <button class="tab" type="button" data-tab="ready">Ready</button>
       <button class="tab" type="button" data-tab="done">Done</button>
     </div>
@@ -111,7 +110,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-01-1650';
+var BUILD='v2026-12-01-1715';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.build&&j.build!==BUILD){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}
 }).catch(function(){});
@@ -136,9 +135,9 @@ function upsertOrder(o){
   var isNew=i<0;
   if(i>-1)orders[i]=o;else orders.unshift(o);
   orders.sort(function(a,b){return new Date(b.ts||0)-new Date(a.ts||0)});
-  if(isNew){
-    tab='new';
-    [].forEach.call(document.querySelectorAll('#tabs .tab'),function(b){b.classList.toggle('on',b.dataset.tab==='new')});
+  if(isNew&&statusOf(o)!=='pending'){
+    tab='preparing';
+    [].forEach.call(document.querySelectorAll('#tabs .tab'),function(b){b.classList.toggle('on',b.dataset.tab==='preparing')});
     showBaristaAlert(o);
   }
   render();
@@ -737,7 +736,7 @@ var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},2200)}
 function pad(n){return '#'+String(n).padStart(3,'0')}
-var orders=[],statuses={},inventory={},cloudProducts=[],tab='new',recipeCat='all',selected='',sbAt='',sbAtExp=0;
+var orders=[],statuses={},inventory={},cloudProducts=[],tab='preparing',recipeCat='all',selected='',sbAt='',sbAtExp=0;
 async function sbToken(){
   if(sbAt&&Date.now()<sbAtExp)return sbAt;
   var r=await fetch('https://vggaswbjsmyvfheofnnj.supabase.co/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:SB_QREF})});
@@ -783,14 +782,13 @@ function findRecipe(name){
   return null;
 }
 function render(){
-  var groups={new:[],preparing:[],ready:[],done:[]};
-  orders.forEach(function(o){var st=statusOf(o);if(st==='pending')groups.new.push(o);else if(st==='preparing')groups.preparing.push(o);else if(st==='ready')groups.ready.push(o);else groups.done.push(o)});
+  var groups={preparing:[],ready:[],done:[]};
+  orders.forEach(function(o){var st=statusOf(o);if(st==='pending')return;if(st==='preparing')groups.preparing.push(o);else if(st==='ready')groups.ready.push(o);else groups.done.push(o)});
   groups.done.sort(function(a,b){return new Date(b.ts)-new Date(a.ts)});
   var list=groups[tab];
   $('orders').innerHTML=list.length?list.map(function(o){
     var st=statusOf(o),cls=st==='pending'?'new':st;
-    var acts=st==='pending'?'<button class="go" data-act="preparing" type="button">Start</button>':
-      st==='preparing'?'<button class="go" data-act="ready" type="button">Ready</button>':
+    var acts=st==='preparing'?'<button class="go" data-act="ready" type="button">Ready</button>':
       '<button class="done" data-act="done" type="button">Done</button>';
     return '<div class="order '+cls+'" data-uid="'+esc(o.uid)+'">'+
       '<div class="order-head"><span class="num">'+pad(o.id)+'</span><span class="tag '+cls+'">'+esc(st)+'</span>'+

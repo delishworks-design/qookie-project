@@ -256,7 +256,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-01-1650';window.__BUILD=BUILD;
+  var BUILD='v2026-12-01-1715';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -484,7 +484,7 @@
   <div class="ka-top"><b>NEW ORDER</b><span id="kaNum">#000</span></div>
   <div class="ka-items" id="kaItems"></div>
   <div class="ka-meta" id="kaMeta"></div>
-  <div class="btn-row"><button class="btn primary" id="kaView" type="button">View in kitchen</button><button class="btn" id="kaDismiss" type="button">Dismiss</button></div>
+  <div class="btn-row"><button class="btn primary" id="kaPrep" type="button">Start preparing</button><button class="btn" id="kaView" type="button">View in kitchen</button><button class="btn" id="kaDismiss" type="button">Dismiss</button></div>
 </div>
 
 <div class="overlay" id="addOverlay" hidden><div class="sheet">
@@ -737,8 +737,10 @@ function kitchenBeep(){
   }catch(e){}
   try{if(navigator.vibrate)navigator.vibrate([250,120,250])}catch(e){}
 }
+var kitchenAlertOrder=null;
 function showKitchenAlert(o){
   if(!o)return;
+  kitchenAlertOrder=o;
   $('kaNum').textContent=pad(o.id);
   $('kaItems').innerHTML=(o.items||[]).map(function(i){return esc(i.name)+' × '+num(i.qty)}).join(', ')||'—';
   $('kaMeta').textContent=(o.customer?o.customer+' · ':'')+(o.mode||'')+(o.table?' · Table '+o.table:'')+(o.notes?' · '+o.notes:'');
@@ -747,7 +749,7 @@ function showKitchenAlert(o){
   clearTimeout(showKitchenAlert.timer);
   showKitchenAlert.timer=setTimeout(function(){var el=$('kitchenAlert');if(el)el.hidden=true},45000);
 }
-function hideKitchenAlert(){var el=$('kitchenAlert');if(el)el.hidden=true;clearTimeout(showKitchenAlert.timer)}
+function hideKitchenAlert(){var el=$('kitchenAlert');if(el)el.hidden=true;kitchenAlertOrder=null;clearTimeout(showKitchenAlert.timer)}
 async function sbToken(){
   if(sbAt&&Date.now()<sbAtExp)return sbAt;
   var r=await fetch('https://vggaswbjsmyvfheofnnj.supabase.co/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:SB_QREF})});
@@ -955,7 +957,6 @@ function rtOnOrder(o){
   var c=clone(o);ensureUid(c);c.uid=uid;
   state.orders.unshift(c);state.seq=Math.max(state.seq||1,num(c.id)+1);
   save();renderOrders();renderProducts();
-  sendToBarista(c);
   showKitchenAlert(c);
   toast('New order #'+String(c.id).padStart(3,'0'));
 }
@@ -1161,6 +1162,7 @@ function renderOrders(){
 function setOrderStatus(o,st){
   if(st==='done'&&o.source!=='counter'&&!o.paidAt){toast('Confirm payment first');return}
   o.status=st;o.statusAt=new Date().toISOString();save();
+  if(st==='preparing')sendToBarista(o);
   try{if(rtReady)rtRaw('broadcast',{event:'status',payload:{uid:o.uid,status:st,statusAt:o.statusAt}},'s'+Date.now())}catch(e){}
   sbSetStatus(o.uid,o.statusAt,st).catch(function(){});
   audit('status '+st,o.uid);renderOrders();toast(pad(o.id)+' → '+st);
@@ -1666,6 +1668,7 @@ function on(id,ev,fn){var el=$(id);if(el)el.addEventListener(ev,fn)}
 on('loginForm','submit',function(e){e.preventDefault();doLogin()});
 on('logoutBtn','click',doLogout);
 on('kaDismiss','click',hideKitchenAlert);
+on('kaPrep','click',function(){if(kitchenAlertOrder)setOrderStatus(kitchenAlertOrder,'preparing');hideKitchenAlert()});
 on('kaView','click',function(){hideKitchenAlert();orderTab='incoming';setView('orders')});
 on('syncStatus','click',function(){setView('settings')});
 on('posSearch','input',renderPOS);
@@ -1751,7 +1754,7 @@ on('orderList','click',function(e){
   var uid=row.dataset.uid,o=state.orders.find(function(x){return String(x.uid)===String(uid)});
   var st=e.target.closest('[data-status]'),pr=e.target.closest('[data-priority]'),det=e.target.closest('[data-detail]'),prt=e.target.closest('[data-print-order]'),pay=e.target.closest('[data-pay]');
   if(pay&&o){openOrderPay(o);return}
-  var snd=e.target.closest('[data-send]');if(snd){var so=state.orders.find(function(x){return String(x.uid)===String(snd.dataset.send)});sendToBarista(so);return}
+  var snd=e.target.closest('[data-send]');if(snd){var so=state.orders.find(function(x){return String(x.uid)===String(snd.dataset.send)});if(so&&orderStatus(so)==='pending')setOrderStatus(so,'preparing');else sendToBarista(so);return}
   if(st&&o)setOrderStatus(o,st.dataset.status);
   else if(pr&&o){o.priority=!o.priority;save();renderOrders()}
   else if(det&&o)openOrderDetail(o);
