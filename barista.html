@@ -110,7 +110,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-01-1835';
+var BUILD='v2026-12-01-1845';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.build&&j.build!==BUILD&&new URL(location.href).searchParams.get('v')!==j.build){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}
 }).catch(function(){});
@@ -132,10 +132,12 @@ function showBaristaAlert(o){
 function upsertOrder(o){
   if(!o||!o.uid)return;
   var i=orders.findIndex(function(x){return String(x.uid)===String(o.uid)});
-  var isNew=i<0;
+  var prev=i>-1?statusOf(orders[i]):null,next=o.status||statuses[String(o.uid)]||'pending';
+  var cur=statuses[String(o.uid)];
+  if(o.status&&(!cur||new Date(o.statusAt||o.ts||0)>=new Date(cur.statusAt||0)))statuses[String(o.uid)]={status:o.status,statusAt:o.statusAt};
   if(i>-1)orders[i]=o;else orders.unshift(o);
   orders.sort(function(a,b){return new Date(b.ts||0)-new Date(a.ts||0)});
-  if(isNew&&statusOf(o)!=='pending'){
+  if(next==='preparing'&&prev!=='preparing'&&next!=='pending'){
     tab='preparing';
     [].forEach.call(document.querySelectorAll('#tabs .tab'),function(b){b.classList.toggle('on',b.dataset.tab==='preparing')});
     showBaristaAlert(o);
@@ -151,7 +153,11 @@ function rtConnect(){
     if(m.event==='broadcast'&&m.payload){
       var p=m.payload.payload||{};
       if(m.payload.event==='order')upsertOrder(p);
-      else if(m.payload.event==='status'&&p.uid){statuses[String(p.uid)]={status:p.status,statusAt:p.statusAt};if(p.order)upsertOrder(p.order);render()}
+      else if(m.payload.event==='status'&&p.uid){
+        if(p.order)upsertOrder(p.order);else statuses[String(p.uid)]={status:p.status,statusAt:p.statusAt};
+        if(p.status==='preparing'){tab='preparing';[].forEach.call(document.querySelectorAll('#tabs .tab'),function(b){b.classList.toggle('on',b.dataset.tab==='preparing')})}
+        render();
+      }
     }
   }catch(e){}};
   rt.onclose=function(){rt=null;setTimeout(rtConnect,4000)};
@@ -785,7 +791,7 @@ function render(){
   var groups={preparing:[],ready:[],done:[]};
   orders.forEach(function(o){var st=statusOf(o);if(st==='pending')return;if(st==='preparing')groups.preparing.push(o);else if(st==='ready')groups.ready.push(o);else groups.done.push(o)});
   groups.done.sort(function(a,b){return new Date(b.ts)-new Date(a.ts)});
-  var list=groups[tab];
+  var list=groups[tab]||groups.preparing;
   $('orders').innerHTML=list.length?list.map(function(o){
     var st=statusOf(o),cls=st==='pending'?'new':st;
     var acts=st==='preparing'?'<button class="go" data-act="ready" type="button">Ready</button>':
