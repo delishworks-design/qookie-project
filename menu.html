@@ -213,7 +213,6 @@
     display:inline-block;border:3px solid var(--tan);color:var(--tan);border-radius:8px;
     padding:6px 14px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:18px;font-weight:700;transform:rotate(-7deg);margin-top:14px;
   }
-  .ready-banner{background:#EAF0E3;border:1px solid #B9C9A8;border-radius:14px;padding:12px 14px;margin:16px 0;color:#3C5231;font-size:12px;line-height:1.5}
   .t-lines{margin:18px 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:12px 0}
   .t-line{display:flex;justify-content:space-between;gap:12px;font-size:12px;padding:5px 0;font-weight:700}
   .t-total{display:flex;justify-content:space-between;align-items:baseline}
@@ -247,7 +246,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-01-1725';window.__BUILD=BUILD;
+  var BUILD='v2026-12-01-1810';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -330,7 +329,6 @@
       <div class="stamp" id="readyStamp" hidden>READY</div>
     </div>
     <p class="note" id="tWho" style="text-align:center;margin-top:14px">—</p>
-    <div class="ready-banner" id="readyBanner" hidden><b>YOUR ORDER IS READY</b><br><span id="readyLine">—</span></div>
     <div class="t-lines" id="tLines"></div>
     <p class="t-note" id="tNotes" hidden></p>
     <div class="t-total"><span>TOTAL</span><b class="amt" id="tTotal">₱0</b></div>
@@ -1005,11 +1003,9 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     var done=o.status==='done';
     $('tNum').textContent=pad(o.id);
     $('tWho').textContent='For '+(o.customer||'Guest')+(o.mode?' · '+o.mode:'')+(o.table?' · Table '+o.table:'');
-    $('tStatus').textContent=done?'READY':(o.status==='preparing'?'PREPARING':(o.status==='ready'?'READY FOR PICKUP':'IN THE QUEUE'));
-    $('tStatus').classList.toggle('is-ready',done);
+    $('tStatus').textContent=(o.status==='preparing'?'PREPARING':(o.status==='ready'?'READY FOR PICKUP':(done?'':'IN THE QUEUE')));
+    $('tStatus').classList.toggle('is-ready',o.status==='ready'||done);
     $('readyStamp').hidden=!done;
-    $('readyBanner').hidden=!done;
-    $('readyLine').textContent='Order '+pad(o.id)+' — ready at the counter for '+(o.customer||'Guest')+'.';
     $('tLines').innerHTML=(o.items||[]).map(function(it){
       var unit=it.unit!=null?it.unit:(num(it.price)+(it.size===16?SIZE_EXTRA:0));
       return '<div class="t-line"><span>'+Number(it.qty)+'× '+esc(it.name)+(it.variant?' · '+esc(it.variant):(it.size?' · '+it.size+' oz':''))+'</span><span>'+money(unit*it.qty)+'</span></div>';
