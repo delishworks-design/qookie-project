@@ -26,6 +26,7 @@
   .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
   .acts button,.acts a{min-height:48px;padding:0 18px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;display:inline-grid;place-items:center;cursor:pointer}
   .acts .primary{background:var(--accent);border-color:var(--accent);color:#FFFDF9}
+  .acts .disabled{opacity:.45;pointer-events:none}
   #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#FFFDF9;padding:10px 18px;border-radius:999px;font-size:13px;z-index:30}
   @media(max-width:640px){.grid{grid-template-columns:1fr}}
 </style>
@@ -42,7 +43,7 @@
       <div class="value" id="gcashNumber">—</div>
       <div class="label">GCash number</div>
       <div class="acts">
-        <a id="gcashDownload" class="primary" href="#" download="KAPEtid-GCash-QR.png">Download QR</a>
+        <a id="gcashDownload" class="primary disabled" href="#" download="KAPEtid-GCash-QR.png">Download QR</a>
         <button id="gcashCopy" type="button">Copy number</button>
       </div>
     </section>
@@ -56,7 +57,7 @@
       <div class="value" id="wifiPass" style="font-size:16px">—</div>
       <div class="label">Password</div>
       <div class="acts">
-        <a id="wifiDownload" class="primary" href="#" download="KAPEtid-WiFi-QR.png">Download QR</a>
+        <a id="wifiDownload" class="primary disabled" href="#" download="KAPEtid-WiFi-QR.png">Download QR</a>
         <button id="wifiCopy" type="button">Copy details</button>
       </div>
     </section>
@@ -66,8 +67,8 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-01-1650';
-fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}}).catch(function(){});
+var BUILD='v2026-12-01-1815';
+fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD&&new URL(location.href).searchParams.get('v')!==j.build){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}}).catch(function(){});
 var RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
 var $=function(id){return document.getElementById(id)};
 function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},2200)}
@@ -82,10 +83,10 @@ function copy(text,label){
   }
 }
 function show(kind,data){
-  var img=$(kind+'Img'),empty=$(kind+'Empty');
+  var img=$(kind+'Img'),empty=$(kind+'Empty'),dl=$(kind+'Download');
   var src=(data&&data[kind+'Qr'])||'';
-  if(src){img.src=src;img.hidden=false;empty.hidden=true;$(kind+'Download').href=src}
-  else{img.hidden=true;empty.hidden=false;$(kind+'Download').removeAttribute('href')}
+  if(src){if(img.getAttribute('src')!==src)img.src=src;img.hidden=false;empty.hidden=true;dl.classList.remove('disabled');if(dl.getAttribute('href')!==src)dl.href=src}
+  else{img.hidden=true;empty.hidden=false;dl.classList.add('disabled');dl.removeAttribute('href')}
 }
 function load(){
   return fetch(RAW+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
