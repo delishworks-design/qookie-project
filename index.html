@@ -256,7 +256,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-11-30-2250';window.__BUILD=BUILD;
+  var BUILD='v2026-12-01-1650';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -308,15 +308,14 @@
       <a class="btn sm" href="barista.html" target="_blank" rel="noopener" title="Barista screen" style="text-decoration:none">Barista ↗</a>
       <a class="btn sm" href="payment.html" target="_blank" rel="noopener" style="text-decoration:none">Payment ↗</a>
       <a class="btn sm" href="owner.html" target="_blank" rel="noopener" style="text-decoration:none">Owner ↗</a>
-      <button class="icon-btn" id="helpBtn" type="button" title="Keyboard shortcuts">?</button>
     </header>
     <main>
       <section id="view-pos" class="view">
         <div class="pos-grid">
           <div class="pos-left">
             <div class="pos-toolbar">
-              <input id="posSearch" placeholder="Search name, SKU, barcode…  (F2)" autocomplete="off">
-              <button class="btn" id="scanBtn" type="button" title="Barcode scanner input (F2)">⌁ Scan</button>
+              <input id="posSearch" placeholder="Search name, SKU, barcode…" autocomplete="off">
+              <button class="btn" id="scanBtn" type="button" title="Barcode scanner input">⌁ Scan</button>
               <button class="btn primary" id="newTicketBtn" type="button">New order</button>
             </div>
             <div id="ticketTabs"></div>
@@ -343,7 +342,7 @@
               <button class="btn ghost" id="clearBtn" type="button">Clear</button>
             </div>
             <div id="cartTotals" class="cart-totals"></div>
-            <div class="charge-wrap"><button id="chargeBtn" type="button">Charge · F5</button></div>
+            <div class="charge-wrap"><button id="chargeBtn" type="button">Charge</button></div>
           </div>
         </div>
       </section>
@@ -611,13 +610,6 @@
   <div class="btn-row" id="opQuick"></div>
   <p id="opChange" class="tag ok">Change: ₱0</p>
   <button class="btn primary" id="opConfirm" type="button" style="width:100%;min-height:52px;margin-top:12px">Confirm payment</button>
-</div></div>
-<div class="overlay" id="helpOverlay" hidden><div class="sheet">
-  <div class="sheet-head"><h2>Shortcuts</h2><button class="close-x" data-close="helpOverlay" type="button">×</button></div>
-  <p><kbd>F1</kbd> Help &nbsp; <kbd>F2</kbd> Search / barcode &nbsp; <kbd>F3</kbd> New order</p>
-  <p><kbd>F4</kbd> Hold order &nbsp; <kbd>F5</kbd> Charge &nbsp; <kbd>F6</kbd> Customer</p>
-  <p><kbd>F7</kbd> Discount &nbsp; <kbd>F8</kbd> Recall order &nbsp; <kbd>Esc</kbd> Close dialog</p>
-  <p class="tiny" style="margin-top:12px">Barcode scanners work as keyboards: focus the search field, scan, and press Enter.</p>
 </div></div>
 
 <div id="toast" hidden></div>
@@ -1673,7 +1665,6 @@ function openAdd(p){
 function on(id,ev,fn){var el=$(id);if(el)el.addEventListener(ev,fn)}
 on('loginForm','submit',function(e){e.preventDefault();doLogin()});
 on('logoutBtn','click',doLogout);
-on('helpBtn','click',function(){openModal('helpOverlay')});
 on('kaDismiss','click',hideKitchenAlert);
 on('kaView','click',function(){hideKitchenAlert();orderTab='incoming';setView('orders')});
 on('syncStatus','click',function(){setView('settings')});
@@ -1972,11 +1963,7 @@ document.addEventListener('click',function(e){
   $$('.overlay').forEach(function(o){if(t===o&&o.id!=='loginOverlay')o.hidden=true});
 });
 document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'){closeAll();document.body.classList.remove('cart-open');return}
-  var map={F1:'helpBtn',F3:'newTicketBtn',F4:'holdBtn',F5:'chargeBtn',F6:'custBtn',F7:'discBtn',F8:'scanBtn'};
-  if(map[e.key]){e.preventDefault();$(map[e.key]).click();return}
-  if(e.key==='F2'){e.preventDefault();setView('pos');$('posSearch').focus();return}
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'&&lastReceipt){e.preventDefault();printArea(receiptHtml(lastReceipt),true)}
+  if(e.key==='Escape'){closeAll();document.body.classList.remove('cart-open')}
 });
 try{
   if(!localStorage.getItem('qookie.sales.cleared')){
