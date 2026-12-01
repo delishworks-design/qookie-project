@@ -123,7 +123,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-01-2030',RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
+var BUILD='v2026-12-01-2040',RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD&&new URL(location.href).searchParams.get('v')!==j.build){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}}).catch(function(){});
 var $=function(id){return document.getElementById(id)};
 function money(n){n=Number(n)||0;return '₱'+n.toLocaleString('en-PH',{minimumFractionDigits:0,maximumFractionDigits:2})}

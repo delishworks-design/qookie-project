@@ -286,7 +286,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-01-2030';window.__BUILD=BUILD;
+  var BUILD='v2026-12-01-2040';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -444,6 +444,16 @@
 
       <section id="view-cash" class="view" hidden>
         <div class="view-head"><h2>Cash management</h2><span class="spacer"></span><span id="cashSessionTag" class="tag"></span></div>
+        <div class="panel" style="margin-bottom:12px">
+          <h3>How to use Cash Management</h3>
+          <ol style="margin:8px 0 0 18px;padding:0;line-height:1.8;font-size:13px">
+            <li><b>Start shift:</b> Enter your starting cash amount, then tap <b>Open drawer</b>.</li>
+            <li><b>Take orders:</b> Go to <b>Sell</b>, add items to the cart, tap <b>Charge</b>, and complete the payment.</li>
+            <li><b>Record cash movements:</b> Use <b>Cash in</b> for money added to the drawer, or <b>Cash out</b> for money removed. Enter the amount and reason.</li>
+            <li><b>Check expected cash:</b> Expected cash = Opening cash + Cash in - Cash out + Cash sales.</li>
+            <li><b>Close shift:</b> Count the cash in the drawer, enter it in <b>Counted cash</b>, then tap <b>Close / Z</b> to close the shift and print the Z report.</li>
+          </ol>
+        </div>
         <div id="cashSessionCard"></div>
       </section>
 
@@ -1368,18 +1378,20 @@ function expectedCash(s){
 }
 function renderCash(){
   var s=activeSession();
-  $('cashSessionTag').textContent=s?'Session open':'No open session';
+    $('cashSessionTag').textContent=s?'Session open':'No open session';
   if(!s){
-    $('cashSessionCard').innerHTML='<div class="panel cash-panel"><h3>Start shift</h3><div class="cash-row"><input id="startCash" type="number" min="0" step="0.25" value="0" placeholder="Starting cash"><button class="btn primary" id="startSessionBtn" type="button">Open drawer</button></div></div>';
+    $('cashSessionCard').innerHTML='<div class="panel cash-panel"><h3>Start shift</h3><p class="tiny" style="margin:0 0 10px">Before taking cash orders, open a shift and enter the starting cash in the drawer.</p><div class="cash-row"><input id="startCash" type="number" min="0" step="0.25" value="0" placeholder="Starting cash"><button class="btn primary" id="startSessionBtn" type="button">Open drawer</button></div></div>';
     return;
   }
   var exp=expectedCash(s),inn=(s.cashIn||[]).reduce(function(a,x){return a+num(x.amount)},0),out=(s.cashOut||[]).reduce(function(a,x){return a+num(x.amount)},0);
   $('cashSessionCard').innerHTML='<div class="panel cash-panel">'+
     '<div class="cash-stats"><div><span>Opening</span><b>'+money(s.startingCash)+'</b></div><div><span>In</span><b>'+money(inn)+'</b></div><div><span>Out</span><b>'+money(out)+'</b></div><div><span>Expected</span><b>'+money(exp)+'</b></div></div>'+
+    '<p class="tiny" style="margin:0 0 10px">Expected = Opening + Cash in - Cash out + Cash sales.</p>'+
     '<div class="cash-row"><input id="cashAmt" type="number" min="0" step="0.25" placeholder="Amount"><input id="cashReason" placeholder="Reason"><button class="btn" id="cashInBtn" type="button">Cash in</button><button class="btn" id="cashOutBtn" type="button">Cash out</button></div>'+
-    '<div class="cash-log">'+(s.cashIn.concat(s.cashOut).slice(-4).map(function(x){return '<span>'+new Date(x.ts).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})+' '+esc(x.type)+' '+money(x.amount)+'</span>'}).join('')||'<span class="muted">No movements</span>')+'</div>'+
-    '<div class="cash-log"><span class="tiny">Cash sales &amp; sukli</span>'+(state.orders.filter(function(o){return (o.payments||[]).some(function(p){return p.type==='cash'})}).slice(0,4).map(function(o){var cp=(o.payments||[]).filter(function(p){return p.type==='cash'});return '<span>'+pad(o.id)+' '+money(cp.reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0))+' → sukli '+money(cp.reduce(function(a,p){return a+num(p.change||0)},0))+'</span>'}).join('')||'<span class="muted">None</span>')+'</div>'+
-    '<div class="cash-row"><input id="countedCash" type="number" min="0" step="0.25" placeholder="Counted cash"><button class="btn" id="xReportBtn2" type="button">X report</button><button class="btn dark" id="closeSessionBtn" type="button">Close / Z</button></div></div>';
+    '<div class="cash-log">'+(s.cashIn.concat(s.cashOut).slice(-4).map(function(x){return '<span>'+new Date(x.ts).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})+' '+esc(x.type)+' '+money(x.amount)+(x.reason?' · '+esc(x.reason):'')+'</span>'}).join('')||'<span class="muted">No movements</span>')+'</div>'+
+    '<div class="cash-log"><span class="tiny">Recent cash sales &amp; change</span>'+(state.orders.filter(function(o){return (o.payments||[]).some(function(p){return p.type==='cash'})}).slice(0,4).map(function(o){var cp=(o.payments||[]).filter(function(p){return p.type==='cash'});return '<span>'+pad(o.id)+' '+money(cp.reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0))+' → change '+money(cp.reduce(function(a,p){return a+num(p.change||0)},0))+'</span>'}).join('')||'<span class="muted">None</span>')+'</div>'+
+    '<div class="cash-row"><input id="countedCash" type="number" min="0" step="0.25" placeholder="Counted cash"><button class="btn" id="xReportBtn2" type="button">X report</button><button class="btn dark" id="closeSessionBtn" type="button">Close / Z</button></div>'+
+    '<p class="tiny" style="margin:8px 0 0">Use <b>X report</b> to check the current shift. Use <b>Close / Z</b> after counting the drawer to close the shift.</p></div>';
 }
 function cashMove(type){
   var s=activeSession();if(!s)return;
