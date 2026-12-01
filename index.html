@@ -67,6 +67,7 @@
   .pos-toolbar{display:flex;gap:8px;margin-bottom:12px}
   #posSearch{flex:1;min-height:46px;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:0 14px;font-size:15px}
   .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
+  #catStrip{position:sticky;top:0;z-index:4;background:var(--bg);padding:4px 0 8px;margin-bottom:8px}
   .chip{flex:0 0 auto;min-height:34px;padding:0 12px;border:1px solid var(--line);background:var(--paper);border-radius:999px;font-size:12px;letter-spacing:.04em;white-space:nowrap}
   .chip.on{background:var(--ink);border-color:var(--ink);color:#FFFDF9}
   #ticketTabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
@@ -256,6 +257,7 @@
     .pos-grid{display:block}
     .pos-toolbar{gap:8px}
     #posSearch{min-width:0;flex-basis:100%}
+    #catStrip{top:58px;z-index:15}
     .view-head{flex-direction:column;align-items:stretch}
     .view-head .btn-row{width:100%}
     .view-head .btn-row .btn{flex:1}
@@ -286,7 +288,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-01-2040';window.__BUILD=BUILD;
+  var BUILD='v2026-12-01-2047';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -344,8 +346,7 @@
         <div class="pos-grid">
           <div class="pos-left">
             <div class="pos-toolbar">
-              <input id="posSearch" placeholder="Search name, SKU, barcode…" autocomplete="off">
-              <button class="btn" id="scanBtn" type="button" title="Barcode scanner input">⌁ Scan</button>
+              <input id="posSearch" placeholder="Search products…" autocomplete="off">
               <button class="btn primary" id="newTicketBtn" type="button">New order</button>
             </div>
             <div id="ticketTabs"></div>
@@ -1776,7 +1777,7 @@ on('kaView','click',function(){hideKitchenAlert();orderTab='incoming';setView('o
 on('syncStatus','click',function(){setView('settings')});
 on('posSearch','input',renderPOS);
 on('posSearch','keydown',function(e){if(e.key==='Enter'){e.preventDefault();addFirstMatch()}});
-on('scanBtn','click',function(){$('posSearch').focus();toast('Scan now — Enter to add')});
+
 on('newTicketBtn','click',newTicket);
 on('newBtn','click',newTicket);
 on('ordersBtn','click',function(){orderTab='incoming';setView('orders')});
