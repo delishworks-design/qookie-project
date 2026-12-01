@@ -256,7 +256,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-01-1915';window.__BUILD=BUILD;
+  var BUILD='v2026-12-01-1932';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -485,7 +485,7 @@
   <div class="ka-top"><b>NEW ORDER</b><span id="kaNum">#000</span></div>
   <div class="ka-items" id="kaItems"></div>
   <div class="ka-meta" id="kaMeta"></div>
-  <div class="btn-row"><button class="btn primary" id="kaPrep" type="button">Start preparing</button><button class="btn" id="kaView" type="button">View in kitchen</button><button class="btn" id="kaDismiss" type="button">Dismiss</button></div>
+  <div class="btn-row"><button class="btn" id="kaView" type="button">View in orders</button><button class="btn" id="kaDismiss" type="button">Dismiss</button></div>
 </div>
 
 <div class="overlay" id="addOverlay" hidden><div class="sheet">
@@ -1157,7 +1157,7 @@ function renderOrders(){
       ((o.payments||[]).filter(function(p){return p.type==='cash'}).length?'<div class="tiny">Cash '+money((o.payments||[]).filter(function(p){return p.type==='cash'}).reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0))+' · Change '+money((o.payments||[]).reduce(function(a,p){return a+num(p.change||0)},0))+'</div>':'')+
       '<div class="btn-row">'+
         (unpaid?'<button class="btn sm primary" data-pay="'+esc(o.uid)+'" type="button">Payment</button>':'')+
-        (st==='pending'&&!unpaid?'<button class="btn sm primary" data-status="preparing" type="button">Start preparing</button>':'')+
+
         (st==='preparing'?'<button class="btn sm" data-status="ready" type="button">Mark ready</button>':'')+
         (!unpaid&&(st==='ready'||st==='pending'||st==='preparing')?'<button class="btn sm dark" data-status="done" type="button">Done</button>':'')+
         '<button class="btn sm" data-priority="'+esc(o.uid)+'" type="button">Toggle priority</button>'+
@@ -1702,7 +1702,6 @@ function on(id,ev,fn){var el=$(id);if(el)el.addEventListener(ev,fn)}
 on('loginForm','submit',function(e){e.preventDefault();doLogin()});
 on('logoutBtn','click',doLogout);
 on('kaDismiss','click',hideKitchenAlert);
-on('kaPrep','click',function(){if(kitchenAlertOrder)setOrderStatus(kitchenAlertOrder,'preparing');hideKitchenAlert()});
 on('kaView','click',function(){hideKitchenAlert();orderTab='incoming';setView('orders')});
 on('syncStatus','click',function(){setView('settings')});
 on('posSearch','input',renderPOS);
