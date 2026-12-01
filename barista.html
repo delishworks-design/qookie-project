@@ -85,7 +85,7 @@
     <div class="tabs" id="tabs">
       <button class="tab on" type="button" data-tab="preparing">Preparing</button>
       <button class="tab" type="button" data-tab="ready">Ready</button>
-      <button class="tab" type="button" data-tab="done">Done</button>
+
     </div>
     <div id="orders"></div>
   </div>
@@ -110,7 +110,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-01-2002';
+var BUILD='v2026-12-01-2015';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.build&&j.build!==BUILD&&new URL(location.href).searchParams.get('v')!==j.build){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}
 }).catch(function(){});
@@ -807,21 +807,20 @@ function findRecipe(name){
   return null;
 }
 function render(){
-  var groups={preparing:[],ready:[],done:[]};
+  var groups={preparing:[],ready:[]};
   orders.forEach(function(o){
     var st=statusOf(o);
     if(st==='pending'){
       if(o.paidAt||o.payment||o.source==='counter'||o.source==='menu'){st='preparing';statuses[String(o.uid)]={status:'preparing',statusAt:o.statusAt||o.ts||new Date().toISOString()}}
       else return;
     }
-    if(st==='preparing')groups.preparing.push(o);else if(st==='ready')groups.ready.push(o);else groups.done.push(o);
+    if(st==='preparing')groups.preparing.push(o);else if(st==='ready')groups.ready.push(o);
   });
-  groups.done.sort(function(a,b){return new Date(b.ts)-new Date(a.ts)});
+  if(tab!=='preparing'&&tab!=='ready')tab='preparing';
   var list=groups[tab]||groups.preparing;
   $('orders').innerHTML=list.length?list.map(function(o){
     var st=statusOf(o),cls=st==='pending'?'new':st;
-    var acts=st==='preparing'?'<button class="go" data-act="ready" type="button">Ready</button>':
-      '<button class="done" data-act="done" type="button">Done</button>';
+    var acts=st==='preparing'?'<button class="go" data-act="ready" type="button">Ready</button>':'<span class="tag ok">Ready</span>';
     return '<div class="order '+cls+'" data-uid="'+esc(o.uid)+'">'+
       '<div class="order-head"><span class="num">'+pad(o.id)+'</span><span class="tag '+cls+'">'+esc(st)+'</span>'+
       (o.table?'<span class="tag">Table '+esc(o.table)+'</span>':'')+(o.mode?'<span class="tag">'+esc(o.mode)+'</span>':'')+
