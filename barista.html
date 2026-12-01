@@ -110,7 +110,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-01-1936';
+var BUILD='v2026-12-01-2002';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.build&&j.build!==BUILD&&new URL(location.href).searchParams.get('v')!==j.build){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}
 }).catch(function(){});
@@ -808,7 +808,14 @@ function findRecipe(name){
 }
 function render(){
   var groups={preparing:[],ready:[],done:[]};
-  orders.forEach(function(o){var st=statusOf(o);if(st==='pending')return;if(st==='preparing')groups.preparing.push(o);else if(st==='ready')groups.ready.push(o);else groups.done.push(o)});
+  orders.forEach(function(o){
+    var st=statusOf(o);
+    if(st==='pending'){
+      if(o.paidAt||o.payment||o.source==='counter'||o.source==='menu'){st='preparing';statuses[String(o.uid)]={status:'preparing',statusAt:o.statusAt||o.ts||new Date().toISOString()}}
+      else return;
+    }
+    if(st==='preparing')groups.preparing.push(o);else if(st==='ready')groups.ready.push(o);else groups.done.push(o);
+  });
   groups.done.sort(function(a,b){return new Date(b.ts)-new Date(a.ts)});
   var list=groups[tab]||groups.preparing;
   $('orders').innerHTML=list.length?list.map(function(o){

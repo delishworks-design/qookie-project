@@ -256,7 +256,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-01-1936';window.__BUILD=BUILD;
+  var BUILD='v2026-12-01-2002';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -776,6 +776,22 @@ async function sbRow(){
   var a=await r.json(),row=a[0]||{doc:{orders:[]},rev:0};
   return {doc:row.doc||{orders:[]},rev:Number(row.rev)||0};
 }
+async function sbUpsertOrder(order,n){
+  if(!order||!order.uid)return false;n=n||0;if(n>4)return false;
+  var at=await sbToken(),row=await sbRow(),doc=row.doc||{};
+  var orders=Array.isArray(doc.orders)?doc.orders.slice():[];
+  var statuses=Object.assign({},doc.statuses||{});
+  var uid=String(order.uid),idx=orders.findIndex(function(o){return String(o.uid)===uid});
+  var copy=Object.assign({},order,{uid:uid});
+  if(idx>-1)orders[idx]=Object.assign({},orders[idx],copy);else orders.push(copy);
+  if(orders.length>80)orders=orders.slice(-80);
+  var st=copy.status||statusOf(copy)||'pending';
+  statuses[uid]={status:st,statusAt:copy.statusAt||new Date().toISOString()};
+  var keys=Object.keys(statuses);if(keys.length>200)keys.slice(0,keys.length-200).forEach(function(k){delete statuses[k]});
+  var r=await fetch('https://vggaswbjsmyvfheofnnj.supabase.co/rest/v1/bloom_data?user_id=eq.'+SB_QKU+'&rev=eq.'+row.rev,{method:'PATCH',headers:{apikey:SB_KEY,Authorization:'Bearer '+at,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({doc:Object.assign({},doc,{orders:orders,statuses:statuses}),rev:row.rev+1})});
+  if(!r.ok)return sbUpsertOrder(order,n+1);
+  var a=await r.json();if(!a.length)return sbUpsertOrder(order,n+1);return true;
+}
 async function sbSetStatus(uid,statusAt,status,n){
   status=status||'done';n=n||0;if(n>4)return false;
   var at=await sbToken(),row=await sbRow(),doc=row.doc||{};
@@ -783,6 +799,8 @@ async function sbSetStatus(uid,statusAt,status,n){
   statuses[String(uid)]={status:status,statusAt:statusAt||new Date().toISOString()};
   var keys=Object.keys(statuses);if(keys.length>200)keys.slice(0,keys.length-200).forEach(function(k){delete statuses[k]});
   var orders=Array.isArray(doc.orders)?doc.orders:[];
+  var idx=orders.findIndex(function(o){return String(o.uid)===String(uid)});
+  if(idx>-1)orders[idx]=Object.assign({},orders[idx],{status:status,statusAt:statusAt||orders[idx].statusAt});
   var r=await fetch('https://vggaswbjsmyvfheofnnj.supabase.co/rest/v1/bloom_data?user_id=eq.'+SB_QKU+'&rev=eq.'+row.rev,{method:'PATCH',headers:{apikey:SB_KEY,Authorization:'Bearer '+at,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({doc:Object.assign({},doc,{orders:orders,statuses:statuses}),rev:row.rev+1})});
   if(!r.ok)return sbSetStatus(uid,statusAt,status,n+1);
   var a=await r.json();if(!a.length)return sbSetStatus(uid,statusAt,status,n+1);return true;
@@ -1111,7 +1129,12 @@ function saveTicket(silent){
   save();renderPOS();
   if(!silent)toast('Order held');
 }
-function orderStatus(o){return o.status||'done'}
+function orderStatus(o){
+  if(o&&o.status)return o.status;
+  if(o&&o.paidAt)return 'preparing';
+  if(o&&o.source==='counter')return 'preparing';
+  return 'done';
+}
 function orderTabList(){
   var list=state.orders.slice();
   if(orderTab==='incoming')list=list.filter(function(o){return orderStatus(o)==='pending'||orderStatus(o)==='preparing'});
@@ -1167,9 +1190,8 @@ function renderOrders(){
 function setOrderStatus(o,st){
   if(st==='done'&&o.source!=='counter'&&!o.paidAt){toast('Confirm payment first');return}
   o.status=st;o.statusAt=new Date().toISOString();save();
-  if(st==='preparing')sendToBarista(o);
   sbBroadcast('status',{uid:o.uid,status:st,statusAt:o.statusAt,order:o});
-  sbSetStatus(o.uid,o.statusAt,st).catch(function(){});
+  sbUpsertOrder(o).catch(function(){return sbSetStatus(o.uid,o.statusAt,st)});
   audit('status '+st,o.uid);renderOrders();toast(pad(o.id)+' → '+st);
 }
 function renderProducts(){
@@ -1543,7 +1565,7 @@ function completePayment(){
   var session=activeSession(),nowTs=new Date().toISOString();
   var order={
     id:state.seq,uid:newUid(),items:cart.map(function(it){return {name:it.name,cat:it.cat||'',price:num(it.unit),unit:num(it.unit),size:null,variant:it.variant||null,note:it.note||'',discount:num(it.discount),discountType:it.discountType,qty:num(it.qty)}}),
-    total:num(total),profit:num(total-cartCost()),ts:nowTs,status:'pending',statusAt:'',
+    total:num(total),profit:num(total-cartCost()),ts:nowTs,status:'preparing',statusAt:nowTs,
     customer:ticket.customer||'',customerId:ticket.customerId,source:'counter',
     mode:ticket.mode||'Dine in',notes:$('orderNotes').value.trim(),table:'',
     subtotal:num(cartSubtotal()),discount:num(cartItemDiscount()+cartOrderDiscount()),tax:num(cartTax()),
@@ -1565,7 +1587,11 @@ function completePayment(){
   cart=[];ticket=blankTicket();
   save();closeModal('paymentOverlay');document.body.classList.remove('cart-open');
   lastReceipt=order;$('receiptPreview').innerHTML=receiptHtml(order);openModal('receiptOverlay');
-  renderAll();showKitchenAlert(order);toast(pad(order.id)+' paid · '+money(total));
+  renderAll();
+  sbBroadcast('status',{uid:order.uid,status:'preparing',statusAt:order.statusAt,order:order});
+  sbUpsertOrder(order).catch(function(){});
+  audit('status preparing',order.uid);
+  toast(pad(order.id)+' paid · sent to barista');
   if(state.settings&&state.settings.drawerOnSale)openDrawer();
 }
 function openOrderPay(o){
@@ -1589,10 +1615,11 @@ function confirmOrderPay(){
   o.paidAt=new Date().toISOString();
   o.payment={type:payMethod,amount:amount,tendered:tendered,change:Math.max(0,tendered-amount),by:currentUserId};
   o.payments=[o.payment];
+  o.status='preparing';o.statusAt=new Date().toISOString();
   audit('payment '+pad(o.id),payMethod);save();renderOrders();renderPOS();closeModal('orderPayOverlay');
-  if(orderStatus(o)==='pending')setOrderStatus(o,'preparing');
-  else sbBroadcast('status',{uid:o.uid,status:orderStatus(o),statusAt:o.statusAt,order:o});
-  toast(pad(o.id)+' paid · '+money(amount));
+  sbBroadcast('status',{uid:o.uid,status:'preparing',statusAt:o.statusAt,order:o});
+  sbUpsertOrder(o).catch(function(){});
+  toast(pad(o.id)+' paid · sent to barista');
   if(payMethod==='cash')openDrawer();
 }
 function voidOrRefund(o,type){
