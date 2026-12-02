@@ -246,7 +246,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-02-1032';window.__BUILD=BUILD;
+  var BUILD='v2026-12-02-1047';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -336,6 +336,16 @@
     <div class="actions">
       <button id="refreshBtn" class="btn primary" type="button">Check status</button>
       <button id="againBtn" class="btn" type="button">Order again</button>
+    </div>
+    <div class="social-card" style="margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--paper);text-align:center">
+      <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)">Follow us</p>
+      <h3 style="margin:0 0 6px;font-size:22px">Stay connected with KAPEtid</h3>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.6">Get updates, promos, and new menu drops. Tag us when you post your drink!</p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <a href="https://www.facebook.com/" target="_blank" rel="noopener" class="btn" style="text-decoration:none">Facebook</a>
+        <a href="https://www.instagram.com/" target="_blank" rel="noopener" class="btn" style="text-decoration:none">Instagram</a>
+        <a href="https://www.tiktok.com/" target="_blank" rel="noopener" class="btn" style="text-decoration:none">TikTok</a>
+      </div>
     </div>
   </section>
 </div>
