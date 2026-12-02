@@ -288,7 +288,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-02-0848';window.__BUILD=BUILD;
+  var BUILD='v2026-12-02-0855';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -2007,7 +2007,32 @@ on('restoreFile','change',function(e){
 function clearSales(){
   state.orders=[];state.deleted=[];state.tickets=[];state.cashSessions=[];state.stockLogs=[];state.audit=[];
   state.seq=1;state.clearedAt=Date.now();
-  cart=[];ticket=blankTicket();save();renderAll();toast('All sales cleared');
+  cart=[];ticket=blankTicket();
+  var ss=(state.shop||{}).syncToken||syncToken;
+  var sr=(state.shop||{}).syncRepo||syncRepo||REPO_DEFAULT;
+  save();
+  if(ss){pushClearedToGitHub(ss,sr).catch(function(){})}
+  sbClearQueue().catch(function(){});
+  renderAll();toast('All sales cleared');
+}
+async function pushClearedToGitHub(token,repo){
+  var url='https://api.github.com/repos/'+repo+'/contents/data.json';
+  var headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  var sha=syncSha;
+  if(!sha){try{var g=await fetch(url,{headers:headers,cache:'no-store'});if(g.ok){sha=(await g.json()).sha}}catch(e){}}
+  var payload={updatedAt:Date.now(),orders:[],deleted:[],state:Object.assign({},clone(state),{orders:[],deleted:[],clearedAt:state.clearedAt})};
+  var body={message:'Clear sales data '+new Date().toISOString().slice(0,19)+'Z',content:btoa(unescape(encodeURIComponent(JSON.stringify(payload))))};
+  if(sha)body.sha=sha;
+  var put=await fetch(url,{method:'PUT',headers:headers,body:JSON.stringify(body)});
+  if(put.ok){try{syncSha=(await put.json()).content.sha}catch(e){}}
+}
+async function sbClearQueue(){
+  try{
+    var row=await sbRow();
+    var doc=Object.assign({},row.doc||{},{orders:[],statuses:{}});
+    var at=await sbToken();
+    await fetch('https://vggaswbjsmyvfheofnnj.supabase.co/rest/v1/bloom_data?user_id=eq.'+SB_QKU+'&rev=eq.'+row.rev,{method:'PATCH',headers:{apikey:SB_KEY,Authorization:'Bearer '+at,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({doc:doc,rev:row.rev+1})});
+  }catch(e){}
 }
 on('clearTodayBtn','click',function(){
   if(!confirm('Clear all sales, tickets, cash sessions and reset order numbers? This cannot be undone.'))return;
