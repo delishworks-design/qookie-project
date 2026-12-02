@@ -8,50 +8,92 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.util.Base64;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.core.content.ContextCompat;
-
-import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Set;
 import java.util.UUID;
 
-@CapacitorPlugin(name = "KapetidPrinter")
+@CapacitorPlugin(
+        name = "KapetidPrinter",
+        permissions = {
+                @Permission(alias = "bluetooth", strings = {
+                        Manifest.permission.BLUETOOTH_CONNECT,
+                        Manifest.permission.BLUETOOTH_SCAN
+                })
+        }
+)
 public class KapetidPrinterPlugin extends Plugin {
     private static final UUID SPP_UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
     private BluetoothSocket socket;
     private OutputStream out;
     private String connectedAddress;
-    private PluginCall pendingPickCall;
-
-    private final ActivityResultLauncher<String> permissionLauncher =
-            getActivity().registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
-                if (pendingPickCall != null) {
-                    PluginCall call = pendingPickCall;
-                    pendingPickCall = null;
-                    if (granted) showDevicePicker(call);
-                    else call.reject("Bluetooth permission denied");
-                }
-            });
 
     @PluginMethod
     public void pickAndConnect(PluginCall call) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (ContextCompat.checkSelfPermission(getContext(), Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-                pendingPickCall = call;
-                permissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT);
-                return;
-            }
+        requestPermissionThen(call);
+    }
+
+    @PluginMethod
+    public void connectAddress(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && getPermissionState("bluetooth") != PermissionState.GRANTED) {
+            call.reject("Bluetooth permission not granted");
+            return;
         }
-        showDevicePicker(call);
+        continueWith(call);
+    }
+
+    private void requestPermissionThen(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && getPermissionState("bluetooth") != PermissionState.GRANTED) {
+            requestPermissionForAlias("bluetooth", call, "bluetoothPermissionCallback");
+            return;
+        }
+        continueWith(call);
+    }
+
+    @PermissionCallback
+    private void bluetoothPermissionCallback(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && getPermissionState("bluetooth") != PermissionState.GRANTED) {
+            call.reject("Bluetooth permission denied");
+            return;
+        }
+        continueWith(call);
+    }
+
+    private void continueWith(PluginCall call) {
+        String address = call.getString("address");
+        if (address != null && !address.isEmpty()) {
+            connectByAddress(address, call);
+        } else {
+            showDevicePicker(call);
+        }
+    }
+
+    private void connectByAddress(String address, PluginCall call) {
+        try {
+            BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
+            if (adapter == null) { call.reject("Bluetooth not supported"); return; }
+            if (!adapter.isEnabled()) { call.reject("Bluetooth is off"); return; }
+            connectTo(adapter.getRemoteDevice(address), call);
+        } catch (Exception e) {
+            call.reject("Connect failed: " + e.getMessage(), e);
+        }
+    }
+
+    @PluginMethod
+    public void isConnected(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("connected", socket != null && socket.isConnected() && out != null);
+        ret.put("address", connectedAddress);
+        call.resolve(ret);
     }
 
     private void showDevicePicker(PluginCall call) {
@@ -77,23 +119,25 @@ public class KapetidPrinterPlugin extends Plugin {
     }
 
     private void connectTo(BluetoothDevice device, PluginCall call) {
-        try {
-            close();
-            BluetoothSocket s = device.createRfcommSocketToServiceRecord(SPP_UUID);
-            BluetoothAdapter.getDefaultAdapter().cancelDiscovery();
-            s.connect();
-            socket = s;
-            out = s.getOutputStream();
-            connectedAddress = device.getAddress();
-            JSObject ret = new JSObject();
-            ret.put("ok", true);
-            ret.put("message", "Connected to " + (device.getName() != null ? device.getName() : device.getAddress()));
-            ret.put("address", device.getAddress());
-            call.resolve(ret);
-        } catch (Exception e) {
-            close();
-            call.reject("Connect failed: " + e.getMessage(), e);
-        }
+        new Thread(() -> {
+            try {
+                close();
+                BluetoothSocket s = device.createRfcommSocketToServiceRecord(SPP_UUID);
+                BluetoothAdapter.getDefaultAdapter().cancelDiscovery();
+                s.connect();
+                socket = s;
+                out = s.getOutputStream();
+                connectedAddress = device.getAddress();
+                JSObject ret = new JSObject();
+                ret.put("ok", true);
+                ret.put("message", "Connected to " + (device.getName() != null ? device.getName() : device.getAddress()));
+                ret.put("address", device.getAddress());
+                call.resolve(ret);
+            } catch (Exception e) {
+                close();
+                call.reject("Connect failed: " + e.getMessage(), e);
+            }
+        }).start();
     }
 
     @PluginMethod

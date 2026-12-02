@@ -313,7 +313,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-02-1745';window.__BUILD=BUILD;
+  var BUILD='v2026-12-02-2300';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   var updatePrompted=false;
   function showUpdateBanner(build){
@@ -1555,17 +1555,29 @@ function kitchenBytes(o){
   parts.push(enc('\n\n\n'));parts.push(new Uint8Array([29,86,66,0]));
   return concatBytes(parts);
 }
+function nativePlugin(){
+  var cap=window.Capacitor;
+  return window.KapetidPrinter || (cap && cap.Plugins && cap.Plugins.KapetidPrinter) || (cap && cap.registerPlugin && cap.registerPlugin('KapetidPrinter')) || null;
+}
+function savedPrinterAddress(){try{return localStorage.getItem('kapetid.printer')||''}catch(e){return ''}}
+async function ensureNativePrinter(){
+  if(window.__kapetidNativePrinterConnected) return true;
+  var p=nativePlugin(),addr=savedPrinterAddress();
+  if(!p||!p.connectAddress||!addr) return false;
+  try{
+    var r=await p.connectAddress({address:addr});
+    if(r&&r.ok!==false){window.__kapetidNativePrinterConnected=true;updateDeviceStatus();return true}
+  }catch(e){}
+  return false;
+}
 async function nativePrinterWrite(bytes){
   var arr=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);
   var b64=btoa(Array.from(arr,function(b){return String.fromCharCode(b)}).join(''));
   try{
-    if(window.KapetidPrinter && window.KapetidPrinter.printBase64){
-      var r=window.KapetidPrinter.printBase64(b64);
+    var p=nativePlugin();
+    if(p && p.printBase64){
+      var r=p.printBase64({data:b64});
       if(r && typeof r.then==='function') await r;
-      return true;
-    }
-    if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.KapetidPrinter){
-      await window.Capacitor.Plugins.KapetidPrinter.printBase64({data:b64});
       return true;
     }
   }catch(e){console.error('Native print failed',e); throw e}
@@ -1651,17 +1663,26 @@ async function openDrawer(){
 }
 async function printReceiptDevice(o){
   if(!o)return;
+  if(nativePlugin()&&!(await ensureNativePrinter())){toast('Printer not connected — Settings → Connect paired SPP printer');return}
   if(window.__kapetidNativePrinterConnected||btChar||serialWriter){
-    try{await deviceWrite(receiptBytes(o));toast('Receipt printed');return}catch(e){toast('Print failed: '+e.message)}
+    try{await deviceWrite(receiptBytes(o));toast('Receipt printed');return}catch(e){toast('Print failed: '+((e&&e.message)||e));return}
   }
   printArea(receiptHtml(o),true);
 }
 async function printKitchenDevice(o){
   if(!o)return;
+  if(nativePlugin()&&!(await ensureNativePrinter())){toast('Printer not connected — Settings → Connect paired SPP printer');return}
   if(window.__kapetidNativePrinterConnected||btChar||serialWriter){
-    try{await deviceWrite(kitchenBytes(o));toast('Kitchen ticket printed');return}catch(e){toast('Print failed: '+e.message)}
+    try{await deviceWrite(kitchenBytes(o));toast('Kitchen ticket printed');return}catch(e){toast('Print failed: '+((e&&e.message)||e));return}
   }
   printArea(kitchenHtml(o),true);
+}
+async function autoPrintReceipt(o){
+  if(!o)return;
+  if(!(nativePlugin()||btChar||serialWriter))return;
+  if(nativePlugin()&&!(await ensureNativePrinter())){toast('Receipt not printed — printer not connected');return}
+  try{await deviceWrite(receiptBytes(o));toast('Receipt printed')}
+  catch(e){toast('Print failed: '+((e&&e.message)||e))}
 }
 function escpos(o){
   downloadBlob(new Blob([receiptBytes(o)],{type:'application/octet-stream'}),'escpos-'+pad(o.id).slice(1)+'.bin');
@@ -1743,6 +1764,7 @@ function completePayment(){
   audit('status preparing',order.uid);
   toast(pad(order.id)+' paid · sent to barista');
   if(state.settings&&state.settings.drawerOnSale)openDrawer();
+  setTimeout(function(){autoPrintReceipt(order)},600);
 }
 function openOrderPay(o){
   if(!o)return;
@@ -1773,6 +1795,7 @@ function confirmOrderPay(){
   sbUpsertOrder(o).catch(function(){});
   toast(pad(o.id)+' paid · sent to barista');
   if(payMethod==='cash')openDrawer();
+  setTimeout(function(){autoPrintReceipt(o)},600);
 }
 function voidOrRefund(o,type){
   if(!o)return;
@@ -1992,10 +2015,16 @@ on('paymentsList','click',function(e){var b=e.target.closest('[data-del-pay]');i
 on('confirmPayment','click',addPayment);
 async function connectNativePrinter(){
   try{
-    var plugin = window.KapetidPrinter || (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.KapetidPrinter);
-    if(!plugin){toast('Native SPP printer available only in Android app'); return;}
+    var cap = window.Capacitor;
+    var plugin = window.KapetidPrinter || (cap && cap.Plugins && cap.Plugins.KapetidPrinter) || (cap && cap.registerPlugin && cap.registerPlugin('KapetidPrinter'));
+    if(!plugin){
+      var isNative = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+      toast(isNative ? 'Printer plugin not loaded. Reinstall latest APK.' : 'Native SPP printer available only in Android app');
+      return;
+    }
     var res = await plugin.pickAndConnect();
     window.__kapetidNativePrinterConnected = true;
+    if(res && res.address){try{localStorage.setItem('kapetid.printer',res.address)}catch(e){}}
     toast((res && res.message) ? res.message : 'Printer connected');
     updateDeviceStatus();
   }catch(e){toast('Native printer: '+((e&&e.message)||e))}
@@ -2349,6 +2378,7 @@ setInterval(pollQueuedOrders,3000);
 setInterval(function(){if(authed)sbHeartbeat()},30000);
 
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}
+window.addEventListener('load',function(){if(nativePlugin()&&savedPrinterAddress()){setTimeout(function(){if(!window.__kapetidNativePrinterConnected)ensureNativePrinter()},1200)}});
 setInterval(function(){var c=$('clock');if(c)c.textContent=new Date().toLocaleString('en-PH',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})},1000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&authed){sbHeartbeat();if(syncToken)pullSync(false)}});
 })();
