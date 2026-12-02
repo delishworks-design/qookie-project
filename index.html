@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2A1B12">
 <meta name="color-scheme" content="light">
 <title>KAPEtid — Counter POS</title>
@@ -12,7 +12,7 @@
     --line:#E8DED1;--accent:#C98E52;--accent-dark:#A96F38;--ok:#5A7A4A;
     --warn:#B45309;--danger:#A33A3A;--info:#3B6E8C;--r:14px;
   }
-  *{box-sizing:border-box}
+  html,body{touch-action:manipulation}*{box-sizing:border-box}
   html,body{height:100%}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
   button,input,select,textarea{font:inherit;color:inherit}
@@ -288,7 +288,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-02-0155';window.__BUILD=BUILD;
+  var BUILD='v2026-12-02-0838';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){

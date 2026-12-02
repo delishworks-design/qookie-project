@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2A1B12">
 <title>KAPEtid — Payment</title>
 <style>
   :root{--bg:#F6EFE5;--paper:#FFFDF9;--ink:#2A1B12;--muted:#8A7462;--line:#E8DED1;--accent:#C98E52}
-  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  html,body{touch-action:manipulation}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
   button,a{font:inherit;color:inherit}[hidden]{display:none!important}
   .bar{position:sticky;top:0;z-index:20;background:var(--ink);color:#FFFDF9;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
   .bar b{font-size:24px;letter-spacing:-.04em}
@@ -67,7 +67,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-02-0155';
+var BUILD='v2026-12-02-0838';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD&&new URL(location.href).searchParams.get('v')!==j.build){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}}).catch(function(){});
 var RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
 var $=function(id){return document.getElementById(id)};
