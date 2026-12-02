@@ -147,13 +147,6 @@
   .pay-opt{min-height:56px;border:1px solid var(--line);background:var(--paper);border-radius:10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
   .pay-opt.on{background:var(--accent);border-color:var(--accent);color:#FFFDF9}
   .big-amount{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:40px;letter-spacing:-.05em;font-variant-numeric:tabular-nums;text-align:center;margin:10px 0}
-  .quick-dock{position:fixed;right:16px;bottom:16px;z-index:45;width:min(320px,calc(100vw - 20px));background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(42,27,18,.18);overflow:hidden}
-  .qd-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
-  .qd-toggle{min-height:34px;padding:0 10px;border:1px solid var(--line);background:var(--paper);border-radius:8px;font-size:11px}
-  .qd-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;max-height:280px;overflow:auto}
-  .qd-btn{min-height:42px;padding:0 10px;border:1px solid var(--line);background:var(--paper);border-radius:9px;font-size:12px;font-weight:600}
-  .qd-btn.danger{color:var(--danger)}
-  .quick-dock.collapsed .qd-body{display:none}
   #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:90;background:var(--ink);color:#FFFDF9;padding:11px 18px;border-radius:999px;font-size:13px;box-shadow:0 6px 20px rgba(42,27,18,.3)}
   .kitchen-alert{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:80;width:min(94vw,720px);background:var(--ink);color:#FFFDF9;border:2px solid var(--accent);border-radius:16px;padding:16px 18px;box-shadow:0 14px 40px rgba(42,27,18,.45);animation:kaPulse 1.1s ease-in-out 3}
   .kitchen-alert .ka-top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
@@ -308,9 +301,6 @@
     .pay-grid{grid-template-columns:1fr 1fr}
     .cash-row{flex-direction:column;align-items:stretch}
     .cash-row input,.cash-row .btn{width:100%}
-    .quick-dock{left:10px;right:10px;bottom:calc(78px + env(safe-area-inset-bottom));width:auto;max-height:min(56vh,420px)}
-    .qd-head{cursor:default}
-    .qd-toggle{min-width:72px}
     .shop-item{flex-direction:column;align-items:stretch}
     .shop-item > div{width:100%;justify-content:space-between}
     .drink-row{grid-template-columns:1fr;gap:8px}
@@ -323,7 +313,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-02-1542';window.__BUILD=BUILD;
+  var BUILD='v2026-12-02-1550';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -557,21 +547,6 @@
   </div>
 </div>
 
-<div id="quickDock" class="quick-dock" aria-label="Quick actions">
-  <div class="qd-head"><span>Quick actions</span><button id="qdToggle" class="qd-toggle" type="button">Hide</button></div>
-  <div class="qd-body">
-    <button type="button" class="qd-btn" data-q="new">New</button>
-    <button type="button" class="qd-btn" data-q="hold">Hold</button>
-    <button type="button" class="qd-btn" data-q="orders">Orders</button>
-    <button type="button" class="qd-btn" data-q="split">Split</button>
-    <button type="button" class="qd-btn" data-q="discount">% Discount</button>
-    <button type="button" class="qd-btn" data-q="customer">Customer</button>
-    <button type="button" class="qd-btn" data-q="notes">Notes</button>
-    <button type="button" class="qd-btn" data-q="drawer">Drawer</button>
-    <button type="button" class="qd-btn danger" data-q="clear">Clear</button>
-    <button type="button" class="qd-btn" data-q="charge" style="background:var(--accent);color:#fff;border-color:var(--accent)">Charge</button>
-  </div>
-</div>
 <button id="mobileCartBtn" type="button">View order</button>
 
 <div id="kitchenAlert" class="kitchen-alert" role="alert" hidden>
@@ -1960,21 +1935,7 @@ on('splitList','click',function(e){
 on('holdBtn','click',function(){saveTicket(false)});
 on('voidBtn','click',function(){if(ticket.id){state.tickets=state.tickets.filter(function(t){return t.id!==ticket.id})}cart=[];ticket=blankTicket();audit('void draft','');save();renderPOS();toast('Order voided')});
 on('clearBtn','click',function(){cart=[];renderPOS();toast('Order cleared')});
-on('qdToggle','click',function(){var d=$('quickDock');d.classList.toggle('collapsed');$('qdToggle').textContent=d.classList.contains('collapsed')?'Show':'Hide'});
-on('quickDock','click',function(e){
-  var b=e.target.closest('[data-q]'); if(!b) return;
-  var act=b.dataset.q;
-  if(act==='new'){if(cart.length&&!confirm('Start a new order? Current cart will be held if not empty.'))return;if(cart.length)holdTicket();else{cart=[];ticket=blankTicket();renderPOS()}}
-  else if(act==='hold')holdTicket();
-  else if(act==='orders')setView('orders');
-  else if(act==='split')openSplit();
-  else if(act==='discount'){if(!can('discount'))return toast('No permission');ticket.discount=num(prompt('Order discount amount',ticket.discount||0));save();renderPOS()}
-  else if(act==='customer')openCustomerPicker();
-  else if(act==='notes'){openCart();setTimeout(function(){var n=$('orderNotes');if(n)n.focus()},100)}
-  else if(act==='drawer')openDrawer();
-  else if(act==='clear'){if(cart.length&&confirm('Clear current order?')){cart=[];renderPOS();toast('Order cleared')}}
-  else if(act==='charge')$('chargeBtn').click();
-});
+
 on('chargeBtn','click',startCharge);
 on('mobileCartBtn','click',openCart);
 on('closeCartBtn','click',closeCart);
