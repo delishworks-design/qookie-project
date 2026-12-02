@@ -246,7 +246,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-02-0855';window.__BUILD=BUILD;
+  var BUILD='v2026-12-02-0912';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -461,6 +461,7 @@
     }).then(function(a){return a.length>0});
   }
   function sbAppend(order,n){
+    if(!navigator.onLine)return Promise.reject(new Error('Offline'));
     n=n||0;if(n>4)return Promise.reject(new Error('Queue busy'));
     return sbToken().then(function(at){return sbRow(at).then(function(row){
       var orders=(row.doc&&row.doc.orders)||[];
@@ -468,21 +469,29 @@
       if(orders.some(function(o){return o.uid===order.uid}))return true;
       orders.push(order);
       return sbPut(at,Object.assign({},row.doc||{},{orders:orders,statuses:(row.doc&&row.doc.statuses)||{}}),Number(row.rev)||0).then(function(ok){return ok?true:sbAppend(order,n+1)});
-    })});
+    })}).catch(function(e){if(!navigator.onLine)throw new Error('Offline');throw e});
   }
   function sbStatuses(){
     return sbToken().then(function(at){return sbRow(at)}).then(function(row){return row.doc||{}});
   }
   var rt=null,rtReady=false,pending=[];
-  function loadPending(){pending=[];try{localStorage.removeItem(PENDING_KEY)}catch(e){}}
-  function savePending(){}
+  function loadPending(){try{pending=JSON.parse(localStorage.getItem(PENDING_KEY)||'[]')||[]}catch(e){pending=[]}}
+  function savePending(){try{localStorage.setItem(PENDING_KEY,JSON.stringify((pending||[]).slice(-20)))}catch(e){}}
   function flushPending(){
-    if(!rtReady||!pending.length)return;
-    var list=pending.slice();pending=[];savePending();
-    list.forEach(function(o){
-      sbAppend(o).catch(function(){}).then(function(){rtRaw('broadcast',{event:'order',payload:o},'b'+Date.now()+Math.random())});
-    });
-    toast(list.length+' queued order'+(list.length===1?'':'s')+' sent');
+    if(!navigator.onLine||!pending.length)return;
+    var list=pending.slice();
+    var i=0;function next(){
+      if(i>=list.length){
+        var okIds={};list.forEach(function(o){if(o._sent)okIds[String(o.uid)]=true});
+        pending=pending.filter(function(o){return !okIds[String(o.uid)]});
+        savePending();
+        var sent=list.filter(function(o){return o._sent}).length;
+        if(sent)toast(sent+' queued order'+(sent===1?'':'s')+' sent');
+        return;
+      }
+      var o=list[i++]; delete o._sent;
+      sbAppend(o).then(function(){o._sent=true; if(rtReady)rtRaw('broadcast',{event:'order',payload:o},'b'+Date.now()+Math.random()); next()}).catch(function(){next()});
+    } next();
   }
   function rtRaw(event,payload,ref){try{rt.send(JSON.stringify({topic:SB_TOPIC,event:event,payload:payload,ref:ref,join_ref:'1'}))}catch(e){}}
   function rtConnect(onOrder){
@@ -704,43 +713,49 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     if(r.status===404)return 'No cloud data yet. Try again in a moment.';
     return 'Can\'t reach the cloud. Check the signal and try again.'+(r.error?' ('+r.error+')':'');
   }
+  function cacheMenu(payload){try{localStorage.setItem('qookie.menu.cache',JSON.stringify({t:Date.now(),payload:payload}))}catch(e){}}
+  function readMenuCache(){try{var r=localStorage.getItem('qookie.menu.cache');return r?JSON.parse(r).payload:null}catch(e){return null}}
+  function applyMenuPayload(payload){
+    if(!payload)return;
+    var src=(payload.state&&payload.state.photos)||payload.photos;
+    inventory=(payload.state&&payload.state.inventory)||payload.inventory||{};
+    photos=Array.isArray(src)?src.filter(function(x){return x&&x.id&&typeof x.data==='string'&&x.data.indexOf('data:image/')===0}):[];
+    var rp=(payload.state&&payload.state.products)||payload.products;
+    if(Array.isArray(rp)){
+      products.forEach(function(p){
+        var m=null;
+        rp.forEach(function(x){if(!m&&(String(x.id)===String(p.id)||x.name===p.name))m=x});
+        if(!m)return;
+        if(typeof m.desc==='string'&&m.desc.trim())p.desc=m.desc.trim();
+        if(typeof m.img==='string'&&m.img.trim())p.img=m.img.trim();
+        var pid=m.photo||m.photoId;
+        if(pid&&photos.some(function(x){return x.id===pid}))p.photoId=pid;
+        if(m.trackStock!==undefined)p.trackStock=!!m.trackStock;
+        if(m.stockQty!=null)p.stockQty=Number(m.stockQty);
+      });
+    }
+    var ro=extractOrders(payload);
+    knownOrders=ro;
+    ro.forEach(function(o){
+      var uid=String(o.uid||'');
+      if(myUids.indexOf(uid)===-1)return;
+      if(!Object.prototype.hasOwnProperty.call(statusMap,uid))statusMap[uid]=o.status||'pending';
+      var st=o.status||'pending';
+      if(st==='done'&&(!currentOrder||String(currentOrder.uid)!==uid)&&readyAck.indexOf(uid)===-1){readyAck.push(uid);saveReady()}
+      if(currentOrder&&String(currentOrder.uid)===uid)currentOrder=o;
+    });
+    saveMy();
+  }
   function loadMenu(){
+    products=MENU.map(clone);
+    var cached=readMenuCache();
+    if(cached)applyMenuPayload(cached);
     return apiGet().then(function(r){
-      products=MENU.map(clone);
-      if(!r.ok){toast('Menu loaded offline. Orders may not send.');return true}
-      if(r.payload){
-        var src=(r.payload.state&&r.payload.state.photos)||r.payload.photos;
-        inventory=(r.payload.state&&r.payload.state.inventory)||r.payload.inventory||{};
-        photos=Array.isArray(src)?src.filter(function(x){return x&&x.id&&typeof x.data==='string'&&x.data.indexOf('data:image/')===0}):[];
-        var rp=(r.payload.state&&r.payload.state.products)||r.payload.products;
-        if(Array.isArray(rp)){
-          products.forEach(function(p){
-            var m=null;
-            rp.forEach(function(x){if(!m&&(String(x.id)===String(p.id)||x.name===p.name))m=x});
-            if(!m)return;
-            if(typeof m.desc==='string'&&m.desc.trim())p.desc=m.desc.trim();
-            if(typeof m.img==='string'&&m.img.trim())p.img=m.img.trim();
-            var pid=m.photo||m.photoId;
-            if(pid&&photos.some(function(x){return x.id===pid}))p.photoId=pid;
-            if(m.trackStock!==undefined)p.trackStock=!!m.trackStock;
-            if(m.stockQty!=null)p.stockQty=Number(m.stockQty);
-          });
-        }
-        var ro=extractOrders(r.payload);
-        knownOrders=ro;
-        ro.forEach(function(o){
-          var uid=String(o.uid||'');
-          if(myUids.indexOf(uid)===-1)return;
-          if(!Object.prototype.hasOwnProperty.call(statusMap,uid))statusMap[uid]=o.status||'pending';
-          var st=o.status||'pending';
-          if(st==='done'&&(!currentOrder||String(currentOrder.uid)!==uid)&&readyAck.indexOf(uid)===-1){readyAck.push(uid);saveReady()}
-          if(currentOrder&&String(currentOrder.uid)===uid)currentOrder=o;
-        });
-        saveMy();
-      }
+      if(!r.ok){if(cached){toast('Offline mode: showing saved menu.');return true}toast('Menu loaded offline. Orders may not send.');return true}
+      if(r.payload){cacheMenu(r.payload);products=MENU.map(clone);applyMenuPayload(r.payload)}
       return true;
     }).catch(function(e){
-      products=MENU.map(clone);
+      if(cached){toast('Offline mode: showing saved menu.');return true}
       toast('Menu loaded offline. Orders may not send.');
       return true;
     });
@@ -962,15 +977,23 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   });
 
   function sendOrder(uid,items,total,customer,mode,notes,table){
+    var ts=new Date().toISOString();
+    var localId='M'+Date.now().toString().slice(-6);
+    var order={id:localId,uid:uid,items:items,total:num(total),profit:num(total),ts:ts,status:'pending',statusAt:ts,customer:customer,mode:mode||null,notes:notes||null,table:table||null,source:'menu'};
+    knownOrders=knownOrders.concat([order]);
+    if(!navigator.onLine){
+      pending.push(order);savePending();return Promise.resolve(order);
+    }
     return apiGet().then(function(r){
-      if(!r.ok)throw new Error(friendlyError(r));
-      var payload=r.payload||{},remoteOrders=extractOrders(payload),id=1;
-      remoteOrders.forEach(function(o){if(isFinite(+o.id)&&+o.id>=id)id=+o.id+1});
-      var ts=new Date().toISOString();
-      var order={id:id,uid:uid,items:items,total:num(total),profit:num(total),ts:ts,status:'pending',statusAt:ts,customer:customer,mode:mode||null,notes:notes||null,table:table||null,source:'menu'};
-        knownOrders=mergeOrders(knownOrders.concat([order]),remoteOrders,extractDeleted(payload));
-        return sbAppend(order).catch(function(){}).then(function(){return rtSend(order)}).catch(function(){pending.push(order);savePending();return order});
-      });
+      if(r.ok){
+        var payload=r.payload||{},remoteOrders=extractOrders(payload),id=1;
+        remoteOrders.forEach(function(o){if(isFinite(+o.id)&&+o.id>=id)id=+o.id+1});
+        order.id=id;
+      }
+      return sbAppend(order).catch(function(e){pending.push(order);savePending();throw e}).then(function(){return rtSend(order)}).catch(function(){return order});
+    }).catch(function(e){
+      pending.push(order);savePending();return order;
+    });
   }
 
   function placeOrder(){
@@ -1196,6 +1219,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     rtConnect();
     showView('loading');
     loadMenu().then(function(ok){
+      if(!ok&&!navigator.onLine){showView('menu');toast('Offline mode: showing saved menu. Orders will send when online.');render();renderCartBar();return}
       if(!ok)return;
       startPolling();
       if(currentOrder&&myUids.indexOf(String(currentOrder.uid))!==-1)showView('ticket');
@@ -1204,8 +1228,12 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       poll();pollStatuses();
     });
   }
+  window.addEventListener('offline',function(){toast('Offline mode: saved on device')});
+  window.addEventListener('online',function(){toast('Back online');flushPending();loadMenu().then(function(){render();poll();pollStatuses()});});
   $('retryBtn').addEventListener('click',boot);
   function tickClock(){$('metaClock').textContent=new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})}
+  function updateNetBadge(){var b=$('netBadge');if(!b)return;b.textContent=navigator.onLine?'':'OFFLINE';b.style.color=navigator.onLine?'':'#B91C1C'}
+  window.addEventListener('online',updateNetBadge);window.addEventListener('offline',updateNetBadge);updateNetBadge();
   tickClock();setInterval(tickClock,30000);
 
   loadMy();

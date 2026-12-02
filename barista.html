@@ -126,7 +126,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-02-0855';
+var BUILD='v2026-12-02-0912';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   if(j&&j.build&&j.build!==BUILD&&new URL(location.href).searchParams.get('v')!==j.build){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}
 }).catch(function(){});
@@ -698,17 +698,26 @@ async function sbSetStatus(uid,st){
   statuses=ss;
 }
 function statusOf(o){var s=statuses[String(o.uid)];return s?s.status:(o.status||'pending')}
+function cacheBarista(fresh){try{localStorage.setItem('qookie.barista.cache',JSON.stringify({t:Date.now(),orders:fresh,inventory:inventory,products:cloudProducts}))}catch(e){}}
+function readBaristaCache(){try{return JSON.parse(localStorage.getItem('qookie.barista.cache')||'null')}catch(e){return null}}
 function load(){
+  if(!navigator.onLine){
+    var c=readBaristaCache(); if(c){inventory=c.inventory||{};cloudProducts=c.products||[];mergeOrders(c.orders||[],[]);render();return Promise.resolve()}
+  }
   return fetch(RAW+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
     var fresh=(j&&(j.orders||(j.state&&j.state.orders)))||[];
     inventory=(j&&j.state&&j.state.inventory)||{};
     cloudProducts=(j&&j.state&&j.state.products)||[];
+    cacheBarista(fresh);
     return sbRow().then(function(row){
       statuses=row.doc.statuses||{};
       mergeOrders(fresh,(row.doc.orders||[]));
       render();
     }).catch(function(){mergeOrders(fresh,[]);render()});
-  }).catch(function(){render()});
+  }).catch(function(){
+    var c=readBaristaCache(); if(c){inventory=c.inventory||{};cloudProducts=c.products||[];mergeOrders(c.orders||[],[])}
+    render();
+  });
 }
 function mergeOrders(fresh,queued){
   var byUid={};
@@ -812,6 +821,10 @@ setInterval(function(){
   var c=$('clock');if(c)c.textContent=new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
 },1000);
 setInterval(load,3000);rtConnect();document.addEventListener('visibilitychange',function(){if(!document.hidden){load();if(rt&&rt.readyState===3){try{rt.close()}catch(e){}}}});
+
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}
+function updateNetBadge(){var b=$('netBadge');if(b)b.hidden=navigator.onLine}window.addEventListener('online',updateNetBadge);window.addEventListener('offline',updateNetBadge);updateNetBadge();
+window.addEventListener('online',function(){load()});
 renderRecipes();load();
 })();
 </script>

@@ -288,7 +288,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-02-0855';window.__BUILD=BUILD;
+  var BUILD='v2026-12-02-0912';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -336,7 +336,7 @@
       <h1 id="shopTitle">KAPEtid</h1>
       <span class="clock" id="clock"></span>
       <span class="spacer"></span>
-      <span id="syncStatus">Not connected</span>
+      <span id="syncStatus">Not connected</span><span id="netBadge" class="tag danger" hidden>OFFLINE</span>
       <a class="btn sm" href="barista.html" target="_blank" rel="noopener" title="Barista screen" style="text-decoration:none">Barista ↗</a>
       <a class="btn sm" href="payment.html" target="_blank" rel="noopener" style="text-decoration:none">Payment ↗</a>
       <a class="btn sm" href="owner.html" target="_blank" rel="noopener" style="text-decoration:none">Owner ↗</a>
@@ -925,7 +925,9 @@ if(authed&&!currentUser()){authed=false;currentUserId=''}
 var syncToken='',syncRepo=REPO_DEFAULT,syncSha=null,syncBusy=false,syncTimer=null;
 try{syncToken=localStorage.getItem(SYNC_TOKEN_KEY)||''}catch(e){}
 try{syncRepo=localStorage.getItem(SYNC_REPO_KEY)||REPO_DEFAULT}catch(e){}
-function setSyncStatus(msg,isError){var el=$('syncStatus');el.textContent=msg;el.classList.toggle('error',!!isError)}
+function setSyncStatus(msg,isError){var el=$('syncStatus');var off=!navigator.onLine;el.textContent=off?'Offline · saved on device':msg;el.classList.toggle('error',!!isError&&!off);el.classList.toggle('offline',off)}
+window.addEventListener('offline',function(){setSyncStatus('Offline · saved on device',true)});
+window.addEventListener('online',function(){setSyncStatus('Back online · syncing…');if(authed&&syncToken)pullSync(false);try{sbHeartbeat&&sbHeartbeat().catch(function(){})}catch(e){}});
 function syncUrl(){return 'https://api.github.com/repos/'+syncRepo+'/contents/data.json'}
 function syncHeaders(){return {Authorization:'Bearer '+syncToken,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}}
 function encodeB64(str){var bytes=new TextEncoder().encode(str),bin='';bytes.forEach(function(b){bin+=String.fromCharCode(b)});return btoa(bin)}
@@ -963,9 +965,10 @@ function applyRemote(remote,render){
   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
   if(render)renderAll();
 }
-function scheduleSync(){if(!syncToken)return;clearTimeout(syncTimer);setSyncStatus('Waiting to sync…');syncTimer=setTimeout(doSync,400)}
+function scheduleSync(){if(!syncToken)return;clearTimeout(syncTimer);if(!navigator.onLine){setSyncStatus('Offline · saved on device',true);return}setSyncStatus('Waiting to sync…');syncTimer=setTimeout(doSync,400)}
 async function doSync(){
   if(!syncToken)return;
+  if(!navigator.onLine){setSyncStatus('Offline · saved on device',true);return}
   if(syncBusy){syncTimer=setTimeout(doSync,500);return}
   syncBusy=true;setSyncStatus('Syncing…');
   try{
@@ -980,10 +983,11 @@ async function doSync(){
     syncSha=(await res.json()).content.sha;
     lastSyncedSignature=stateSignature();
     setSyncStatus('Live · '+new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'}));
-  }catch(e){setSyncStatus('Sync failed: '+e.message,true)}finally{syncBusy=false}
+  }catch(e){setSyncStatus(navigator.onLine?'Sync failed: '+e.message:'Offline · saved on device',true)}finally{syncBusy=false}
 }
 async function pullSync(announce){
   if(!syncToken){setSyncStatus('Enter a token to connect',true);return}
+  if(!navigator.onLine){setSyncStatus('Offline · saved on device',true);return}
   if(syncBusy){setTimeout(function(){pullSync(announce)},400);return}
   syncBusy=true;setSyncStatus('Checking cloud…');
   try{
@@ -996,7 +1000,7 @@ async function pullSync(announce){
     if(announce)toast('Merged cloud data');
     if(stateSignature()!==lastSyncedSignature&&stateSignature()!==before)scheduleSync();
     else if(before!==lastSyncedSignature)scheduleSync();
-  }catch(e){setSyncStatus('Sync failed: '+e.message,true)}finally{syncBusy=false}
+  }catch(e){setSyncStatus(navigator.onLine?'Sync failed: '+e.message:'Offline · saved on device',true)}finally{syncBusy=false}
 }
 function connectSync(announce){
   var token=$('syncToken').value.trim(),repo=$('syncRepo').value.trim()||REPO_DEFAULT;
@@ -1004,6 +1008,7 @@ function connectSync(announce){
   if(token!==syncToken||repo!==syncRepo)syncSha=null;
   syncToken=token;syncRepo=repo;
   try{localStorage.setItem(SYNC_TOKEN_KEY,token);localStorage.setItem(SYNC_REPO_KEY,repo)}catch(e){}
+  if(!navigator.onLine){setSyncStatus('Offline · saved on device',true);return}
   pullSync(announce);
 }
 var queueBusy=false;
@@ -2164,11 +2169,15 @@ try{
     localStorage.setItem('qookie.admin.fix','1');save();
   }
 }catch(e){}
+function updateNetBadge(){var b=$('netBadge');if(!b)return;b.hidden=navigator.onLine; if(!navigator.onLine)setSyncStatus('Offline · saved on device',true)}
+window.addEventListener('online',updateNetBadge);window.addEventListener('offline',updateNetBadge);updateNetBadge();
 renderAll();
 if(authed){showApp();afterAuth()}else{$('app').hidden=true;$('loginOverlay').hidden=false;setSyncStatus('Sign in to sync')}
 setInterval(function(){if(authed&&syncToken&&!syncBusy)pullSync(false)},5000);
 setInterval(pollQueuedOrders,3000);
 setInterval(function(){if(authed)sbHeartbeat()},30000);
+
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}
 setInterval(function(){var c=$('clock');if(c)c.textContent=new Date().toLocaleString('en-PH',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})},1000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&authed){sbHeartbeat();if(syncToken)pullSync(false)}});
 })();
