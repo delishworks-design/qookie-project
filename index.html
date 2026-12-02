@@ -313,7 +313,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-02-1550';window.__BUILD=BUILD;
+  var BUILD='v2026-12-02-1557';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -643,7 +643,7 @@
     <div><label>Low-stock at</label><input id="pLow" type="number" min="0" step="1"></div><div><label>Expiration</label><input id="pExp" type="date"></div>
     <div><label>Image path / URL</label><input id="pImg"></div><div><label>Unit label</label><input id="pUnit"></div>
     <div style="grid-column:1/-1"><label>Description (shown on the customer menu)</label><input id="pDesc" placeholder="e.g. Espresso and water. Clean and strong."></div>
-    <div style="grid-column:1/-1"><label>Upload photo (shown on the customer menu)</label><input id="pPhotoFile" type="file" accept="image/*" capture="environment" style="width:100%;min-height:44px"><span id="pPhotoName" class="tiny"></span><div id="pPhotoPreviewWrap" style="margin-top:8px"><img id="pPhotoPreview" alt="" style="display:none;max-width:120px;max-height:120px;border:1px solid var(--line);border-radius:8px"></div></div>
+    <div style="grid-column:1/-1"><label>Upload photo (shown on the customer menu)</label><input id="pPhotoFile" type="file" accept="image/*" style="width:100%;min-height:44px"><span id="pPhotoName" class="tiny"></span><div id="pPhotoPreviewWrap" style="margin-top:8px"><img id="pPhotoPreview" alt="" style="display:none;max-width:120px;max-height:120px;border:1px solid var(--line);border-radius:8px"></div></div>
   </div>
   <div class="check"><input type="checkbox" id="pTrack"><label for="pTrack">Track stock</label></div>
   <div class="check"><input type="checkbox" id="pActive" checked><label for="pActive">Active</label></div>
