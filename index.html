@@ -128,13 +128,15 @@
   textarea{min-height:70px;resize:vertical}
   .check{display:flex;align-items:center;gap:8px;font-size:13px;text-transform:none;letter-spacing:0}
   .check input{width:18px;height:18px;min-height:0}
+  input[type="file"]{padding:8px;min-height:44px}
+  .sheet .btn,.sheet input,.sheet select,.sheet textarea{max-width:100%}
   .queue-row{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;background:var(--paper)}
   .queue-row.voided{background:#FDECEC;border-color:#F2B8B5}
   .queue-row.voided .serif,.queue-row.voided .items,.queue-row.voided .tiny,.queue-row.voided .elapsed{color:#7A1C1C}
   .queue-row .rowhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .queue-row .items{font-size:12px;color:var(--muted);margin:6px 0}
   .elapsed{font-size:11px;color:var(--muted)}
-  .overlay{position:fixed;inset:0;z-index:60;background:rgba(24,16,10,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+  .overlay{position:fixed;inset:0;z-index:60;background:rgba(24,16,10,.55);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;-webkit-overflow-scrolling:touch}
   .sheet{width:min(100%,480px);max-height:92dvh;overflow-y:auto;background:var(--paper);border-radius:16px;border:1px solid var(--line);padding:18px}
   .sheet.wide{width:min(100%,720px)}
   .sheet h2{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:24px;letter-spacing:-.04em;margin:0 0 12px}
@@ -145,6 +147,13 @@
   .pay-opt{min-height:56px;border:1px solid var(--line);background:var(--paper);border-radius:10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
   .pay-opt.on{background:var(--accent);border-color:var(--accent);color:#FFFDF9}
   .big-amount{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:40px;letter-spacing:-.05em;font-variant-numeric:tabular-nums;text-align:center;margin:10px 0}
+  .quick-dock{position:fixed;right:16px;bottom:16px;z-index:45;width:min(320px,calc(100vw - 20px));background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(42,27,18,.18);overflow:hidden}
+  .qd-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+  .qd-toggle{min-height:34px;padding:0 10px;border:1px solid var(--line);background:var(--paper);border-radius:8px;font-size:11px}
+  .qd-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;max-height:280px;overflow:auto}
+  .qd-btn{min-height:42px;padding:0 10px;border:1px solid var(--line);background:var(--paper);border-radius:9px;font-size:12px;font-weight:600}
+  .qd-btn.danger{color:var(--danger)}
+  .quick-dock.collapsed .qd-body{display:none}
   #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:90;background:var(--ink);color:#FFFDF9;padding:11px 18px;border-radius:999px;font-size:13px;box-shadow:0 6px 20px rgba(42,27,18,.3)}
   .kitchen-alert{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:80;width:min(94vw,720px);background:var(--ink);color:#FFFDF9;border:2px solid var(--accent);border-radius:16px;padding:16px 18px;box-shadow:0 14px 40px rgba(42,27,18,.45);animation:kaPulse 1.1s ease-in-out 3}
   .kitchen-alert .ka-top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
@@ -170,15 +179,17 @@
   .pastry-row button{width:42px;height:42px;border:1px solid var(--line);background:var(--paper);border-radius:8px;font-size:18px}
   .pastry-row .qty{font-weight:700;min-width:44px;text-align:center}
   .group-h{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
-  .shop-qty{width:62px;min-height:38px;text-align:center;padding:4px}
-  .shop-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .shop-qty{width:72px;min-height:38px;text-align:center;padding:4px}
+  .shop-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .shop-name{flex:1;min-width:160px}
+  .shop-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .shop-item button{min-height:42px}
   .ing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-  .ing-btn{min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--paper);font-size:13px;text-align:left}
+  .ing-btn{min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--paper);font-size:13px;text-align:left;white-space:normal;word-break:break-word}
   .ing-btn.on{background:#EAF1E5;border-color:#CBDDC0;color:var(--ok)}
   .ing-btn.off{background:#F7E5E5;border-color:#E9C6C6;color:var(--danger)}
   .drink-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-  .drink-row .dname{font-weight:700;font-size:14px}
+  .drink-row .dname{font-weight:700;font-size:14px;word-break:break-word}
   .drink-row .dings{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
   .drink-row .ding{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
   .drink-row .ding.off{background:#F7E5E5;border-color:#E9C6C6;color:var(--danger);text-decoration:line-through}
@@ -300,13 +311,19 @@
     .quick-dock{left:10px;right:10px;bottom:calc(78px + env(safe-area-inset-bottom));width:auto;max-height:min(56vh,420px)}
     .qd-head{cursor:default}
     .qd-toggle{min-width:72px}
+    .shop-item{flex-direction:column;align-items:stretch}
+    .shop-item > div{width:100%;justify-content:space-between}
+    .drink-row{grid-template-columns:1fr;gap:8px}
+    .drink-row .stepper{justify-self:start}
+    .ing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     .stat-row,.report-cards{grid-template-columns:1fr 1fr}
-    .overlay{padding:0;align-items:flex-end}
+    .overlay{padding:0;align-items:flex-start;padding-top:12px}
+    .sheet{margin-top:auto}
   }
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-02-1532';window.__BUILD=BUILD;
+  var BUILD='v2026-12-02-1542';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -540,6 +557,21 @@
   </div>
 </div>
 
+<div id="quickDock" class="quick-dock" aria-label="Quick actions">
+  <div class="qd-head"><span>Quick actions</span><button id="qdToggle" class="qd-toggle" type="button">Hide</button></div>
+  <div class="qd-body">
+    <button type="button" class="qd-btn" data-q="new">New</button>
+    <button type="button" class="qd-btn" data-q="hold">Hold</button>
+    <button type="button" class="qd-btn" data-q="orders">Orders</button>
+    <button type="button" class="qd-btn" data-q="split">Split</button>
+    <button type="button" class="qd-btn" data-q="discount">% Discount</button>
+    <button type="button" class="qd-btn" data-q="customer">Customer</button>
+    <button type="button" class="qd-btn" data-q="notes">Notes</button>
+    <button type="button" class="qd-btn" data-q="drawer">Drawer</button>
+    <button type="button" class="qd-btn danger" data-q="clear">Clear</button>
+    <button type="button" class="qd-btn" data-q="charge" style="background:var(--accent);color:#fff;border-color:var(--accent)">Charge</button>
+  </div>
+</div>
 <button id="mobileCartBtn" type="button">View order</button>
 
 <div id="kitchenAlert" class="kitchen-alert" role="alert" hidden>
@@ -636,7 +668,7 @@
     <div><label>Low-stock at</label><input id="pLow" type="number" min="0" step="1"></div><div><label>Expiration</label><input id="pExp" type="date"></div>
     <div><label>Image path / URL</label><input id="pImg"></div><div><label>Unit label</label><input id="pUnit"></div>
     <div style="grid-column:1/-1"><label>Description (shown on the customer menu)</label><input id="pDesc" placeholder="e.g. Espresso and water. Clean and strong."></div>
-    <div style="grid-column:1/-1"><label>Upload photo (shown on the customer menu)</label><input id="pPhotoFile" type="file" accept="image/*"><span id="pPhotoName" class="tiny"></span></div>
+    <div style="grid-column:1/-1"><label>Upload photo (shown on the customer menu)</label><input id="pPhotoFile" type="file" accept="image/*" capture="environment" style="width:100%;min-height:44px"><span id="pPhotoName" class="tiny"></span><div id="pPhotoPreviewWrap" style="margin-top:8px"><img id="pPhotoPreview" alt="" style="display:none;max-width:120px;max-height:120px;border:1px solid var(--line);border-radius:8px"></div></div>
   </div>
   <div class="check"><input type="checkbox" id="pTrack"><label for="pTrack">Track stock</label></div>
   <div class="check"><input type="checkbox" id="pActive" checked><label for="pActive">Active</label></div>
@@ -1129,9 +1161,9 @@ function renderStock(){
   function qty(k){return state.shoppingQty[k]!=null?num(state.shoppingQty[k]):sug(k)}
   var est=outKeys.reduce(function(a,k){return a+qty(k)*(ING_PRICE[k]||0)},0);
   $('shopList').innerHTML=out?'<div class="cash-row" style="justify-content:space-between"><span class="tiny">Estimated market price · ₱'+est.toLocaleString('en-PH')+'</span><button class="btn sm" type="button" data-act="estimate-qty">Compute qty</button></div>'+outKeys.map(function(k){
-      return '<div class="shop-item"><span style="flex:1">'+esc(ING_NAMES[k])+' <span class="tiny">≈ ₱'+(ING_PRICE[k]||0)+'</span></span>'+
-        '<input class="shop-qty" type="number" min="1" step="1" value="'+qty(k)+'" data-qty="'+esc(k)+'" aria-label="Quantity for '+esc(ING_NAMES[k])+'">'+
-        '<button class="btn sm primary" type="button" data-ing="'+esc(k)+'">Bought ✓</button></div>';
+      return '<div class="shop-item"><span class="shop-name">'+esc(ING_NAMES[k])+' <span class="tiny">≈ ₱'+(ING_PRICE[k]||0)+'</span></span>'+
+        '<div class="shop-controls"><input class="shop-qty" type="number" min="1" step="1" value="'+qty(k)+'" data-qty="'+esc(k)+'" aria-label="Quantity for '+esc(ING_NAMES[k])+'">'+
+        '<button class="btn sm primary" type="button" data-ing="'+esc(k)+'">Bought ✓</button></div></div>';
     }).join('')+'<div class="btn-row" style="margin-top:12px"><button class="btn primary" type="button" data-act="buy-all">Mark all bought</button></div>':
     '<p class="muted">Nothing to buy — all ingredients are available.</p>';
   var cats=[{id:'all',name:'All'}].concat((state.categories||[]).filter(function(c){return c.id!=='all'}));
@@ -1323,6 +1355,7 @@ function openProductForm(p){
   var up=(state.photos||[]).find(function(x){return x.id===productPhotoId});
   $('pPhotoName').textContent=up?('Uploaded: '+up.name):'No custom photo — using catalog image';
   $('pPhotoFile').value='';
+  var pp=$('pPhotoPreview'); if(pp){var src=up?up.data:(p&&p.img?p.img:''); pp.src=src||''; pp.style.display=src?'block':'none';}
   $('pTrack').checked=!!(p&&p.trackStock);$('pActive').checked=!p||p.active!==false;
   $('deleteProductBtn').hidden=!p;
   openModal('productOverlay');
@@ -1927,6 +1960,21 @@ on('splitList','click',function(e){
 on('holdBtn','click',function(){saveTicket(false)});
 on('voidBtn','click',function(){if(ticket.id){state.tickets=state.tickets.filter(function(t){return t.id!==ticket.id})}cart=[];ticket=blankTicket();audit('void draft','');save();renderPOS();toast('Order voided')});
 on('clearBtn','click',function(){cart=[];renderPOS();toast('Order cleared')});
+on('qdToggle','click',function(){var d=$('quickDock');d.classList.toggle('collapsed');$('qdToggle').textContent=d.classList.contains('collapsed')?'Show':'Hide'});
+on('quickDock','click',function(e){
+  var b=e.target.closest('[data-q]'); if(!b) return;
+  var act=b.dataset.q;
+  if(act==='new'){if(cart.length&&!confirm('Start a new order? Current cart will be held if not empty.'))return;if(cart.length)holdTicket();else{cart=[];ticket=blankTicket();renderPOS()}}
+  else if(act==='hold')holdTicket();
+  else if(act==='orders')setView('orders');
+  else if(act==='split')openSplit();
+  else if(act==='discount'){if(!can('discount'))return toast('No permission');ticket.discount=num(prompt('Order discount amount',ticket.discount||0));save();renderPOS()}
+  else if(act==='customer')openCustomerPicker();
+  else if(act==='notes'){openCart();setTimeout(function(){var n=$('orderNotes');if(n)n.focus()},100)}
+  else if(act==='drawer')openDrawer();
+  else if(act==='clear'){if(cart.length&&confirm('Clear current order?')){cart=[];renderPOS();toast('Order cleared')}}
+  else if(act==='charge')$('chargeBtn').click();
+});
 on('chargeBtn','click',startCharge);
 on('mobileCartBtn','click',openCart);
 on('closeCartBtn','click',closeCart);
@@ -2002,6 +2050,7 @@ on('pPhotoFile','change',function(e){
       state.photos=(state.photos||[]).filter(function(x){return x.id!==productPhotoId});
       state.photos.unshift({id:productPhotoId,name:file.name.slice(0,60),data:c.toDataURL('image/jpeg',0.82)});
       $('pPhotoName').textContent='Uploaded: '+file.name;
+      var pp=$('pPhotoPreview'); if(pp){pp.src=c.toDataURL('image/jpeg',0.82);pp.style.display='block'}
       save();toast('Photo ready — save the product to publish it');
     };
     img.onerror=function(){toast('Could not read that image')};
