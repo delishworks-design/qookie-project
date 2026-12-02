@@ -127,6 +127,8 @@
   .check{display:flex;align-items:center;gap:8px;font-size:13px;text-transform:none;letter-spacing:0}
   .check input{width:18px;height:18px;min-height:0}
   .queue-row{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;background:var(--paper)}
+  .queue-row.voided{background:#FDECEC;border-color:#F2B8B5}
+  .queue-row.voided .serif,.queue-row.voided .items,.queue-row.voided .tiny,.queue-row.voided .elapsed{color:#7A1C1C}
   .queue-row .rowhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .queue-row .items{font-size:12px;color:var(--muted);margin:6px 0}
   .elapsed{font-size:11px;color:var(--muted)}
@@ -288,7 +290,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-02-0956';window.__BUILD=BUILD;
+  var BUILD='v2026-12-02-1004';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -354,7 +356,7 @@
             <div id="productGrid" class="product-grid"></div>
           </div>
           <div class="cart-panel" id="cartPanel">
-            <div class="cart-head"><strong>YOUR ORDER</strong><span id="ticketName" class="tag">New</span><span class="spacer"></span>
+            <div class="cart-head"><span id="ticketName" class="tag">New</span><span class="spacer"></span>
               <select id="orderMode" style="width:auto;min-height:46px;font-size:15px"><option>Dine in</option><option>Take out</option></select>
             </div>
             <div id="cartLines"></div>
@@ -586,12 +588,18 @@
   <button class="btn ghost" id="removeDisc" type="button" style="width:100%;margin-top:8px">Remove discount</button>
 </div></div>
 
-<div class="overlay" id="splitOverlay" hidden><div class="sheet">
+<div class="overlay" id="splitOverlay" hidden><div class="sheet wide">
   <div class="sheet-head"><h2>Split order</h2><button class="close-x" data-close="splitOverlay" type="button">×</button></div>
-  <p class="tiny">Split the current order into two tickets.</p>
-  <button class="btn" id="splitEven" type="button" style="width:100%;margin-top:8px">Split by items (alternating lines)</button>
-  <div class="form-row" style="margin-top:12px"><div><label>Or split at amount ₱</label><input id="splitAmount" type="number" min="0" step="0.25"></div></div>
-  <button class="btn primary" id="splitAtAmount" type="button" style="width:100%">Split at amount</button>
+  <p class="tiny" style="margin-bottom:10px">Select items to move to a new ticket. You can select multiple products.</p>
+  <div id="splitList" style="display:grid;gap:8px;max-height:45vh;overflow:auto"></div>
+  <div class="btn-row" style="margin-top:12px">
+    <button class="btn" id="splitSelectAll" type="button">Select all</button>
+    <button class="btn" id="splitClear" type="button">Clear</button>
+    <span class="spacer"></span>
+    <span class="tiny" id="splitSummary">0 items selected</span>
+  </div>
+  <div class="form-row" style="margin-top:10px"><div><label>New ticket name</label><input id="splitTicketName" placeholder="Split ticket"></div></div>
+  <button class="btn primary" id="splitMoveBtn" type="button" style="width:100%">Move selected to new ticket</button>
 </div></div>
 
 <div class="overlay" id="ticketOverlay" hidden><div class="sheet">
@@ -1219,7 +1227,7 @@ function renderOrders(){
     if(o.paymentMethod==='paymongo' && o.paymentStatus!=='paid')tags+=' <span class="tag" style="background:#EFF6FF;color:#1D4ED8">Online</span>';
     if(o.paymentStatus==='paid')tags+=' <span class="tag ok">Paid online</span>';
     else if(unpaid)tags+=' <span class="tag warn">Unpaid</span>';
-    return '<div class="queue-row" data-uid="'+esc(o.uid)+'"><div class="rowhead"><b class="serif">'+pad(o.id)+'</b>'+tags+
+    return '<div class="queue-row'+(['void','refunded'].includes(st)?' voided':'')+'" data-uid="'+esc(o.uid)+'"><div class="rowhead"><b class="serif">'+pad(o.id)+'</b>'+tags+
       '<span class="elapsed">'+age+' min ago</span><span class="spacer" style="flex:1"></span>'+
       '<button class="btn sm" data-detail="'+esc(o.uid)+'" type="button">Details</button>'+
       '<button class="btn sm" data-print-order="'+esc(o.uid)+'" type="button">Kitchen ticket</button></div>'+
@@ -1698,19 +1706,50 @@ function splitTicket(items,name){
   var t={id:'t-'+newUid(),name:name||'Split ticket',items:clone(items),discount:0,discountType:'pct',customerId:'',customer:'',taxOverride:false,taxRate:null,mode:ticket.mode,notes:'',sessionId:s?s.id:'',total:num(items.reduce(function(a,i){return a+lineBase(i)},0)),updatedAt:new Date().toISOString()};
   state.tickets.unshift(t);return t;
 }
-function splitEven(){
-  if(cart.length<2){toast('Need at least 2 lines');return}
-  var keep=[],move=[];cart.forEach(function(it,i){(i%2?move:keep).push(it)});
-  splitTicket(move,'Split ticket B');cart=keep;ticket.id=null;ticket.name='Split ticket A';
-  save();closeModal('splitOverlay');renderPOS();toast('Order split');
+var splitSelected={};
+function openSplit(){
+  if(!cart.length){toast('No items to split');return}
+  splitSelected={};
+  var nameEl=$('splitTicketName'); if(nameEl)nameEl.value='Split ticket';
+  renderSplitList();
+  openModal('splitOverlay');
 }
-function splitAtAmount(){
-  var amt=num($('splitAmount').value);if(amt<=0){toast('Enter amount');return}
-  var move=[],keep=[],running=0;
-  cart.forEach(function(it){if(running<amt){move.push(it);running+=lineBase(it)}else keep.push(it)});
-  if(!move.length||!keep.length){toast('Amount must split at least one line');return}
-  splitTicket(move,'Split ticket B');cart=keep;ticket.id=null;ticket.name='Split ticket A';
-  save();closeModal('splitOverlay');renderPOS();toast('Order split');
+function renderSplitList(){
+  var total=0,count=0;
+  $('splitList').innerHTML=cart.map(function(it,idx){
+    var key=String(idx), checked=!!splitSelected[key], qty=num(splitSelected[key]||0), max=num(it.qty)||1;
+    if(checked){count+=qty; total+=num(it.unit)*qty}
+    return '<div class="queue-row" style="display:flex;gap:10px;align-items:flex-start;margin:0;'+(checked?'border-color:var(--accent);':'')+'">'+
+      '<input type="checkbox" data-split-check="'+idx+'" '+(checked?'checked':'')+' style="margin-top:4px;width:18px;height:18px">'+
+      '<div style="flex:1"><div style="font-weight:700">'+esc(it.name)+'</div><div class="tiny">'+esc(it.variant||'')+(it.variant?' · ':'')+money(it.unit)+' each · '+max+' in cart</div></div>'+
+      '<div style="display:flex;align-items:center;gap:6px">'+
+        '<button class="btn sm" type="button" data-split-qty="'+idx+'" data-dir="-1">−</button>'+
+        '<span style="min-width:28px;text-align:center;font-weight:700">'+(checked?qty:0)+'</span>'+
+        '<button class="btn sm" type="button" data-split-qty="'+idx+'" data-dir="1">+</button>'+
+      '</div>'+
+    '</div>';
+  }).join('') || '<p class="muted">No items in cart.</p>';
+  $('splitSummary').textContent=count+' item'+(count===1?'':'s')+' selected · '+money(total);
+}
+function setSplitQty(idx,qty){
+  var it=cart[idx]; if(!it)return;
+  var max=num(it.qty)||1; qty=Math.max(0,Math.min(max,Math.floor(qty)));
+  if(qty<=0) delete splitSelected[String(idx)]; else splitSelected[String(idx)]=qty;
+  renderSplitList();
+}
+function applySplit(){
+  var move=[], keep=[], any=false;
+  cart.forEach(function(it,idx){
+    var sel=num(splitSelected[String(idx)]||0), max=num(it.qty)||1;
+    if(sel>0){any=true; var m=clone(it); m.qty=sel; move.push(m); var rem=max-sel; if(rem>0){var k=clone(it); k.qty=rem; keep.push(k)} }
+    else keep.push(clone(it));
+  });
+  if(!any){toast('Select at least one item');return}
+  if(!keep.length){toast('Keep at least one item in the current ticket');return}
+  var name=($('splitTicketName').value||'').trim()||'Split ticket';
+  splitTicket(move,name);
+  cart=keep; ticket.id=null;
+  save();closeModal('splitOverlay');renderPOS();toast('Moved '+move.length+' item'+(move.length===1?'':'s')+' to new ticket');
 }
 function setVal(id,val){var el=$(id);if(el&&document.activeElement!==el)el.value=val==null?'':val}
 function renderSettings(){
@@ -1832,9 +1871,16 @@ on('nameBtn','click',function(){
   var name=prompt('Order name',ticket.name||('Ticket '+(state.tickets.length+1)));
   if(name&&name.trim()){ticket.name=name.trim();renderPOS();toast('Order named '+ticket.name)}
 });
-on('splitBtn','click',function(){$('splitAmount').value=num(cartTotal()/2);openModal('splitOverlay')});
-on('splitEven','click',splitEven);
-on('splitAtAmount','click',splitAtAmount);
+on('splitBtn','click',openSplit);
+on('splitMoveBtn','click',applySplit);
+on('splitSelectAll','click',function(){cart.forEach(function(it,i){splitSelected[String(i)]=num(it.qty)||1});renderSplitList()});
+on('splitClear','click',function(){splitSelected={};renderSplitList()});
+on('splitList','click',function(e){
+  var q=e.target.closest('[data-split-qty]');
+  if(q){var idx=Number(q.dataset.splitQty),dir=Number(q.dataset.dir),cur=num(splitSelected[String(idx)]||0); setSplitQty(idx,cur+(dir>0?1:-1)); return}
+  var cb=e.target.closest('[data-split-check]');
+  if(cb){var i=Number(cb.dataset.splitCheck); setSplitQty(i,cb.checked?(num(cart[i].qty)||1):0)}
+});
 on('holdBtn','click',function(){saveTicket(false)});
 on('voidBtn','click',function(){if(ticket.id){state.tickets=state.tickets.filter(function(t){return t.id!==ticket.id})}cart=[];ticket=blankTicket();audit('void draft','');save();renderPOS();toast('Order voided')});
 on('clearBtn','click',function(){cart=[];renderPOS();toast('Order cleared')});
@@ -2071,7 +2117,7 @@ document.addEventListener('click',function(e){
     if(act==='new')newTicket();
     else if(act==='hold')saveTicket(false);
     else if(act==='recall'){renderTicketList();openModal('ticketOverlay')}
-    else if(act==='split'){$('splitAmount').value=num(cartTotal()/2);openModal('splitOverlay')}
+    else if(act==='split'){openSplit()}
     else if(act==='discount'){if(can('discount')){$('discType').value=ticket.discountType;$('discValue').value=ticket.discount||'';openModal('discountOverlay')}}
     else if(act==='customer'){renderPicker();openModal('customerPickerOverlay')}
     else if(act==='notes'){$('orderNotes').focus();document.body.classList.add('cart-open')}
