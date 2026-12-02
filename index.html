@@ -290,7 +290,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-02-1004';window.__BUILD=BUILD;
+  var BUILD='v2026-12-02-1009';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -1003,11 +1003,13 @@ async function pullSync(announce){
     if(res.status===404){syncSha=null;syncBusy=false;await doSync();return}
     if(!res.ok)throw new Error('GitHub HTTP '+res.status);
     var j=await res.json();syncSha=j.sha;
-    var before=stateSignature();applyRemote(JSON.parse(decodeB64(j.content)),true);
+    var before=stateSignature();applyRemote(JSON.parse(decodeB64(j.content)),false);
+    var changed=stateSignature()!==before;
+    if(changed)renderAll();
     setSyncStatus('Live · '+new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'}));
     if(announce)toast('Merged cloud data');
-    if(stateSignature()!==lastSyncedSignature&&stateSignature()!==before)scheduleSync();
-    else if(before!==lastSyncedSignature)scheduleSync();
+    var after=stateSignature();
+    if(after!==lastSyncedSignature)scheduleSync();
   }catch(e){setSyncStatus(navigator.onLine?'Sync failed: '+e.message:'Offline · saved on device',true)}finally{syncBusy=false}
 }
 function connectSync(announce){
@@ -1065,13 +1067,21 @@ function artFor(p){
   return 'assets/coffee.svg';
 }
 function productLabel(p){return p.unit||''}
+var _catsKey='';
 function renderCats(){
   Object.keys(CAT_NAMES).forEach(function(id){if(!(state.categories||[]).some(function(c){return String(c.id)===id}))state.categories.push({id:id,name:CAT_NAMES[id]})});
   var cats=[{id:'all',name:'All'}].concat((state.categories||[]).filter(function(c){return c.id!=='all'}));
+  var key=JSON.stringify([activeCat,cats.map(function(c){return c.id+c.name})]);
+  if(key===_catsKey)return;
+  _catsKey=key;
   $('catStrip').innerHTML=cats.map(function(c){return '<button class="chip '+(activeCat===c.id?'on':'')+'" type="button" data-cat="'+esc(c.id)+'">'+esc(c.name)+'</button>'}).join('');
 }
+var _ticketsKey='';
 function renderTickets(){
   var open=state.tickets||[];
+  var key=JSON.stringify([ticket.id,open.map(function(t){return [t.id,t.name,t.total,t.locked]})]);
+  if(key===_ticketsKey)return;
+  _ticketsKey=key;
   $('ticketTabs').innerHTML='<button class="ticket-tab '+(ticket.id?'':'on')+'" type="button" data-ticket="new">New order</button>'+
     open.map(function(t){return '<button class="ticket-tab '+(ticket.id===t.id?'on':'')+'" type="button" data-ticket="'+esc(t.id)+'">'+esc(t.name||'Ticket')+' · '+money(t.total||0)+'</button>'}).join('')+
     '<button class="ticket-tab" type="button" data-act="list-tickets">Open ('+open.length+')</button>';
@@ -1121,6 +1131,7 @@ function renderStock(){
     return '<div class="drink-row"><div><div class="dname">'+esc(p.name)+'</div><div class="dings">'+ids.map(function(k){return '<button class="ding '+(ingOk(k)?'':'off')+'" type="button" data-ing="'+esc(k)+'">'+esc(ING_NAMES[k])+'</button>'}).join('')+'</div>'+(missing?'<div class="tiny" style="color:var(--danger);margin-top:4px">Need: '+esc(missing)+'</div>':'')+'</div><span class="tag '+(okd?'ok':'danger')+'">'+(okd?'Available':'Not Available')+'</span></div>';
   }).join('')||'<p class="muted">No drinks in this category.</p>';
 }
+var _posGridKey='',_posCartKey='';
 function renderPOS(){
   renderCats();renderTickets();
   var q=($('posSearch').value||'').trim().toLowerCase();
@@ -1130,33 +1141,41 @@ function renderPOS(){
     if(!q)return true;
     return (p.name+' '+(p.sku||'')+' '+(p.barcode||'')+' '+(p.cat||'')).toLowerCase().indexOf(q)>-1;
   });
-  $('productGrid').innerHTML=list.length?list.map(function(p){
-    var low=p.trackStock&&p.stockQty!=null&&p.stockQty<=p.lowStockAt,na=!drinkAvail(p);
-    return '<button class="product-tile '+(low?'low':'')+(na?' na':'')+'" type="button" data-product="'+esc(p.id)+'">'+
-      (na?'<span class="na-tag">Not Available</span>':(low?'<span class="pbar">'+p.stockQty+' left</span>':''))+
-      '<img src="'+esc(artFor(p))+'" alt="">'+
-      '<span class="pname">'+esc(p.name)+'</span>'+
-      '<span class="pprice">'+money(p.price)+(p.alt?' <span class="tiny">/ '+money(p.alt)+'</span>':'')+'</span>'+
-      '<span class="tiny">'+esc(productLabel(p))+'</span></button>';
-  }).join(''):'<p class="muted">No products. Add some in Products or load the full menu catalog.</p>';
+  var gridKey=JSON.stringify([activeCat,q,list.map(function(p){return [p.id,p.price,p.alt,p.stockQty,p.trackStock,p.active,p.lowStockAt,p.img,p.cat,p.unit,drinkAvail(p)]})]);
+  if(gridKey!==_posGridKey){
+    _posGridKey=gridKey;
+    $('productGrid').innerHTML=list.length?list.map(function(p){
+      var low=p.trackStock&&p.stockQty!=null&&p.stockQty<=p.lowStockAt,na=!drinkAvail(p);
+      return '<button class="product-tile '+(low?'low':'')+(na?' na':'')+'" type="button" data-product="'+esc(p.id)+'">'+
+        (na?'<span class="na-tag">Not Available</span>':(low?'<span class="pbar">'+p.stockQty+' left</span>':''))+
+        '<img src="'+esc(artFor(p))+'" alt="">'+
+        '<span class="pname">'+esc(p.name)+'</span>'+
+        '<span class="pprice">'+money(p.price)+(p.alt?' <span class="tiny">/ '+money(p.alt)+'</span>':'')+'</span>'+
+        '<span class="tiny">'+esc(productLabel(p))+'</span></button>';
+    }).join(''):'<p class="muted">No products. Add some in Products or load the full menu catalog.</p>';
+  }
   $('ticketName').textContent=ticket.name||(ticket.id?'Ticket':'New');
-  $('orderMode').value=ticket.mode||'Dine in';
-  $('orderNotes').value=ticket.notes||'';
-  $('cartLines').innerHTML=cart.length?cart.map(function(it,i){
-    return '<div class="cart-line"><div><div class="lname">'+esc(it.name)+'</div><div class="lmeta">'+
-      money(it.unit)+' × '+num(it.qty)+(it.variant?' · '+esc(it.variant):'')+
-      (it.note?' · '+esc(it.note):'')+(num(it.discount)?' · -'+money(lineDisc(it)):'')+'</div>'+
-      '<div class="line-tools"><div class="stepper"><button type="button" data-line="dec" data-i="'+i+'">−</button><span>'+num(it.qty)+'</span><button type="button" data-line="inc" data-i="'+i+'">+</button></div>'+
-      '<button type="button" data-line="edit" data-i="'+i+'">✎</button><button type="button" data-line="del" data-i="'+i+'">×</button></div></div>'+
-      '<div class="lright"><div class="lamt">'+money(lineNet(it))+'</div></div></div>';
-  }).join(''):'<p class="muted" style="padding:18px;text-align:center">No items yet. Tap a product.</p>';
-  $('cartTotals').innerHTML=
-    '<div class="tot-row"><span>Subtotal</span><span>'+money(cartSubtotal())+'</span></div>'+
-    (cartItemDiscount()?'<div class="tot-row"><span>Item discounts</span><span>-'+money(cartItemDiscount())+'</span></div>':'')+
-    (cartOrderDiscount()?'<div class="tot-row"><span>Order discount</span><span>-'+money(cartOrderDiscount())+'</span></div>':'')+
-    (cartTax()?'<div class="tot-row"><span>Tax</span><span>'+money(cartTax())+'</span></div>':'')+
-    '<div class="tot-row grand"><span>Total</span><span>'+money(cartTotal())+'</span></div>'+
-    (ticket.customer?'<div class="tot-row"><span class="tiny">Customer</span><span class="tiny">'+esc(ticket.customer)+'</span></div>':'');
+  if(document.activeElement!==$('orderMode'))$('orderMode').value=ticket.mode||'Dine in';
+  if(document.activeElement!==$('orderNotes'))$('orderNotes').value=ticket.notes||'';
+  var cartKey=JSON.stringify([cart.map(function(it){return [it.id,it.qty,it.unit,it.variant,it.note,it.discount,it.discountType,it.name]}),ticket.customer,ticket.discount,ticket.discountType,cartSubtotal(),cartItemDiscount(),cartOrderDiscount(),cartTax(),cartTotal()]);
+  if(cartKey!==_posCartKey){
+    _posCartKey=cartKey;
+    $('cartLines').innerHTML=cart.length?cart.map(function(it,i){
+      return '<div class="cart-line"><div><div class="lname">'+esc(it.name)+'</div><div class="lmeta">'+
+        money(it.unit)+' × '+num(it.qty)+(it.variant?' · '+esc(it.variant):'')+
+        (it.note?' · '+esc(it.note):'')+(num(it.discount)?' · -'+money(lineDisc(it)):'')+'</div>'+
+        '<div class="line-tools"><div class="stepper"><button type="button" data-line="dec" data-i="'+i+'">−</button><span>'+num(it.qty)+'</span><button type="button" data-line="inc" data-i="'+i+'">+</button></div>'+
+        '<button type="button" data-line="edit" data-i="'+i+'">✎</button><button type="button" data-line="del" data-i="'+i+'">×</button></div></div>'+
+        '<div class="lright"><div class="lamt">'+money(lineNet(it))+'</div></div></div>';
+    }).join(''):'<p class="muted" style="padding:18px;text-align:center">No items yet. Tap a product.</p>';
+    $('cartTotals').innerHTML=
+      '<div class="tot-row"><span>Subtotal</span><span>'+money(cartSubtotal())+'</span></div>'+
+      (cartItemDiscount()?'<div class="tot-row"><span>Item discounts</span><span>-'+money(cartItemDiscount())+'</span></div>':'')+
+      (cartOrderDiscount()?'<div class="tot-row"><span>Order discount</span><span>-'+money(cartOrderDiscount())+'</span></div>':'')+
+      (cartTax()?'<div class="tot-row"><span>Tax</span><span>'+money(cartTax())+'</span></div>':'')+
+      '<div class="tot-row grand"><span>Total</span><span>'+money(cartTotal())+'</span></div>'+
+      (ticket.customer?'<div class="tot-row"><span class="tiny">Customer</span><span class="tiny">'+esc(ticket.customer)+'</span></div>':'');
+  }
   $('chargeBtn').disabled=!cart.length;
 }
 function loadTicket(t){
@@ -1251,6 +1270,7 @@ function setOrderStatus(o,st){
   sbUpsertOrder(o).catch(function(){return sbSetStatus(o.uid,o.statusAt,st)});
   audit('status '+st,o.uid);renderOrders();toast(pad(o.id)+' → '+st);
 }
+var _productsRenderKey='';
 function renderProducts(){
   var cats=(state.categories||[]).map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>'}).join('');
   var sel=$('productCatFilter');if(sel.dataset.cats!==cats){sel.innerHTML='<option value="">All categories</option>'+cats;sel.dataset.cats=cats;sel.value=productCatFilter}
@@ -1262,6 +1282,9 @@ function renderProducts(){
     if(!q)return true;
     return (p.name+' '+(p.sku||'')+' '+(p.barcode||'')).toLowerCase().indexOf(q)>-1;
   });
+  var key=JSON.stringify([productCatFilter,productFilter,lowStockOnly,list.map(function(p){return [p.id,p.name,p.cat,p.group,p.price,p.alt,p.stockQty,p.trackStock,p.active,p.sku,p.barcode,p.lowStockAt]}),(state.stockLogs||[]).slice(0,12).map(function(l){return l.ts+l.id+l.delta}),(state.categories||[]).map(function(c){return c.id+c.name})]);
+  if(key===_productsRenderKey)return;
+  _productsRenderKey=key;
   $('productTableWrap').innerHTML='<table><thead><tr><th>Product</th><th>Category</th><th>SKU / barcode</th><th class="num">Price</th><th class="num">Stock</th><th></th></tr></thead><tbody>'+
     list.map(function(p){
       var low=p.trackStock&&p.stockQty!=null&&p.stockQty<=p.lowStockAt;
