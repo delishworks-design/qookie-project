@@ -1,0 +1,19 @@
+{
+  "name": "kapetid-pos-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KAPEtid POS Android wrapper with native Bluetooth SPP printer bridge",
+  "scripts": {
+    "sync": "npx cap sync android",
+    "open": "npx cap open android",
+    "copy": "npx cap copy android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0",
+    "typescript": "^5.6.3"
+  }
+}

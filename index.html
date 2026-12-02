@@ -532,9 +532,9 @@
             <button class="btn dark" id="savePaymentBtn" type="button">Save payment details</button>
           </div>
           <div class="panel"><h3>Printer &amp; drawer</h3>
-            <div class="btn-row"><button class="btn primary" id="btConnect" type="button">Connect Bluetooth printer</button><button class="btn" id="serialConnect" type="button">Connect USB / Serial</button></div>
+            <div class="btn-row"><button class="btn primary" id="btConnect" type="button">Connect Bluetooth printer</button><button class="btn" id="nativeBtConnect" type="button">Connect paired SPP printer (Android app)</button><button class="btn" id="serialConnect" type="button">Connect USB / Serial</button></div>
             <p id="deviceStatus" class="tiny" style="margin:10px 0">No device connected</p>
-            <p class="tiny" style="margin:-4px 0 10px;color:var(--muted)">Web Bluetooth works with BLE printers. Classic Bluetooth SPP printers can't be reached from the browser — use browser print or the ESC/POS download instead.</p>
+            <p class="tiny" style="margin:-4px 0 10px;color:var(--muted)">Browser: Web Bluetooth works with BLE printers only. Classic SPP printers (like POS-5990U) need the KAPEtid Android app — use “Connect paired SPP printer (Android app)”.</p>
             <div class="btn-row"><button class="btn" id="testPrint" type="button">Test print</button><button class="btn" id="openDrawerBtn" type="button">Open cash drawer</button></div>
             <div class="check" style="margin-top:10px"><input type="checkbox" id="drawerOnSale"><label for="drawerOnSale">Open drawer after each sale</label></div>
             <details style="margin-top:10px"><summary class="tiny">Advanced device settings</summary>
@@ -1555,7 +1555,24 @@ function kitchenBytes(o){
   parts.push(enc('\n\n\n'));parts.push(new Uint8Array([29,86,66,0]));
   return concatBytes(parts);
 }
+async function nativePrinterWrite(bytes){
+  var arr=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);
+  var b64=btoa(Array.from(arr,function(b){return String.fromCharCode(b)}).join(''));
+  try{
+    if(window.KapetidPrinter && window.KapetidPrinter.printBase64){
+      var r=window.KapetidPrinter.printBase64(b64);
+      if(r && typeof r.then==='function') await r;
+      return true;
+    }
+    if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.KapetidPrinter){
+      await window.Capacitor.Plugins.KapetidPrinter.printBase64({data:b64});
+      return true;
+    }
+  }catch(e){console.error('Native print failed',e); throw e}
+  return false;
+}
 async function deviceWrite(bytes){
+  try{ if(await nativePrinterWrite(bytes)) return true; }catch(e){ throw e; }
   if(btChar){
     var arr=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);
     var size=20;
@@ -1580,8 +1597,9 @@ async function deviceWrite(bytes){
 }
 function updateDeviceStatus(){
   var el=$('deviceStatus');if(!el)return;
-  el.textContent=(btChar?'Bluetooth printer connected':(serialWriter?'USB/Serial printer connected':'No device connected'));
-  el.className='tag '+(btChar||serialWriter?'ok':'');
+  var nativeOk = !!(window.__kapetidNativePrinterConnected);
+  el.textContent=nativeOk?'Native SPP printer connected':(btChar?'Bluetooth printer connected':(serialWriter?'USB/Serial printer connected':'No device connected'));
+  el.className='tag '+(nativeOk||btChar||serialWriter?'ok':'');
 }
 async function connectBt(){
   if(!navigator.bluetooth){toast('Bluetooth not available — use Chrome over HTTPS on Android/desktop');return}
@@ -1627,20 +1645,20 @@ async function connectSerial(){
   }catch(e){toast('Serial: '+((e&&e.message)||'failed'))}
 }
 async function openDrawer(){
-  if(!btChar&&!serialWriter){toast('Connect a printer first');return false}
+  if(!window.__kapetidNativePrinterConnected&&!btChar&&!serialWriter){toast('Connect a printer first');return false}
   try{await deviceWrite(drawerBytes());toast('Drawer opened');return true}
   catch(e){toast('Drawer: '+((e&&e.message)||'failed'));return false}
 }
 async function printReceiptDevice(o){
   if(!o)return;
-  if(btChar||serialWriter){
+  if(window.__kapetidNativePrinterConnected||btChar||serialWriter){
     try{await deviceWrite(receiptBytes(o));toast('Receipt printed');return}catch(e){toast('Print failed: '+e.message)}
   }
   printArea(receiptHtml(o),true);
 }
 async function printKitchenDevice(o){
   if(!o)return;
-  if(btChar||serialWriter){
+  if(window.__kapetidNativePrinterConnected||btChar||serialWriter){
     try{await deviceWrite(kitchenBytes(o));toast('Kitchen ticket printed');return}catch(e){toast('Print failed: '+e.message)}
   }
   printArea(kitchenHtml(o),true);
@@ -1972,10 +1990,21 @@ on('taxOverride','change',function(){taxOnOverride=$('taxOverride').checked;rend
 on('payTaxRate','input',function(){ticket.taxRate=num($('payTaxRate').value);renderPOS()});
 on('paymentsList','click',function(e){var b=e.target.closest('[data-del-pay]');if(!b)return;payments.splice(Number(b.dataset.delPay),1);renderPayment()});
 on('confirmPayment','click',addPayment);
+async function connectNativePrinter(){
+  try{
+    var plugin = window.KapetidPrinter || (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.KapetidPrinter);
+    if(!plugin){toast('Native SPP printer available only in Android app'); return;}
+    var res = await plugin.pickAndConnect();
+    window.__kapetidNativePrinterConnected = true;
+    toast((res && res.message) ? res.message : 'Printer connected');
+    updateDeviceStatus();
+  }catch(e){toast('Native printer: '+((e&&e.message)||e))}
+}
 on('btConnect','click',connectBt);
+on('nativeBtConnect','click',connectNativePrinter);
 on('serialConnect','click',connectSerial);
 on('testPrint','click',function(){
-  if(!btChar&&!serialWriter){toast('Connect a printer first');return}
+  if(!window.__kapetidNativePrinterConnected&&!btChar&&!serialWriter){toast('Connect a printer first');return}
   deviceWrite(concatBytes([new Uint8Array([27,64]),devEnc('KAPEtid\nTEST PRINT\n----------------\n1234567890\n\n\n'),new Uint8Array([29,86,66,0])])).then(function(){toast('Test printed')}).catch(function(e){toast('Print failed: '+e.message)});
 });
 on('openDrawerBtn','click',openDrawer);
@@ -1990,7 +2019,7 @@ on('opConfirm','click',confirmOrderPay);
 on('printKitchenAll','click',async function(){
   var list=state.orders.filter(function(o){return ['pending','preparing','ready'].indexOf(orderStatus(o))>-1});
   if(!list.length){toast('No active kitchen tickets');return}
-  if(btChar||serialWriter){for(var i=0;i<list.length;i++){await printKitchenDevice(list[i])}return}
+  if(window.__kapetidNativePrinterConnected||btChar||serialWriter){for(var i=0;i<list.length;i++){await printKitchenDevice(list[i])}return}
   printArea(list.map(kitchenHtml).join('<div style="page-break-after:always"></div>'),true);
 });
 on('orderList','click',function(e){

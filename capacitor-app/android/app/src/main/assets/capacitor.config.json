@@ -1,0 +1,7 @@
+{
+  "appId": "com.kapetid.pos",
+  "appName": "KAPEtid POS",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": { "androidScheme": "https" }
+}
