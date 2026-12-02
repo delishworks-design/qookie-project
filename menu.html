@@ -246,7 +246,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-02-1009';window.__BUILD=BUILD;
+  var BUILD='v2026-12-02-1026';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -577,7 +577,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     {id:"mini-chocolate-madness",name:"Mini Chocolate Madness",cat:"minicookies",price:25,img:"assets/photos/products/choc-madness-cookie.jpg",unitLabel:"1 pc",desc:"Small bite cookie — Chocolate Madness."},
     {id:"mini-biscoff",name:"Mini Biscoff",cat:"minicookies",price:25,img:"assets/photos/products/biscoff-cookie.jpg",unitLabel:"1 pc",desc:"Small bite cookie — Biscoff."},
   ];
-  var GROUPS={
+  var GROUPS={snacks:'Snacks',
     coffee:'Coffee',noncoffee:'Non-Coffee',bestseller:'Best Seller',frappe:'Frappe',refresher:'Refresher',milktea:'Milktea',
     cookies:'Cookies',snacks:'Snacks',minicookies:'Small Bite Cookie',cheesecake:'Cheesecake',cakes:'Cakes',cinnamon:'Cinnamon Roll'
   };

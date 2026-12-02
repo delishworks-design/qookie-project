@@ -290,7 +290,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-02-1009';window.__BUILD=BUILD;
+  var BUILD='v2026-12-02-1026';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -356,7 +356,7 @@
             <div id="productGrid" class="product-grid"></div>
           </div>
           <div class="cart-panel" id="cartPanel">
-            <div class="cart-head"><span id="ticketName" class="tag">New</span><span class="spacer"></span>
+            <div class="cart-head"><strong>YOUR ORDER</strong><span id="ticketName" class="tag">New</span><span class="spacer"></span>
               <select id="orderMode" style="width:auto;min-height:46px;font-size:15px"><option>Dine in</option><option>Take out</option></select>
             </div>
             <div id="cartLines"></div>
@@ -740,7 +740,7 @@ var CATALOG=[
   {id:"mini-biscoff",name:"Mini Biscoff",cat:"minicookies",price:25,img:"assets/photos/products/biscoff-cookie.jpg",unit:"1 pc",desc:"Small bite cookie — Biscoff."},
 ];
 var PASTRY_CATS=['cookies','cheesecake','cakes','cinnamon','minicookies'];
-var CAT_NAMES={coffee:'Coffee',noncoffee:'Non-Coffee',bestseller:'Best Seller',frappe:'Frappe',refresher:'Refresher',milktea:'Milktea',cookies:'Cookies',minicookies:'Small Bite Cookie',cheesecake:'Cheesecake',cakes:'Cakes',cinnamon:'Cinnamon Roll',snacks:'Snacks'};
+var CAT_NAMES={snacks:"Snacks",coffee:'Coffee',noncoffee:'Non-Coffee',bestseller:'Best Seller',frappe:'Frappe',refresher:'Refresher',milktea:'Milktea',cookies:'Cookies',minicookies:'Small Bite Cookie',cheesecake:'Cheesecake',cakes:'Cakes',cinnamon:'Cinnamon Roll',snacks:'Snacks'};
 var DEFAULTS={
   products:[],orders:[],deleted:[],photos:[],seq:1,updatedAt:0,
   categories:Object.keys(CAT_NAMES).map(function(k){return {id:k,name:CAT_NAMES[k]}}),
@@ -1258,8 +1258,6 @@ function renderOrders(){
         (st==='preparing'?'<button class="btn sm" data-status="ready" type="button">Mark ready</button>':'')+
         (!unpaid&&(st==='ready'||st==='pending'||st==='preparing')?'<button class="btn sm dark" data-status="done" type="button">Done</button>':'')+
         (!['done','void','refunded'].includes(st)?'<button class="btn sm" data-priority="'+esc(o.uid)+'" type="button">Toggle priority</button>':'')+
-        (!['done','void','refunded'].includes(st)?'<button class="btn sm danger" data-void="'+esc(o.uid)+'" type="button" data-perm="void">Void</button>':'')+
-        (!['done','void','refunded'].includes(st)?'<button class="btn sm danger" data-refund="'+esc(o.uid)+'" type="button" data-perm="refund">Refund</button>':'')+
       '</div></div>';
   }).join('');
 }
