@@ -313,15 +313,32 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-02-1557';window.__BUILD=BUILD;
+  var BUILD='v2026-12-02-1731';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
-  function check(){
+  var updatePrompted=false;
+  function showUpdateBanner(build){
+    if(updatePrompted)return; updatePrompted=true;
+    var bar=document.createElement('div');
+    bar.id='updateBanner';
+    bar.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#2A1B12;color:#fff;padding:12px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:14px/1.4 system-ui';
+    bar.innerHTML='<span style="flex:1">New update available <b>'+build+'</b></span><button id="updateNowBtn" style="border:0;background:#B7792A;color:#fff;padding:8px 12px;border-radius:8px;font-weight:700">Update</button><button id="updateLaterBtn" style="border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;padding:8px 10px;border-radius:8px">Later</button>';
+    document.body.appendChild(bar);
+    document.getElementById('updateNowBtn').onclick=function(){
+      if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})})}
+      var u=new URL(location.href);u.searchParams.set('v',build);location.replace(u.toString());
+    };
+    document.getElementById('updateLaterBtn').onclick=function(){bar.remove(); setTimeout(function(){updatePrompted=false},300000)};
+  }
+  function check(force){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-      if(j&&j.build&&j.build!==BUILD&&new URL(location.href).searchParams.get('v')!==j.build){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}
+      if(!j||!j.build||j.build===BUILD)return;
+      if(force){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString()); return;}
+      showUpdateBanner(j.build);
     }).catch(function(){});
   }
   document.addEventListener('DOMContentLoaded',stamp);
-  setTimeout(check,5000);setInterval(check,60000);
+  setTimeout(function(){check(false)},5000);setInterval(function(){check(false)},60000);
+  window.kapetidCheckUpdate=function(){check(true)};
 })();
 </script>
 </head>
@@ -525,6 +542,11 @@
               <div class="form-row"><div><label>Characteristic UUID (optional)</label><input id="btChar" placeholder="0000ff01-0000-1000-8000-00805f9b34fb"></div></div>
               <div class="form-row"><div><label>Serial baud rate</label><input id="serialBaud" type="number" value="9600"></div></div>
             </details>
+          </div>
+          <div class="panel"><h3>App updates</h3>
+            <p class="tiny">Current build: <b id="settingsBuildTag">—</b></p>
+            <div class="btn-row"><button class="btn" id="checkUpdateBtn" type="button">Check for updates</button></div>
+            <p class="tiny" style="margin-top:8px;color:var(--muted)">If a new version is available, you can update immediately.</p>
           </div>
           <details class="panel" style="grid-column:1/-1"><summary class="tiny" style="cursor:pointer">Advanced — cloud sync &amp; data</summary>
             <div class="grid2" style="margin-top:12px">
@@ -1805,6 +1827,7 @@ function applySplit(){
 function setVal(id,val){var el=$(id);if(el&&document.activeElement!==el)el.value=val==null?'':val}
 function renderSettings(){
   var sh=state.shop;
+  var sb=$('settingsBuildTag'); if(sb) sb.textContent=window.__BUILD||'';
   setVal('setShopName',sh.name||'');setVal('setHeader',sh.header||'');setVal('setFooter',sh.footer||'');setVal('setThanks',sh.thanks||'');setVal('setLogo',sh.logo||'');setVal('setLowStock',sh.lowStock||5);
   $('setTaxOn').checked=!!sh.taxOn;setVal('setTaxRate',sh.taxRate||0);
   setVal('syncRepo',syncRepo);setVal('syncToken',syncToken);
@@ -1935,6 +1958,7 @@ on('splitList','click',function(e){
 on('holdBtn','click',function(){saveTicket(false)});
 on('voidBtn','click',function(){if(ticket.id){state.tickets=state.tickets.filter(function(t){return t.id!==ticket.id})}cart=[];ticket=blankTicket();audit('void draft','');save();renderPOS();toast('Order voided')});
 on('clearBtn','click',function(){cart=[];renderPOS();toast('Order cleared')});
+on('checkUpdateBtn','click',function(){var b=$('settingsBuildTag');if(b)b.textContent=window.__BUILD||'';toast('Checking for updates...'); if(window.kapetidCheckUpdate)window.kapetidCheckUpdate(); setTimeout(function(){toast('No update found if nothing appears')},1600)});
 
 on('chargeBtn','click',startCharge);
 on('mobileCartBtn','click',openCart);
