@@ -67,7 +67,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-02-1047';
+var BUILD='v2026-12-02-1518';
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD&&new URL(location.href).searchParams.get('v')!==j.build){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}}).catch(function(){});
 var RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
 var $=function(id){return document.getElementById(id)};
