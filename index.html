@@ -288,7 +288,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-02-0939';window.__BUILD=BUILD;
+  var BUILD='v2026-12-02-0956';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -1228,10 +1228,11 @@ function renderOrders(){
       ((o.payments||[]).filter(function(p){return p.type==='cash'}).length?'<div class="tiny">Cash '+money((o.payments||[]).filter(function(p){return p.type==='cash'}).reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0))+' · Change '+money((o.payments||[]).reduce(function(a,p){return a+num(p.change||0)},0))+'</div>':'')+
       '<div class="btn-row">'+
         (unpaid?'<button class="btn sm primary" data-pay="'+esc(o.uid)+'" type="button">Payment</button>':'')+
-
         (st==='preparing'?'<button class="btn sm" data-status="ready" type="button">Mark ready</button>':'')+
         (!unpaid&&(st==='ready'||st==='pending'||st==='preparing')?'<button class="btn sm dark" data-status="done" type="button">Done</button>':'')+
-        '<button class="btn sm" data-priority="'+esc(o.uid)+'" type="button">Toggle priority</button>'+
+        (!['done','void','refunded'].includes(st)?'<button class="btn sm" data-priority="'+esc(o.uid)+'" type="button">Toggle priority</button>':'')+
+        (!['done','void','refunded'].includes(st)?'<button class="btn sm danger" data-void="'+esc(o.uid)+'" type="button" data-perm="void">Void</button>':'')+
+        (!['done','void','refunded'].includes(st)?'<button class="btn sm danger" data-refund="'+esc(o.uid)+'" type="button" data-perm="refund">Refund</button>':'')+
       '</div></div>';
   }).join('');
 }
@@ -1675,9 +1676,15 @@ function confirmOrderPay(){
   if(payMethod==='cash')openDrawer();
 }
 function voidOrRefund(o,type){
+  if(!o)return;
   if(o.status==='void'||o.status==='refunded'){toast('Already '+o.status);return}
+  if(!can(type==='refunded'?'refund':'void')){toast('No permission');return}
+  if(!confirm((type==='refunded'?'Refund ':'Void ')+pad(o.id)+'?'))return;
   o.status=type;o.statusAt=new Date().toISOString();
-  audit(type,pad(o.id));save();renderAll();closeModal('orderDetailOverlay');
+  audit(type,pad(o.id));save();
+  sbBroadcast('status',{uid:o.uid,status:type,statusAt:o.statusAt,order:o});
+  sbUpsertOrder(o).catch(function(){return sbSetStatus(o.uid,o.statusAt,type)});
+  renderAll();closeModal('orderDetailOverlay');
   toast(pad(o.id)+' '+(type==='refunded'?'refunded':'voided'));
 }
 function openOrderDetail(o){
@@ -1863,11 +1870,16 @@ on('printKitchenAll','click',async function(){
   printArea(list.map(kitchenHtml).join('<div style="page-break-after:always"></div>'),true);
 });
 on('orderList','click',function(e){
+  var rec=e.target.closest('[data-recall]'),lock=e.target.closest('[data-lock]'),del=e.target.closest('[data-del-ticket]');
+  if(rec){recallTicket(rec.dataset.recall);return}
+  if(lock){var t=state.tickets.find(function(x){return String(x.id)===String(lock.dataset.lock)});if(t){t.locked=!t.locked;save();renderOrders()}return}
+  if(del){if(confirm('Delete ticket?')){state.tickets=state.tickets.filter(function(x){return String(x.id)!==String(del.dataset.delTicket)});save();renderOrders()}return}
   var row=e.target.closest('.queue-row');if(!row)return;
   var uid=row.dataset.uid,o=state.orders.find(function(x){return String(x.uid)===String(uid)});
-  var st=e.target.closest('[data-status]'),pr=e.target.closest('[data-priority]'),det=e.target.closest('[data-detail]'),prt=e.target.closest('[data-print-order]'),pay=e.target.closest('[data-pay]');
+  var st=e.target.closest('[data-status]'),pr=e.target.closest('[data-priority]'),det=e.target.closest('[data-detail]'),prt=e.target.closest('[data-print-order]'),pay=e.target.closest('[data-pay]'),vd=e.target.closest('[data-void]'),rf=e.target.closest('[data-refund]');
   if(pay&&o){openOrderPay(o);return}
-
+  if(vd&&o){voidOrRefund(o,'void');return}
+  if(rf&&o){voidOrRefund(o,'refunded');return}
   if(st&&o)setOrderStatus(o,st.dataset.status);
   else if(pr&&o){o.priority=!o.priority;save();renderOrders()}
   else if(det&&o)openOrderDetail(o);
