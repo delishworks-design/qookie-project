@@ -290,7 +290,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-02-1026';window.__BUILD=BUILD;
+  var BUILD='v2026-12-02-1032';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -740,7 +740,7 @@ var CATALOG=[
   {id:"mini-biscoff",name:"Mini Biscoff",cat:"minicookies",price:25,img:"assets/photos/products/biscoff-cookie.jpg",unit:"1 pc",desc:"Small bite cookie — Biscoff."},
 ];
 var PASTRY_CATS=['cookies','cheesecake','cakes','cinnamon','minicookies'];
-var CAT_NAMES={snacks:"Snacks",coffee:'Coffee',noncoffee:'Non-Coffee',bestseller:'Best Seller',frappe:'Frappe',refresher:'Refresher',milktea:'Milktea',cookies:'Cookies',minicookies:'Small Bite Cookie',cheesecake:'Cheesecake',cakes:'Cakes',cinnamon:'Cinnamon Roll',snacks:'Snacks'};
+var CAT_NAMES={coffee:'Coffee',noncoffee:'Non-Coffee',bestseller:'Best Seller',frappe:'Frappe',refresher:'Refresher',milktea:'Milktea',cookies:'Cookies',minicookies:'Small Bite Cookie',cheesecake:'Cheesecake',cakes:'Cakes',cinnamon:'Cinnamon Roll',snacks:'Snacks'};
 var DEFAULTS={
   products:[],orders:[],deleted:[],photos:[],seq:1,updatedAt:0,
   categories:Object.keys(CAT_NAMES).map(function(k){return {id:k,name:CAT_NAMES[k]}}),
@@ -1327,6 +1327,7 @@ function syncCatalog(){
   Object.keys(CAT_NAMES).forEach(function(id){
     if(!(state.categories||[]).some(function(c){return String(c.id)===id}))state.categories.push({id:id,name:CAT_NAMES[id]});
   });
+  if(!(state.categories||[]).some(function(c){return c.id==='snacks'}))state.categories.push({id:'snacks',name:'Snacks'});
   CATALOG.forEach(function(c){
     var cur=state.products.find(function(p){return p.id===c.id});
     if(cur){Object.assign(cur,{name:c.name,cat:c.cat,price:c.price,alt:c.alt,img:c.img,unit:c.unit,desc:c.desc||cur.desc,group:c.cat,active:true});updated++;return}
@@ -1336,6 +1337,7 @@ function syncCatalog(){
 }
 function importCatalog(){
   var r=syncCatalog();
+  _productsRenderKey='';_posGridKey='';_catsKey='';
   save();renderProducts();renderPOS();toast('Catalog updated · '+r.added+' added, '+r.updated+' refreshed'+(r.removed?', '+r.removed+' old items removed':''));
 }
 function customerCredit(c){return num((c.ledger||[]).reduce(function(s,l){return s+(l.type==='credit'?num(l.amount):-num(l.amount))},0))}
@@ -2226,6 +2228,9 @@ try{
       if(PASTRY_CATS.indexOf(p.cat)>-1&&(p.stockQty==null||num(p.stockQty)<=0))p.stockQty=10;
     });
     localStorage.setItem('qookie.sales.reset.2026-11-29c','1');save();
+  }
+  if(!localStorage.getItem('qookie.catalog.snacks.v1')){
+    syncCatalog();localStorage.setItem('qookie.catalog.snacks.v1','1');save();
   }
   if(!localStorage.getItem('qookie.sales.reset.2026-11-29d')){
     clearSales();
