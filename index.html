@@ -288,7 +288,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-02-0922';window.__BUILD=BUILD;
+  var BUILD='v2026-12-02-0939';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -1215,8 +1215,10 @@ function renderOrders(){
     var tags='<span class="tag '+(st==='pending'?'warn':st==='done'?'ok':st==='preparing'?'info':'')+'">'+esc(st)+'</span>';
     if(o.mode)tags+=' <span class="tag">'+esc(o.mode)+(o.table?' · Table '+esc(o.table):'')+'</span>';
     if(o.priority)tags+=' <span class="tag danger">Priority</span>';
-    var unpaid=o.source!=='counter'&&!o.paidAt;
-    if(unpaid)tags+=' <span class="tag warn">Unpaid</span>';
+    var unpaid=o.source!=='counter'&&!o.paidAt && o.paymentStatus!=='paid';
+    if(o.paymentMethod==='paymongo' && o.paymentStatus!=='paid')tags+=' <span class="tag" style="background:#EFF6FF;color:#1D4ED8">Online</span>';
+    if(o.paymentStatus==='paid')tags+=' <span class="tag ok">Paid online</span>';
+    else if(unpaid)tags+=' <span class="tag warn">Unpaid</span>';
     return '<div class="queue-row" data-uid="'+esc(o.uid)+'"><div class="rowhead"><b class="serif">'+pad(o.id)+'</b>'+tags+
       '<span class="elapsed">'+age+' min ago</span><span class="spacer" style="flex:1"></span>'+
       '<button class="btn sm" data-detail="'+esc(o.uid)+'" type="button">Details</button>'+

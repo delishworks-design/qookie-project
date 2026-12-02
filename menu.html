@@ -246,7 +246,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-02-0922';window.__BUILD=BUILD;
+  var BUILD='v2026-12-02-0939';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   function check(){
     fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
@@ -379,6 +379,11 @@
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 13H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
           <span>Take out</span>
         </button>
+      </div>
+      <p class="section-label" style="margin:14px 0 8px">Payment</p>
+      <div class="mode-opts" id="payOpts">
+        <button class="mode-opt on" type="button" data-pay="counter"><span>Pay at counter</span></button>
+        <button class="mode-opt" type="button" data-pay="online"><span>Pay online (GCash/QR Ph)</span></button>
       </div>
       <div class="sheet-foot"><span>TOTAL<b class="foot-total">₱0</b></span></div>
       <p id="sendErr2" class="formerr" hidden></p>
@@ -593,7 +598,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   function repoName(){return getLs(REPO_KEY)||REPO_DEFAULT}
   function rawUrl(){return 'https://raw.githubusercontent.com/'+repoName()+'/main/data.json?t='+Date.now()}
 
-  var products=[],photos=[],inventory={},activeCat='all',searchTerm='',cart=[],checkoutStep=1,orderMode=null;
+  var products=[],photos=[],inventory={},activeCat='all',searchTerm='',cart=[],checkoutStep=1,orderMode=null,payMethod='counter';
   var tableNo='';
   try{var tq=parseInt(new URLSearchParams(location.search).get('table'),10);if(tq>=1&&tq<=5)tableNo=String(tq)}catch(e){}
   function applyTable(){
@@ -931,7 +936,10 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   function renderModes(){
     var opts=$('modeOpts').querySelectorAll('[data-mode]');
     for(var i=0;i<opts.length;i++)opts[i].classList.toggle('on',opts[i].dataset.mode===orderMode);
-    $('placeBtn').disabled=!orderMode||sending;
+    var pops=$('payOpts').querySelectorAll('[data-pay]');
+    for(var j=0;j<pops.length;j++){pops[j].classList.toggle('on',pops[j].dataset.pay===payMethod); if(pops[j].dataset.pay==='online')pops[j].disabled=!navigator.onLine;}
+    if(!navigator.onLine&&payMethod==='online')payMethod='counter';
+    var pb=$('placeBtn'); if(pb){pb.disabled=!orderMode||sending; pb.textContent=payMethod==='online'?'Pay online (GCash/QR)':'Place order';}
   }
   function showCheckoutStep(n){
     checkoutStep=n;
@@ -947,7 +955,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     if(n===4)renderModes();
   }
   function openCheckout(){
-    checkoutStep=1;orderMode=tableNo?'Dine in':null;$('sendErr2').hidden=true;
+    checkoutStep=1;orderMode=tableNo?'Dine in':null;payMethod='counter';$('sendErr2').hidden=true;
     renderCartSheet();showCheckoutStep(1);$('cartSheet').hidden=false;
   }
   $('reviewBtn').addEventListener('click',openCheckout);
@@ -963,6 +971,10 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     var b=e.target.closest('[data-mode]');if(!b)return;
     orderMode=b.dataset.mode;renderModes();
   });
+  $('payOpts').addEventListener('click',function(e){
+    var b=e.target.closest('[data-pay]');if(!b)return;
+    payMethod=b.dataset.pay;renderModes();
+  });
   $('upsellGrid').addEventListener('click',function(e){
     var b=e.target.closest('button[data-up]');if(!b)return;
     addItem(b.dataset.up,null,1);
@@ -976,12 +988,23 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     renderCartSheet();renderCartBar();
   });
 
-  function sendOrder(uid,items,total,customer,mode,notes,table){
+  var SB_FN='https://vggaswbjsmyvfheofnnj.supabase.co/functions/v1/paymongo-create-checkout';
+  function createPaymongoCheckout(order){
+    return fetch(SB_FN,{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY},body:JSON.stringify({
+      uid:order.uid,orderId:order.id,amount:order.total,
+      description:'KAPEtid Order #'+order.id+' - Table '+(order.table||order.mode||'Counter'),
+      paymentMethodTypes:['gcash','qrph'],
+      successUrl:location.origin+location.pathname+'?paid=1&uid='+encodeURIComponent(order.uid),
+      cancelUrl:location.origin+location.pathname+'?cancelled=1&uid='+encodeURIComponent(order.uid)
+    })}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error((j&&j.error)||'Checkout failed');return j})});
+  }
+  function sendOrder(uid,items,total,customer,mode,notes,table,online){
     var ts=new Date().toISOString();
     var localId='M'+Date.now().toString().slice(-6);
-    var order={id:localId,uid:uid,items:items,total:num(total),profit:num(total),ts:ts,status:'pending',statusAt:ts,customer:customer,mode:mode||null,notes:notes||null,table:table||null,source:'menu'};
+    var order={id:localId,uid:uid,items:items,total:num(total),profit:num(total),ts:ts,status:'pending',statusAt:ts,customer:customer,mode:mode||null,notes:notes||null,table:table||null,source:'menu',paymentMethod:online?'paymongo':'counter',paymentStatus:online?'awaiting_online':'unpaid'};
     knownOrders=knownOrders.concat([order]);
     if(!navigator.onLine){
+      if(online)throw new Error('Online payment requires internet connection.');
       pending.push(order);savePending();return Promise.resolve(order);
     }
     return apiGet().then(function(r){
@@ -990,8 +1013,12 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
         remoteOrders.forEach(function(o){if(isFinite(+o.id)&&+o.id>=id)id=+o.id+1});
         order.id=id;
       }
-      return sbAppend(order).catch(function(e){pending.push(order);savePending();throw e}).then(function(){return rtSend(order)}).catch(function(){return order});
+      return sbAppend(order).catch(function(e){if(online)throw e;pending.push(order);savePending();throw e}).then(function(){return rtSend(order)}).catch(function(e){if(online)throw e;return order});
+    }).then(function(){
+      if(!online)return order;
+      return createPaymongoCheckout(order).then(function(j){order.checkoutUrl=j.checkoutUrl;order.checkoutSessionId=j.checkoutSessionId;return order});
     }).catch(function(e){
+      if(online)throw e;
       pending.push(order);savePending();return order;
     });
   }
@@ -1006,12 +1033,13 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     sending=true;$('placeBtn').disabled=true;$('sendErr2').hidden=true;
     var items=cart.map(function(it){return {name:it.name,cat:it.cat,price:it.price,unit:lineUnit(it),variant:it.variant||null,size:null,qty:it.qty}});
     var total=cartTotal(),customer=($('custName').value||'').trim()||'Guest',notes=($('custNotes').value||'').trim().slice(0,140),uid=newUid();
-    sendOrder(uid,items,total,customer,orderMode,notes,orderMode==='Dine in'?tableNo:'').then(function(order){
+    sendOrder(uid,items,total,customer,orderMode,notes,orderMode==='Dine in'?tableNo:'',payMethod==='online').then(function(order){
       if(myUids.indexOf(uid)===-1)myUids.push(uid);
       currentOrder=order;statusMap[uid]='pending';saveMy();markRate();
       try{sessionStorage.setItem('qookie.justPlaced',JSON.stringify(order))}catch(e){}
       cart=[];renderCartBar();
-      $('cartSheet').hidden=true;$('custName').value='';$('custNotes').value='';orderMode=null;checkoutStep=1;
+      $('cartSheet').hidden=true;$('custName').value='';$('custNotes').value='';orderMode=null;checkoutStep=1;payMethod='counter';
+      if(order.checkoutUrl){toast('Redirecting to secure payment...');setTimeout(function(){location.href=order.checkoutUrl},350);return}
       showView('ticket');
       toast(pending.indexOf(order)!==-1?'Order saved — will send when the counter is online':'Order '+pad(order.id)+' sent');
     }).catch(function(e){
@@ -1026,7 +1054,8 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     var done=o.status==='done';
     $('tNum').textContent=pad(o.id);
     $('tWho').textContent='For '+(o.customer||'Guest')+(o.mode?' · '+o.mode:'')+(o.table?' · Table '+o.table:'');
-    $('tStatus').textContent=(o.status==='preparing'?'PREPARING':(o.status==='ready'?'READY FOR PICKUP':(done?'':'IN THE QUEUE')));
+    var payMsg=(o.paymentMethod==='paymongo' && o.paymentStatus!=='paid') ? ' · PAY ONLINE / WAITING CONFIRMATION' : (o.paymentStatus==='paid'?' · PAID':'');
+    $('tStatus').textContent=(o.status==='preparing'?'PREPARING':(o.status==='ready'?'READY FOR PICKUP':(done?'DONE':'IN THE QUEUE'))) + payMsg;
     $('tStatus').classList.toggle('is-ready',o.status==='ready'||done);
     $('readyStamp').hidden=!done;
     $('tLines').innerHTML=(o.items||[]).map(function(it){
@@ -1214,11 +1243,20 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   }
   $('onboard').addEventListener('click',closeOnboard);
 
+  function handlePaymentReturn(){
+    var u=new URL(location.href),paid=u.searchParams.get('paid'),cancel=u.searchParams.get('cancelled'),uid=u.searchParams.get('uid');
+    if(!paid&&!cancel)return;
+    if(paid&&uid){toast('Payment submitted. Waiting for confirmation.'); var o=knownOrders.find(function(x){return String(x.uid)===String(uid)}); if(o){o.paymentStatus='submitted_online';currentOrder=o}}
+    if(cancel){toast('Online payment cancelled. You can pay at counter.')}
+    u.searchParams.delete('paid');u.searchParams.delete('cancelled');u.searchParams.delete('uid');
+    history.replaceState({},'',u.pathname+u.search+u.hash);
+  }
   function boot(){
     if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).catch(function(){})}catch(e){}}
     rtConnect();
     showView('loading');
     loadMenu().then(function(ok){
+      handlePaymentReturn();
       if(!ok&&!navigator.onLine){showView('menu');toast('Offline mode: showing saved menu. Orders will send when online.');render();renderCartBar();return}
       if(!ok)return;
       startPolling();
@@ -1228,8 +1266,8 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       poll();pollStatuses();
     });
   }
-  window.addEventListener('offline',function(){toast('Offline mode: saved on device')});
-  window.addEventListener('online',function(){toast('Back online');flushPending();loadMenu().then(function(){render();poll();pollStatuses()});});
+  window.addEventListener('offline',function(){toast('Offline mode: saved on device');renderModes()});
+  window.addEventListener('online',function(){toast('Back online');flushPending();renderModes();loadMenu().then(function(){render();poll();pollStatuses()});});
   $('retryBtn').addEventListener('click',boot);
   function tickClock(){$('metaClock').textContent=new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})}
   function updateNetBadge(){var b=$('netBadge');if(!b)return;b.textContent=navigator.onLine?'':'OFFLINE';b.style.color=navigator.onLine?'':'#B91C1C'}
