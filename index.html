@@ -753,8 +753,6 @@
   <div id="receiptPreview"></div>
   <div class="btn-row" style="margin-top:12px">
     <button class="btn dark" id="printReceiptBtn" type="button">Print receipt</button>
-    <button class="btn" id="escposBtn" type="button">Download ESC/POS</button>
-    <button class="btn" id="printInvoiceBtn" type="button">A4 invoice</button>
   </div>
 </div></div>
 
@@ -1947,15 +1945,23 @@ function completePayment(){
   audit('sale',pad(order.id));
   cart=[];ticket=blankTicket();
   save();closeModal('paymentOverlay');closeCart();
-  lastReceipt=order;$('receiptPreview').innerHTML=receiptHtml(order);openModal('receiptOverlay');
+  lastReceipt=order;$('receiptPreview').innerHTML=receiptHtml(order)+'<p class="tiny" style="margin-top:10px;text-align:center">Kitchen ticket will print after confirmation…</p>';openModal('receiptOverlay');
   renderAll();
   sbBroadcast('status',{uid:order.uid,status:'preparing',statusAt:order.statusAt,order:order});
   sbBroadcast('order',order);
   sbUpsertOrder(order).catch(function(){});
   audit('status preparing',order.uid);
-  toast(pad(order.id)+' paid · sent to barista');
   if(state.settings&&state.settings.drawerOnSale)openDrawer();
-  setTimeout(function(){autoPrintReceipt(order)},600);
+  setTimeout(function(){
+    autoPrintReceipt(order);
+    setTimeout(function(){
+      if(confirm(pad(order.id)+' paid. Print kitchen ticket and send to barista?')){
+        printKitchenDevice(order);
+        toast(pad(order.id)+' sent to barista');
+      }
+      closeModal('receiptOverlay');
+    },900);
+  },600);
 }
 function openOrderPay(o){
   if(!o)return;
@@ -2252,8 +2258,6 @@ on('testPrint','click',function(){
 });
 on('openDrawerBtn','click',openDrawer);
 on('printReceiptBtn','click',function(){printReceiptDevice(lastReceipt)});
-on('printInvoiceBtn','click',function(){if(lastReceipt)printReport('INVOICE · '+pad(lastReceipt.id),receiptHtml(lastReceipt))});
-on('escposBtn','click',function(){if(lastReceipt)escpos(lastReceipt)});
 on('orderTabs','click',function(e){var b=e.target.closest('[data-tab]');if(!b)return;orderTab=b.dataset.tab;renderOrders()});
 on('opMethods','click',function(e){var b=e.target.closest('[data-method]');if(!b)return;payMethod=b.dataset.method;renderOrderPay()});
 on('opTendered','input',renderOrderPay);
