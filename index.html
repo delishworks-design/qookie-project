@@ -1472,8 +1472,8 @@ function renderOrders(){
     var changeAmt=(o.payments||[]).reduce(function(a,p){return a+num(p.change||0)},0);
     var cashLine=cashAmt?'<div class="tiny">Cash '+money(cashAmt)+' · Change '+money(changeAmt)+'</div>':'';
     var primary=(unpaid?'<button class="btn primary" data-pay="'+esc(o.uid)+'" type="button">Payment</button>':'')+
-        (st==='preparing'?'<button class="btn" data-status="ready" type="button">Mark ready</button>':'')+
-        ((st==='ready'||st==='pending'||st==='preparing')?'<button class="btn dark" data-status="done" type="button">Done</button>':'');
+        (st==='pending'?'<button class="btn dark" data-print-order="'+esc(o.uid)+'" type="button">Send to barista</button>':'')+
+        (st==='preparing'?'<button class="btn" data-status="ready" type="button">Mark ready</button>':'');
     return '<div class="queue-row order-card'+(['void','refunded'].includes(st)?' voided':'')+'" data-uid="'+esc(o.uid)+'">'+
       '<div class="order-top"><b class="oid">'+pad(o.id)+'</b>'+tags+'<span class="elapsed">'+age+' min</span></div>'+
       '<div class="order-items">'+itemLines+'</div>'+
@@ -2279,7 +2279,16 @@ on('orderList','click',function(e){
   if(st&&o)setOrderStatus(o,st.dataset.status);
   else if(pr&&o){o.priority=!o.priority;save();renderOrders()}
   else if(det&&o)openOrderDetail(o);
-  else if(prt&&o)printKitchenDevice(o);
+  else if(prt&&o){
+    if(orderStatus(o)==='pending'){
+      o.status='preparing';o.statusAt=new Date().toISOString();save();
+      sbBroadcast('status',{uid:o.uid,status:'preparing',statusAt:o.statusAt,order:o});
+      sbBroadcast('order',o);
+      sbUpsertOrder(o).catch(function(){return sbSetStatus(o.uid,o.statusAt,'preparing')});
+      audit('status preparing',o.uid);renderOrders();toast(pad(o.id)+' → preparing');
+    }
+    printKitchenDevice(o);
+  }
 });
 on('detailPrint','click',function(){if(detailOrder)printReceiptDevice(detailOrder)});
 on('detailVoid','click',function(){if(detailOrder)voidOrRefund(detailOrder,'void')});
