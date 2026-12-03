@@ -6,91 +6,163 @@
 <meta name="theme-color" content="#2A1B12">
 <title>KAPEtid — Barista</title>
 <style>
-  :root{--bg:#F6EFE5;--paper:#FFFDF9;--ink:#2A1B12;--muted:#8A7462;--line:#E8DED1;--accent:#C98E52;--ok:#5A7A4A;--info:#3B6E8C;--warn:#B45309}
-  html,body{touch-action:manipulation}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
-  button,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
-  .bar{position:sticky;top:0;z-index:20;background:var(--ink);color:#FFFDF9;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .bar b{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:22px;letter-spacing:-.04em}
-  .bar small{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#C9B7A4}
+  :root{--bg:#F6EFE5;--paper:#FFFDF9;--ink:#2A1B12;--muted:#8A7462;--line:#E8DED1;--accent:#C98E52;--accent-ink:#8A5A24;--ok:#5A7A4A;--info:#3B6E8C;--warn:#B45309;--radius:16px}
+  *{box-sizing:border-box}
+  html,body{touch-action:manipulation}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  [hidden]{display:none!important}
+  .bar{position:sticky;top:0;z-index:30;background:var(--ink);color:#FFFDF9;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top))}
+  .bar-in{display:flex;align-items:center;gap:8px;width:100%;max-width:1400px;margin:0 auto}
+  .brand{display:flex;flex-direction:column;line-height:1;min-width:0}
+  .brand b{font-size:21px;font-weight:800;letter-spacing:-.04em}
+  .brand small{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:#C9B7A4;margin-top:3px}
   .bar .spacer{flex:1}
-  .pill{background:var(--accent);color:#FFFDF9;border:0;border-radius:999px;padding:8px 14px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
-  main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:14px;padding:14px;align-items:start}
+  .clock{font-size:12px;color:#C9B7A4;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pill{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 14px;background:var(--accent);color:#FFFDF9;border:0;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+  .pill.ghost{background:transparent;border:1px solid rgba(255,255,255,.3)}
+  main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:16px;padding:16px;align-items:start;max-width:1400px;margin:0 auto}
   .col{min-width:0}
-  .tabs{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px}
-  .tab{min-height:44px;padding:0 18px;border:1px solid var(--line);background:var(--paper);border-radius:999px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
-  .tab.on{background:var(--ink);border-color:var(--ink);color:#FFFDF9}
-  .order{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:14px;margin-bottom:10px}
-  .order.new{border-left-color:var(--warn)}.order.preparing{border-left-color:var(--info)}.order.ready{border-left-color:var(--ok)}
-  .order-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .num{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:24px;letter-spacing:-.04em}
-  .tag{font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);text-transform:uppercase;letter-spacing:.06em}
+  .tabs{display:flex;gap:6px;padding:5px;background:#EBE1D3;border-radius:15px;margin-bottom:14px}
+  .tab{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:0;border-radius:11px;background:transparent;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  .tab .cnt{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:rgba(42,27,18,.09);font-size:11px;font-variant-numeric:tabular-nums}
+  .tab.on{background:var(--ink);color:#FFFDF9;box-shadow:0 6px 14px rgba(42,27,18,.18)}
+  .tab.on .cnt{background:var(--accent);color:#FFFDF9}
+  .order{position:relative;overflow:hidden;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 14px 18px;margin-bottom:12px;box-shadow:0 2px 6px rgba(42,27,18,.04)}
+  .order::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--accent)}
+  .order.new::before{background:var(--warn)}
+  .order.preparing::before{background:var(--info)}
+  .order.ready::before{background:var(--ok)}
+  .order-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .num{font-size:26px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+  .when{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+  .tag{display:inline-flex;align-items:center;font-size:10px;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid var(--line);text-transform:uppercase;letter-spacing:.07em;white-space:nowrap}
   .tag.new{background:#FBF0DF;color:var(--warn);border-color:#EBD3A9}
   .tag.preparing{background:#E6F0F5;color:var(--info);border-color:#C6DBE6}
-  .tag.ready{background:#EAF1E5;color:var(--ok);border-color:#CBDDC0}
-  .items{font-size:15px;line-height:1.6;margin:10px 0}
-  .meta{font-size:12px;color:var(--muted);margin-bottom:10px}
-  .acts{display:flex;gap:8px;flex-wrap:wrap}
-  .acts button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:9px;background:var(--paper);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
-  .acts button.go{background:var(--accent);border-color:var(--accent);color:#FFFDF9}
+  .tag.ready,.tag.ok{background:#EAF1E5;color:var(--ok);border-color:#CBDDC0}
+  .tag.danger{background:#FBEAE7;color:#A03A2A;border-color:#EFC7BF}
+  .items{margin:11px 0 0;display:flex;flex-direction:column;gap:3px}
+  .it{display:flex;gap:9px;align-items:baseline;font-size:15px;line-height:1.45}
+  .it .q{min-width:26px;font-weight:800;color:var(--accent-ink);font-variant-numeric:tabular-nums}
+  .it .c{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-size:12px;color:var(--muted)}
+  .meta .note{padding:3px 9px;border-radius:8px;background:#FBF3E7;color:var(--accent-ink);border:1px solid #EEDFC9}
+  .acts{display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin-top:13px}
+  .acts button{min-height:50px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em}
+  .acts button.go{background:var(--accent);border-color:var(--accent);color:#FFFDF9;box-shadow:0 4px 12px rgba(201,142,82,.3)}
   .acts button.done{background:var(--ink);border-color:var(--ink);color:#FFFDF9}
-  .panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;position:sticky;top:70px;max-height:calc(100dvh - 86px);overflow-y:auto}
-  .panel h2{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:21px;margin:0 0 10px}
-  #recipeSearch{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;margin-bottom:10px;font-size:16px}
-  .chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;-webkit-overflow-scrolling:touch}
-  .chip{min-height:38px;padding:0 12px;border:1px solid var(--line);background:var(--paper);border-radius:999px;font-size:12px;white-space:nowrap}
+  .acts>.tag{align-self:center;justify-self:start;padding:9px 12px}
+  @media(hover:hover){.order{transition:box-shadow .15s ease,transform .15s ease}.order:hover{box-shadow:0 8px 22px rgba(42,27,18,.1)}}
+  .empty{background:var(--paper);border:1px dashed var(--line);border-radius:var(--radius);padding:38px 20px;text-align:center}
+  .empty .ic{display:block;font-size:30px;margin-bottom:10px;opacity:.55}
+  .empty b{font-size:15px}
+  .empty p{margin:5px 0 0;font-size:12px;color:var(--muted)}
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px;position:sticky;top:72px;max-height:calc(100dvh - 88px);overflow-y:auto;box-shadow:0 2px 6px rgba(42,27,18,.04)}
+  .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .panel h2{font-size:21px;font-weight:800;letter-spacing:-.03em;margin:0}
+  .panel-head .count{font-size:11px;color:var(--muted);white-space:nowrap}
+  #recipeSearch{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;margin-bottom:10px;font-size:15px;background:#FBF6EE}
+  #recipeSearch:focus{outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);border-color:var(--accent)}
+  .chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .chip{min-height:36px;padding:0 13px;border:1px solid var(--line);background:var(--paper);border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
   .chip.on{background:var(--ink);border-color:var(--ink);color:#FFFDF9}
-  .recipe{font-size:13px;line-height:1.7;background:var(--bg);border-radius:10px;padding:12px;margin-top:10px}
-  .recipe-block{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}
-  .recipe-block:first-of-type{margin-top:0}
+  .rlist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .rlist button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:58px;padding:9px 11px;border:1px solid var(--line);background:var(--paper);border-radius:12px;text-align:left;line-height:1.2}
+  .rlist button .rc{display:flex;align-items:center;gap:5px;font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .rlist button .rn{font-size:13px;font-weight:600}
+  .rlist .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);flex:none}
+  .rlist .dot.off{background:#C2543F}
+  .rlist button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,var(--paper));box-shadow:0 0 0 1px var(--accent) inset}
+  .recipe{font-size:13px;line-height:1.65;margin-top:14px}
+  .recipe-hint{font-size:12px;color:var(--muted);background:var(--bg);border-radius:10px;padding:12px}
+  .recipe-block{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:10px}
+  .recipe-block:first-child{margin-top:0}
   .recipe-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
   .recipe h3{font-size:15px;margin:0;font-weight:700}
-  .recipe b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:8px}
-  .recipe ul,.recipe ol{margin:5px 0 8px;padding-left:22px}
+  .recipe b{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:10px}
+  .recipe ul,.recipe ol{margin:5px 0 8px;padding-left:20px}
   .recipe li{margin-bottom:4px}
-  .rlist{display:flex;flex-wrap:wrap;gap:6px}
-  .rlist button{min-height:38px;padding:0 10px;border:1px solid var(--line);background:var(--paper);border-radius:8px;font-size:12px}
-  .rlist button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--paper));font-weight:700}
-.barista-alert{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:50;width:min(92vw,620px);background:#2A1B12;color:#FFFDF9;border:2px solid var(--accent);border-radius:14px;padding:14px 16px;box-shadow:0 14px 34px rgba(42,27,18,.35)}
-.barista-alert b{font-size:20px;color:var(--accent)}
-.barista-alert p{font-size:13px;margin:6px 0 10px}
-.barista-alert .btn-row{display:flex;gap:8px;flex-wrap:wrap}
-.barista-alert button{min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.35);border-radius:9px;background:transparent;color:#fff;font-size:12px;text-transform:uppercase;font-weight:700;cursor:pointer}
-.barista-alert button.go{background:var(--accent);border-color:var(--accent)}
-  #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#FFFDF9;padding:10px 18px;border-radius:999px;font-size:13px;z-index:60;max-width:calc(100vw - 32px);text-align:center}
+  .barista-alert{position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:50;width:min(92vw,620px);background:#2A1B12;color:#FFFDF9;border:2px solid var(--accent);border-radius:16px;padding:16px;box-shadow:0 16px 40px rgba(42,27,18,.4)}
+  .barista-alert b{font-size:19px;color:var(--accent)}
+  .barista-alert p{font-size:13px;margin:7px 0 12px}
+  .barista-alert .btn-row{display:flex;gap:8px}
+  .barista-alert button{flex:1;min-height:46px;padding:0 14px;border:1px solid rgba(255,255,255,.3);border-radius:11px;background:transparent;color:#fff;font-size:12px;text-transform:uppercase;font-weight:700;letter-spacing:.06em}
+  .barista-alert button.go{background:var(--accent);border-color:var(--accent)}
+  #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#FFFDF9;padding:10px 18px;border-radius:999px;font-size:13px;z-index:70;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 8px 22px rgba(42,27,18,.3)}
+  body.recipe-open{overflow:hidden}
+  .recipe-sheet{position:fixed;inset:0;z-index:60;display:none}
+  body.recipe-open .recipe-sheet{display:block}
+  .rs-backdrop{position:absolute;inset:0;background:rgba(42,27,18,.45);animation:rsfade .18s ease}
+  .rs-panel{position:absolute;left:0;right:0;bottom:0;max-height:90dvh;display:flex;flex-direction:column;background:var(--paper);border-radius:20px 20px 0 0;box-shadow:0 -12px 34px rgba(42,27,18,.25);animation:rsup .22s cubic-bezier(.2,.8,.3,1);padding-bottom:env(safe-area-inset-bottom)}
+  .rs-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .rs-head h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em}
+  .rs-close{margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:22px;line-height:1}
+  .rs-body{overflow-y:auto;padding:14px 16px 24px;-webkit-overflow-scrolling:touch}
+  @keyframes rsup{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
+  @keyframes rsfade{from{opacity:0}to{opacity:1}}
   @media(min-width:600px){
     body{font-size:15px}
-    .bar{padding:14px 20px}.bar b{font-size:26px}.pill{min-height:46px;font-size:14px}
-    main{grid-template-columns:minmax(0,1.2fr) minmax(340px,.8fr);gap:18px;padding:18px}
-    .tab{min-height:52px;padding:0 22px;font-size:15px}
-    .order{padding:18px;margin-bottom:14px}
-    .num{font-size:28px}.items{font-size:17px}.meta{font-size:14px}
-    .acts button{min-height:50px;padding:0 18px;font-size:14px}
-    .panel{padding:18px;top:84px;max-height:calc(100dvh - 100px)}
+    .bar{padding:14px 22px;padding-top:calc(14px + env(safe-area-inset-top))}
+    .brand b{font-size:26px}
+    main{grid-template-columns:minmax(0,1.3fr) minmax(340px,.7fr);gap:20px;padding:20px}
+    .rlist{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+    .chips{flex-wrap:wrap;overflow:visible}
+    .tab{min-height:54px;font-size:14px}
+    .order{padding:18px 18px 18px 22px;margin-bottom:14px}
+    .num{font-size:30px}.it{font-size:17px}.meta{font-size:14px}
+    .acts button{min-height:52px;font-size:13px}
+    .panel{padding:18px;top:88px;max-height:calc(100dvh - 104px)}
     .panel h2{font-size:24px}
-    #recipeSearch{min-height:52px;font-size:16px}
-    .chip{min-height:42px;padding:0 16px;font-size:14px}
-    .rlist button{min-height:44px;padding:0 14px;font-size:14px}
-    .recipe{font-size:15px}
+    #recipeSearch{min-height:50px}
+    .chip{min-height:40px;font-size:13px}
+    .rlist button{min-height:62px;padding:11px 13px}
+    .rlist button .rn{font-size:14px}
+    .recipe{font-size:14px}
+    .recipe-sheet{display:none}
+    body.recipe-open .recipe-sheet{display:block}
+    .rs-backdrop{background:rgba(42,27,18,.42)}
+    .rs-panel{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(720px,92vw);max-height:86dvh;border-radius:20px;animation:rsfade .16s ease}
+    .rs-head{border-radius:20px 20px 0 0}
+  }
+  @media(min-width:1100px){
+    .bar{padding:16px 28px;padding-top:calc(16px + env(safe-area-inset-top))}
+    .brand b{font-size:30px}
+    .pill{min-height:42px;padding:0 18px;font-size:12px}
+    main{gap:26px;padding:26px 28px 40px;grid-template-columns:minmax(0,1.25fr) minmax(380px,.75fr)}
+    .tabs{margin-bottom:18px}
+    .tab{min-height:58px;font-size:15px}
+    .order{padding:22px 22px 22px 26px;margin-bottom:16px}
+    .num{font-size:34px}
+    .it{font-size:18px}
+    .meta{font-size:15px}
+    .acts{grid-template-columns:1.35fr .65fr;max-width:540px}
+    .acts button{min-height:54px;font-size:14px}
+    .panel{padding:20px;top:96px;max-height:calc(100dvh - 112px)}
+    .panel h2{font-size:27px}
+    .rlist{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+    .rlist button{min-height:68px}
+    .rlist button .rn{font-size:15px}
+    .empty{padding:54px 24px}
+    .empty .ic{font-size:38px}
+    .empty b{font-size:18px}
+    .empty p{font-size:14px}
   }
   @media(max-width:599px){
-    main{grid-template-columns:1fr;gap:12px;padding:12px}
+    main{grid-template-columns:1fr;gap:14px;padding:12px 12px calc(20px + env(safe-area-inset-bottom))}
     .panel{position:static;max-height:none}
-    .bar{padding:10px 12px;gap:8px}
-    .bar b{font-size:20px}
-    .bar small{display:none}
-    .bar .spacer{display:none}
-    #clock{margin-left:auto;font-size:11px}
-    .pill{min-height:40px;padding:0 12px;font-size:11px}
-    .order{padding:12px}
-    .num{font-size:22px}
-    .items{font-size:14px}
-    .acts button{flex:1;min-width:0}
-    .barista-alert{top:auto;bottom:12px;width:calc(100vw - 24px)}
+    .bar{padding:9px 12px;padding-top:calc(9px + env(safe-area-inset-top))}
+    .brand b{font-size:20px}
+    .clock{font-size:11px}
+    .pill{min-height:36px;padding:0 12px;font-size:10px}
+    .barista-alert{top:calc(62px + env(safe-area-inset-top));bottom:auto;width:calc(100vw - 24px)}
+    #toast{top:calc(62px + env(safe-area-inset-top));bottom:auto}
   }
+  @media(max-width:360px){.clock{display:none}}
 </style>
 </head>
 <body>
-<div class="bar"><b>KAPEtid</b><small>Barista</small><span class="spacer"></span><span id="clock" style="font-size:12px"></span><a class="pill" href="index.html" style="background:transparent;border:1px solid rgba(255,255,255,.35);text-decoration:none">Counter</a><button class="pill" id="refresh" type="button">Refresh</button></div>
+<div class="bar"><div class="bar-in"><div class="brand"><b>KAPEtid</b><small>Barista</small></div><span class="spacer"></span><span class="clock" id="clock"></span><a class="pill ghost" href="index.html">Counter</a><button class="pill" id="refresh" type="button">Refresh</button></div></div>
 <div class="barista-alert" id="baristaAlert" hidden>
   <b>NEW ORDER <span id="baNum"></span></b>
   <p id="baItems"></p>
@@ -99,15 +171,14 @@
 <main>
   <div class="col">
     <div class="tabs" id="tabs">
-      <button class="tab on" type="button" data-tab="preparing">Preparing</button>
-      <button class="tab" type="button" data-tab="ready">Ready</button>
-
+      <button class="tab on" type="button" data-tab="preparing">Preparing <span class="cnt" id="tabPrepCount">0</span></button>
+      <button class="tab" type="button" data-tab="ready">Ready <span class="cnt" id="tabReadyCount">0</span></button>
     </div>
     <div id="orders"></div>
   </div>
   <div class="col">
     <div class="panel">
-      <h2>Recipes</h2>
+      <div class="panel-head"><h2>Recipes</h2><span class="count" id="recipeCount"></span></div>
       <input id="recipeSearch" placeholder="Find a drink…">
       <div class="chips" id="chips">
         <button class="chip on" type="button" data-cat="all">All</button>
@@ -118,15 +189,21 @@
         <button class="chip" type="button" data-cat="refresher">Refresher</button>
       </div>
       <div class="rlist" id="rlist"></div>
-      <div class="recipe" id="recipe">Tap a drink to see its procedure.</div>
     </div>
   </div>
 </main>
+<div class="recipe-sheet" id="recipeSheet">
+  <div class="rs-backdrop" data-close-recipe></div>
+  <div class="rs-panel" role="dialog" aria-modal="true" aria-label="Recipe">
+    <div class="rs-head"><h3 id="recipeSheetTitle">Recipe</h3><button class="rs-close" type="button" data-close-recipe aria-label="Close">×</button></div>
+    <div class="rs-body" id="recipeSheetBody"></div>
+  </div>
+</div>
 <div id="toast" hidden></div>
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-03-0910';var updatePrompted=false;
+var BUILD='v2026-12-03-1215';var updatePrompted=false;
 function showUpdateBanner(build){if(updatePrompted)return;updatePrompted=true;var bar=document.createElement('div');bar.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#2A1B12;color:#fff;padding:12px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:14px/1.4 system-ui';bar.innerHTML='<span style="flex:1">New update <b>'+build+'</b></span><button id="uNow" style="border:0;background:#B7792A;color:#fff;padding:8px 12px;border-radius:8px;font-weight:700">Update</button>';document.body.appendChild(bar);bar.querySelector('#uNow').onclick=function(){var u=new URL(location.href);u.searchParams.set('v',build);location.replace(u.toString())};}
 function checkUpdate(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD)showUpdateBanner(j.build)}).catch(function(){})}
 setTimeout(checkUpdate,5000);setInterval(checkUpdate,60000);
@@ -678,6 +755,7 @@ var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},2200)}
 function pad(n){return '#'+String(n).padStart(3,'0')}
+function timeAgo(ts){var t=new Date(ts||0).getTime();if(!t)return '';var m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return 'just now';if(m<60)return m+'m ago';var h=Math.floor(m/60);return h+'h '+(m%60)+'m ago'}
 var orders=[],statuses={},inventory={},cloudProducts=[],tab='preparing',recipeCat='all',selected='',sbAt='',sbAtExp=0;
 async function sbToken(){
   if(sbAt&&Date.now()<sbAtExp)return sbAt;
@@ -754,24 +832,37 @@ function render(){
     if(st==='preparing')groups.preparing.push(o);else if(st==='ready')groups.ready.push(o);
   });
   if(tab!=='preparing'&&tab!=='ready')tab='preparing';
+  var pc=$('tabPrepCount'),rc=$('tabReadyCount');
+  if(pc)pc.textContent=groups.preparing.length;
+  if(rc)rc.textContent=groups.ready.length;
   var list=groups[tab]||groups.preparing;
   $('orders').innerHTML=list.length?list.map(function(o){
     var st=statusOf(o),cls=st==='pending'?'new':st;
-    var acts=st==='preparing'?'<button class="go" data-act="ready" type="button">Ready</button>':'<span class="tag ok">Ready</span>';
+    var acts=st==='preparing'?'<button class="go" data-act="ready" type="button">Mark ready</button>':'<span class="tag ok">Ready to serve</span>';
+    var items=(o.items||[]).map(function(i){
+      return '<div class="it"><span class="q">'+esc(i.qty)+'\u00d7</span><span class="n">'+esc(i.name)+(i.variant?' <span class="c">'+esc(i.variant)+'</span>':'')+(catLabel(i)?' <span class="c">'+esc(catLabel(i))+'</span>':'')+'</span></div>';
+    }).join('');
     return '<div class="order '+cls+'" data-uid="'+esc(o.uid)+'">'+
       '<div class="order-head"><span class="num">'+pad(o.id)+'</span><span class="tag '+cls+'">'+esc(st)+'</span>'+
       (o.table?'<span class="tag">Table '+esc(o.table)+'</span>':'')+(o.mode?'<span class="tag">'+esc(o.mode)+'</span>':'')+
-      '</div>'+
-      '<div class="items">'+esc(itemNames(o))+'</div>'+
-      (o.customer?'<div class="meta">For '+esc(o.customer)+'</div>':'')+
-      (o.notes?'<div class="meta">'+esc(o.notes)+'</div>':'')+
+      '<span class="when">'+timeAgo(o.statusAt||o.ts)+'</span></div>'+
+      '<div class="items">'+(items||'<div class="it"><span class="n">No items</span></div>')+'</div>'+
+      ((o.customer||o.notes)?'<div class="meta">'+(o.customer?'<span>For '+esc(o.customer)+'</span>':'')+(o.notes?'<span class="note">'+esc(o.notes)+'</span>':'')+'</div>':'')+
       '<div class="acts">'+acts+'<button data-act="recipe" type="button">Recipe</button></div></div>';
-  }).join(''):'<div class="order">Nothing here.</div>';
+  }).join(''):(tab==='ready'
+    ?'<div class="empty"><span class="ic">\u2615</span><b>No drinks ready yet</b><p>Orders you mark ready will wait here.</p></div>'
+    :'<div class="empty"><span class="ic">\u2615</span><b>No orders yet</b><p>Paid orders from the counter appear here automatically.</p></div>');
 }
 function renderRecipes(){
   var q=($('recipeSearch').value||'').toLowerCase();
   var list=CATALOG.filter(function(p){return (recipeCat==='all'||p.cat===recipeCat)&&(!q||p.name.toLowerCase().indexOf(q)>-1)&&PROCEDURES[p.id]});
-  $('rlist').innerHTML=list.map(function(p){return '<button type="button" data-recipe="'+esc(p.id)+'" class="'+(selected===p.id?'on':'')+'">'+esc(p.name)+'</button>'}).join('')||'<span style="font-size:12px;color:var(--muted)">No recipe found</span>';
+  $('rlist').innerHTML=list.map(function(p){
+    var ok=drinkAvail(p.id);
+    return '<button type="button" data-recipe="'+esc(p.id)+'" class="'+(selected===p.id?'on':'')+'">'+
+      '<span class="rc"><i class="dot'+(ok?'':' off')+'"></i>'+esc(catLabel(p)||'Recipe')+'</span>'+
+      '<span class="rn">'+esc(p.name)+'</span></button>';
+  }).join('')||'<div class="recipe-hint">No recipe found</div>';
+  var rc=$('recipeCount');if(rc)rc.textContent=list.length+' drink'+(list.length===1?'':'s');
 }
 function drinkAvail(id){
   var p=CATALOG.find(function(x){return x.id===id})||{};
@@ -790,18 +881,30 @@ function recipeTemp(b){
 function showRecipe(id){
   selected=id;renderRecipes();
   var blocks=PROCEDURES[id]||[];
-  if(!blocks.length){$('recipe').textContent='No published procedure. Follow the counter standard.';return}
-  var pn=(CATALOG.find(function(x){return x.id===id})||{}).name||'';
-  $('recipe').innerHTML='<div class="tag '+(drinkAvail(id)?'ok':'danger')+'" style="display:inline-block;margin-bottom:8px">'+(drinkAvail(id)?'AVAILABLE':'NOT AVAILABLE')+' · '+esc(pn)+'</div>'+blocks.map(function(b){
-    var t=recipeTemp(b),cls=t==='HOT'?'warn':(t==='ICED'?'ok':'');
-    return '<div class="recipe-block"><div class="recipe-head"><span class="tag '+cls+'">'+t+'</span><h3>'+esc(b.name)+'</h3></div><b>Ratio / Ingredients</b><ul>'+b.ratio.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+
-      '</ul><b>Procedure</b><ol>'+b.steps.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol></div>';
-  }).join('');
+  var pn=(CATALOG.find(function(x){return x.id===id})||{}).name||'Recipe';
+  var html;
+  if(!blocks.length){
+    html='<div class="recipe-hint">No published procedure. Follow the counter standard.</div>';
+  }else{
+    html='<div class="tag '+(drinkAvail(id)?'ok':'danger')+'" style="display:inline-block;margin-bottom:10px">'+(drinkAvail(id)?'AVAILABLE':'NOT AVAILABLE')+' \u00b7 '+esc(pn)+'</div>'+blocks.map(function(b){
+      var t=recipeTemp(b),cls=t==='HOT'?'warn':(t==='ICED'?'ok':'');
+      return '<div class="recipe-block"><div class="recipe-head"><span class="tag '+cls+'">'+t+'</span><h3>'+esc(b.name)+'</h3></div><b>Ratio / Ingredients</b><ul>'+b.ratio.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+
+        '</ul><b>Procedure</b><ol>'+b.steps.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol></div>';
+    }).join('');
+  }
+  var inline=$('recipe');if(inline)inline.innerHTML=html;
+  var sb=$('recipeSheetBody'),st=$('recipeSheetTitle');
+  if(sb)sb.innerHTML=html;
+  if(st)st.textContent=pn;
+  document.body.classList.add('recipe-open');
 }
+function closeRecipe(){document.body.classList.remove('recipe-open')}
 $('tabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;[].forEach.call(this.querySelectorAll('.tab'),function(x){x.classList.toggle('on',x===b)});render()});
 $('chips').addEventListener('click',function(e){var b=e.target.closest('[data-cat]');if(!b)return;recipeCat=b.dataset.cat;[].forEach.call(this.querySelectorAll('.chip'),function(x){x.classList.toggle('on',x===b)});renderRecipes()});
 $('rlist').addEventListener('click',function(e){var b=e.target.closest('[data-recipe]');if(b)showRecipe(b.dataset.recipe)});
 $('recipeSearch').addEventListener('input',renderRecipes);
+$('recipeSheet').addEventListener('click',function(e){if(e.target.closest('[data-close-recipe]'))closeRecipe()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeRecipe()});
 $('baDismiss').addEventListener('click',function(){$('baristaAlert').hidden=true});
 $('baView').addEventListener('click',function(){$('baristaAlert').hidden=true;window.scrollTo({top:0,behavior:'smooth'})});
 $('refresh').addEventListener('click',function(){load();toast('Refreshed')});
@@ -811,8 +914,8 @@ $('orders').addEventListener('click',function(e){
   if(b.dataset.act==='recipe'){
     var names=(o.items||[]).map(function(i){return i.name});
     var found=null;names.forEach(function(n){if(!found)found=findRecipe(n)});
-    if(found){showRecipe(found.id);var pn=document.querySelector('.panel');if(pn&&pn.scrollIntoView)pn.scrollIntoView({behavior:'smooth'})}
-    else{$('recipe').textContent='No published procedure for: '+names.join(', ')}
+    if(found){showRecipe(found.id);if(window.matchMedia('(min-width:600px)').matches){var pn=document.querySelector('.panel');if(pn&&pn.scrollIntoView)pn.scrollIntoView({behavior:'smooth'})}}
+    else{var miss='<div class="recipe-hint">No published procedure for: '+esc(names.join(', '))+'</div>';var inl=$('recipe');if(inl)inl.innerHTML=miss;if($('recipeSheetBody'))$('recipeSheetBody').innerHTML=miss;if($('recipeSheetTitle'))$('recipeSheetTitle').textContent='Recipe';document.body.classList.add('recipe-open')}
     return;
   }
   sbSetStatus(o.uid,b.dataset.act).then(function(){o.status=b.dataset.act;render();toast('Order '+pad(o.id)+' → '+b.dataset.act)}).catch(function(e){toast(e.message)});
