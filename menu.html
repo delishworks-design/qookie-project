@@ -45,18 +45,18 @@
     border-radius:28px;overflow:clip;position:relative;
     box-shadow:0 28px 60px rgba(0,0,0,.42),0 2px 0 rgba(255,255,255,.08) inset;
   }
-  .view{padding:22px 20px 96px;min-height:620px}
+  .view{padding:22px 20px 110px;min-height:620px}
   .sticky-head{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);background:var(--paper);margin:-22px -20px 0;padding:14px 20px 2px;border-bottom:1px solid var(--line)}
   .sticky-head .search{margin:14px 0 12px}
   .sticky-head .chips{margin-bottom:10px}
   .grid{margin-top:14px}
   .top{display:flex;align-items:center;gap:12px}
   .avatar{
-    width:42px;height:42px;border-radius:50%;flex:none;
-    background:var(--tan);color:var(--paper);display:grid;place-items:center;
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:20px;font-weight:700;
-    border:2px solid var(--paper);box-shadow:0 0 0 2px var(--line);
+    width:46px;height:46px;border-radius:50%;flex:none;overflow:hidden;
+    background:var(--paper);display:grid;place-items:center;
+    border:1px solid var(--line);
   }
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
   .place{flex:1;min-width:0}
   .place b{display:block;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .place span{display:block;font-size:11px;color:var(--muted);letter-spacing:.08em;margin-top:2px;font-weight:700}
@@ -116,9 +116,13 @@
   .cartbar .c-sum b{display:block;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:22px;letter-spacing:-.03em;margin-top:2px}
   .cartbar button{border:0;border-radius:16px;min-height:48px;padding:0 20px;background:var(--tan);color:var(--paper);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-weight:700;font-size:15px}
   .nav{
-    position:absolute;left:0;right:0;bottom:0;height:76px;background:var(--paper);
-    border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-around;
-    padding-bottom:env(safe-area-inset-bottom);
+    position:fixed;left:50%;transform:translateX(-50%);z-index:35;
+    bottom:calc(12px + env(safe-area-inset-bottom));
+    width:min(430px,calc(100% - 28px));height:64px;
+    background:rgba(255,253,249,.97);backdrop-filter:blur(10px);
+    border:1px solid var(--line);border-radius:20px;
+    display:flex;align-items:center;justify-content:space-around;
+    box-shadow:0 12px 28px rgba(20,12,7,.22);
   }
   .nav button{
     border:0;background:transparent;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase;
@@ -197,16 +201,16 @@
   @keyframes onboardBlink{0%,100%{opacity:1;transform:translateY(0)}50%{opacity:.45;transform:translateY(-3px)}}
   @keyframes onboardPulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.1);opacity:0}}
   @keyframes fadeDown{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
-  @keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes viewIn{from{opacity:0}to{opacity:1}}
   .view{animation:viewIn .3s ease both}
   .t-note{font-size:12px;color:var(--brown-3);font-weight:700;margin:0 0 12px;line-height:1.5}
   .ticket-top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
   .ticket-top h2{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:20px;margin:0;flex:1}
-  .stub{border:1px solid var(--line);border-radius:20px;background:var(--paper);padding:20px;position:relative;overflow:hidden;text-align:center}
+  .stub{border:1px solid var(--line);border-radius:20px;background:var(--paper);padding:18px 20px 20px;position:relative;overflow:hidden;text-align:center}
   .stub::before,.stub::after{content:"";position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--brown-2)}
   .stub::before{left:-10px}.stub::after{right:-10px}
   .stub-label{font-size:11px;letter-spacing:.18em;color:var(--muted)}
-  .t-num{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:64px;letter-spacing:-.06em;line-height:1;margin:8px 0}
+  .t-num{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:48px;letter-spacing:-.05em;line-height:1;margin:6px 0 8px}
   .t-status{font-size:12px;letter-spacing:.16em;color:var(--muted);font-weight:700}
   .t-status.is-ready{color:var(--ok)}
   .stamp{
@@ -218,7 +222,29 @@
   .t-total{display:flex;justify-content:space-between;align-items:baseline}
   .t-total span{font-size:11px;letter-spacing:.1em;color:var(--brown-3);font-weight:700}
   .t-total .amt{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:28px;letter-spacing:-.04em}
-  .t-time{font-size:11px;color:var(--brown-3);margin-top:8px;font-weight:700}
+  .t-time{font-size:11px;color:var(--brown-3);margin-top:8px;font-weight:700;text-align:center}
+  .t-status{display:inline-flex;align-items:center;gap:6px}
+  .t-status::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--tan);flex:none}
+  .t-status.is-ready::before{background:var(--ok)}
+  .t-note{font-size:12px;color:var(--brown-3);font-weight:700;line-height:1.5;background:var(--cream);border-radius:10px;padding:8px 10px;margin:0 0 10px}
+  #tWho{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px;color:var(--ink)}
+  .t-chip{background:var(--cream);border-radius:999px;padding:5px 10px;font-size:11px;letter-spacing:.04em;font-weight:700;color:var(--brown-3)}
+  .t-lines{margin:16px 0;border:0;padding:0}
+  .t-line{border-bottom:1px dashed var(--line);padding:8px 0}
+  .t-line:last-child{border-bottom:0}
+  .ticket-empty{display:grid;justify-items:center;text-align:center;gap:10px;padding:36px 10px 10px}
+  .ticket-empty .te-badge{width:72px;height:72px;border-radius:50%;background:var(--cream);display:grid;place-items:center;color:var(--tan);margin-bottom:4px}
+  .ticket-empty h3{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:22px;margin:0;letter-spacing:-.02em}
+  .ticket-empty p{font-size:13px;line-height:1.6;color:var(--muted);margin:0;max-width:260px;font-weight:600}
+  .ticket-empty .btn{margin-top:8px;min-width:180px}
+  .social-card{display:flex;align-items:center;gap:14px;margin-top:20px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+  .sc-copy{flex:1;min-width:0}
+  .sc-copy b{display:block;font-size:13px;letter-spacing:-.01em}
+  .sc-copy span{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;line-height:1.4}
+  .sc-icons{display:flex;gap:8px;flex:none}
+  .sc-ico{width:38px;height:38px;border-radius:50%;background:var(--cream);color:var(--brown);display:grid;place-items:center;text-decoration:none}
+  .sc-ico:active{transform:scale(.94)}
+  .social-card .actions{display:none}
   .actions{display:grid;gap:10px;margin-top:22px}
   .lede{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:20px;line-height:1.35;letter-spacing:-.02em;margin:0 0 12px}
   .note{font-size:12px;line-height:1.6;color:var(--brown-3);margin:0 0 18px;font-weight:700}
@@ -246,7 +272,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-03-1457';window.__BUILD=BUILD;
+  var BUILD='v2026-12-03-1600';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   var updatePrompted=false;
   function showUpdateBanner(build){
@@ -289,7 +315,7 @@
   <section id="menu" class="view" hidden>
     <div class="sticky-head">
     <header class="top">
-      <div class="avatar" aria-hidden="true">Q</div>
+      <div class="avatar" aria-hidden="true"><img src="assets/kapetid-logo.png" alt=""></div>
       <div class="place"><b>KAPEtid</b><span id="metaClock">ORDER HERE</span></div>
       <span id="tableBadge" class="table-badge" hidden>Table 1</span>
       <button class="bell" id="bellBtn" type="button" aria-label="My orders">
@@ -335,29 +361,37 @@
       <button id="ticketBack" class="sheet-close" type="button" aria-label="Back to menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h2>Your order</h2>
     </div>
-    <div class="stub">
-      <div class="stub-label">YOUR ORDER</div>
-      <div class="t-num" id="tNum">#000</div>
-      <div class="t-status" id="tStatus">IN THE QUEUE</div>
-      <div class="stamp" id="readyStamp" hidden>READY</div>
+
+    <div class="ticket-empty" id="ticketEmpty" hidden>
+      <span class="te-badge" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9z"/><path d="M16 10h2.2a2.3 2.3 0 0 1 0 4.6H16"/><path d="M8 3.5c.7.8.7 1.7 0 2.5M12 3c.7.8.7 1.7 0 2.5"/></svg></span>
+      <h3>No order yet</h3>
+      <p>Your receipt and live status will show here right after you check out.</p>
+      <button id="emptyBrowse" class="btn primary" type="button">Browse menu</button>
     </div>
-    <p class="note" id="tWho" style="text-align:center;margin-top:14px">—</p>
-    <div class="t-lines" id="tLines"></div>
-    <p class="t-note" id="tNotes" hidden></p>
-    <div class="t-total"><span>TOTAL</span><b class="amt" id="tTotal">₱0</b></div>
-    <div class="t-time" id="tTime">—</div>
-    <div class="actions">
-      <button id="refreshBtn" class="btn primary" type="button">Check status</button>
-      <button id="againBtn" class="btn" type="button">Order again</button>
-    </div>
-    <div class="social-card" style="margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--paper);text-align:center">
-      <p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)">Follow us</p>
-      <h3 style="margin:0 0 6px;font-size:22px">Stay connected with KAPEtid</h3>
-      <p style="margin:0 0 12px;font-size:13px;color:var(--muted);line-height:1.6">Get updates, promos, and new menu drops. Tag us when you post your drink!</p>
-      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-        <a href="https://www.facebook.com/" target="_blank" rel="noopener" class="btn" style="text-decoration:none">Facebook</a>
-        <a href="https://www.instagram.com/" target="_blank" rel="noopener" class="btn" style="text-decoration:none">Instagram</a>
-        <a href="https://www.tiktok.com/" target="_blank" rel="noopener" class="btn" style="text-decoration:none">TikTok</a>
+
+    <div id="ticketBody" hidden>
+      <div class="stub">
+        <div class="stub-label">ORDER NUMBER</div>
+        <div class="t-num" id="tNum">#000</div>
+        <div class="t-status" id="tStatus">IN THE QUEUE</div>
+        <div class="stamp" id="readyStamp" hidden>READY</div>
+      </div>
+      <p class="note" id="tWho">—</p>
+      <div class="t-lines" id="tLines"></div>
+      <p class="t-note" id="tNotes" hidden></p>
+      <div class="t-total"><span>TOTAL</span><b class="amt" id="tTotal">₱0</b></div>
+      <div class="t-time" id="tTime">—</div>
+      <div class="actions">
+        <button id="refreshBtn" class="btn primary" type="button">Check status</button>
+        <button id="againBtn" class="btn" type="button">Order again</button>
+      </div>
+      <div class="social-card">
+        <div class="sc-copy"><b>Follow KAPEtid</b><span>Updates, promos, and new drops.</span></div>
+        <div class="sc-icons">
+          <a class="sc-ico" href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="Facebook"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5H17V4.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1V11H8.2v3h2.4v7z"/></svg></a>
+          <a class="sc-ico" href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r="1.1" fill="currentColor" stroke="none"/></svg></a>
+          <a class="sc-ico" href="https://www.tiktok.com/" target="_blank" rel="noopener" aria-label="TikTok"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M15 3c.2 2 1.6 3.4 3.8 3.6v2.7c-1.4.1-2.7-.4-3.8-1.2v5.6a5.2 5.2 0 1 1-4.6-5.2v2.8a2.4 2.4 0 1 0 1.7 2.3V3z"/></svg></a>
+        </div>
       </div>
     </div>
   </section>
@@ -927,7 +961,9 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     var q=cartQty();
     $('cCount').textContent=q+' item'+(q===1?'':'s');
     $('cTotal').textContent=money(cartTotal());
-    $('cartbar').hidden=($('menu').hidden)||q===0;
+    var show=!$('menu').hidden&&q>0;
+    $('cartbar').hidden=!show;
+    $('nav').style.display=show?'none':'';
   }
   function renderCartSheet(){
     if(!cart.length){
@@ -1073,10 +1109,16 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   $('placeBtn').addEventListener('click',placeOrder);
 
   function renderTicket(){
-    var o=currentOrder;if(!o)return;
+    var o=currentOrder,has=!!o;
+    if($('ticketEmpty'))$('ticketEmpty').hidden=has;
+    if($('ticketBody'))$('ticketBody').hidden=!has;
+    if(!has)return;
     var done=o.status==='done';
     $('tNum').textContent=pad(o.id);
-    $('tWho').textContent='For '+(o.customer||'Guest')+(o.mode?' · '+o.mode:'')+(o.table?' · Table '+o.table:'');
+    var who=['For '+(o.customer||'Guest')];
+    if(o.mode)who.push(o.mode);
+    if(o.table)who.push('Table '+o.table);
+    $('tWho').innerHTML=who.map(function(x){return '<span class="t-chip">'+esc(x)+'</span>'}).join('');
     var payMsg=(o.paymentMethod==='paymongo' && o.paymentStatus!=='paid') ? ' · PAY ONLINE / WAITING CONFIRMATION' : (o.paymentStatus==='paid'?' · PAID':'');
     $('tStatus').textContent=(o.status==='preparing'?'PREPARING':(o.status==='ready'?'READY FOR PICKUP':(done?'DONE':'IN THE QUEUE'))) + payMsg;
     $('tStatus').classList.toggle('is-ready',o.status==='ready'||done);
@@ -1088,7 +1130,8 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     $('tNotes').hidden=!o.notes;
     $('tNotes').textContent=o.notes?'Note: '+o.notes:'';
     $('tTotal').textContent=money(o.total);
-    $('tTime').textContent=new Date(o.ts).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+    var dt=new Date(o.ts);
+    $('tTime').textContent=isNaN(dt.getTime())?'':'Placed '+dt.toLocaleString('en-PH',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
   }
   function askAlerts(){
     if(!('Notification' in window))return;
@@ -1223,6 +1266,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     showView('menu');renderCartBar();poll();pollStatuses();
   });
   $('ticketBack').addEventListener('click',function(){showView('menu');renderCartBar()});
+  $('emptyBrowse').addEventListener('click',function(){showView('menu');renderCartBar()});
   $('bellBtn').addEventListener('click',function(){showView('ticket');poll();pollStatuses()});
   $('navMenu').addEventListener('click',function(){showView('menu');renderCartBar()});
   $('navOrders').addEventListener('click',function(){showView('ticket');poll();pollStatuses()});
