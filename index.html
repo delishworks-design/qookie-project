@@ -414,7 +414,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-03-2115';window.__BUILD=BUILD;
+  var BUILD='v2026-12-03-2135';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1745,27 +1745,33 @@ function nativePlugin(){
 }
 function savedPrinterAddress(){try{return localStorage.getItem('kapetid.printer')||''}catch(e){return ''}}
 async function ensureNativePrinter(){
-  if(window.__kapetidNativePrinterConnected) return true;
   var p=nativePlugin(),addr=savedPrinterAddress();
-  if(!p||!p.connectAddress||!addr) return false;
+  if(!p||!p.connectAddress||!addr){window.__kapetidNativePrinterConnected=false;return false}
   try{
+    if(p.isConnected){
+      var st=await p.isConnected();
+      if(st&&st.connected){window.__kapetidNativePrinterConnected=true;updateDeviceStatus();return true}
+    }else if(window.__kapetidNativePrinterConnected){return true}
+    window.__kapetidNativePrinterConnected=false;
     var r=await p.connectAddress({address:addr});
     if(r&&r.ok!==false){window.__kapetidNativePrinterConnected=true;updateDeviceStatus();return true}
-  }catch(e){}
-  return false;
+  }catch(e){console.error('Native printer reconnect failed',e)}
+  window.__kapetidNativePrinterConnected=false;updateDeviceStatus();return false;
 }
 async function nativePrinterWrite(bytes){
   var arr=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes);
   var b64=btoa(Array.from(arr,function(b){return String.fromCharCode(b)}).join(''));
+  var p=nativePlugin();
+  if(!p||!p.printBase64) return false;
   try{
-    var p=nativePlugin();
-    if(p && p.printBase64){
-      var r=p.printBase64({data:b64});
-      if(r && typeof r.then==='function') await r;
-      return true;
-    }
-  }catch(e){console.error('Native print failed',e); throw e}
-  return false;
+    var r=p.printBase64({data:b64});
+    if(r && typeof r.then==='function') await r;
+    window.__kapetidNativePrinterConnected=true;updateDeviceStatus();
+    return true;
+  }catch(e){
+    window.__kapetidNativePrinterConnected=false;updateDeviceStatus();
+    console.error('Native print failed',e); throw e;
+  }
 }
 async function deviceWrite(bytes){
   try{ if(await nativePrinterWrite(bytes)) return true; }catch(e){ throw e; }
@@ -2233,7 +2239,7 @@ async function connectNativePrinter(){
     if(res && res.address){try{localStorage.setItem('kapetid.printer',res.address)}catch(e){}}
     toast((res && res.message) ? res.message : 'Printer connected');
     updateDeviceStatus();
-  }catch(e){toast('Native printer: '+((e&&e.message)||e))}
+  }catch(e){window.__kapetidNativePrinterConnected=false;updateDeviceStatus();toast('Native printer: '+((e&&e.message)||e))}
 }
 on('btConnect','click',connectBt);
 on('nativeBtConnect','click',connectNativePrinter);
