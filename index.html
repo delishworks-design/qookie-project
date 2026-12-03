@@ -1471,7 +1471,7 @@ function renderOrders(){
     var changeAmt=(o.payments||[]).reduce(function(a,p){return a+num(p.change||0)},0);
     var cashLine=cashAmt?'<div class="tiny">Cash '+money(cashAmt)+' · Change '+money(changeAmt)+'</div>':'';
     var primary=(unpaid?'<button class="btn primary" data-pay="'+esc(o.uid)+'" type="button">Payment</button>':'')+
-        (st==='pending'?'<button class="btn dark" data-print-order="'+esc(o.uid)+'" type="button">Kitchen Ticket</button>':'')+
+        (st==='pending'?'<button class="btn dark" data-print-order="'+esc(o.uid)+'" type="button">Kitchen Ticket</button><button class="btn sm danger" data-dismiss-order="'+esc(o.uid)+'" type="button">Dismiss</button>':'')+
         (st==='preparing'?'<button class="btn" data-status="ready" type="button">Mark ready</button>':'');
     return '<div class="queue-row order-card'+(['void','refunded'].includes(st)?' voided':'')+'" data-uid="'+esc(o.uid)+'">'+
       '<div class="order-top"><b class="oid">'+pad(o.id)+'</b>'+tags+'<span class="elapsed">'+age+' min</span></div>'+
@@ -2268,10 +2268,18 @@ on('orderList','click',function(e){
   if(del){if(confirm('Delete ticket?')){state.tickets=state.tickets.filter(function(x){return String(x.id)!==String(del.dataset.delTicket)});save();renderOrders()}return}
   var row=e.target.closest('.queue-row');if(!row)return;
   var uid=row.dataset.uid,o=state.orders.find(function(x){return String(x.uid)===String(uid)});
-  var st=e.target.closest('[data-status]'),pr=e.target.closest('[data-priority]'),det=e.target.closest('[data-detail]'),prt=e.target.closest('[data-print-order]'),pay=e.target.closest('[data-pay]'),vd=e.target.closest('[data-void]'),rf=e.target.closest('[data-refund]');
+  var st=e.target.closest('[data-status]'),pr=e.target.closest('[data-priority]'),det=e.target.closest('[data-detail]'),prt=e.target.closest('[data-print-order]'),pay=e.target.closest('[data-pay]'),vd=e.target.closest('[data-void]'),rf=e.target.closest('[data-refund]'),dis=e.target.closest('[data-dismiss-order]');
   if(pay&&o){openOrderPay(o);return}
   if(vd&&o){voidOrRefund(o,'void');return}
   if(rf&&o){voidOrRefund(o,'refunded');return}
+  if(dis&&o){
+    if(!confirm('Dismiss '+pad(o.id)+'? This marks it as voided and removes it from incoming.'))return;
+    o.status='void';o.statusAt=new Date().toISOString();o.dismissedAt=o.statusAt;o.dismissReason='dismissed';
+    audit('dismiss',pad(o.id));save();
+    sbBroadcast('status',{uid:o.uid,status:'void',statusAt:o.statusAt,order:o});
+    sbUpsertOrder(o).catch(function(){return sbSetStatus(o.uid,o.statusAt,'void')});
+    renderAll();toast(pad(o.id)+' dismissed');return;
+  }
   if(st&&o)setOrderStatus(o,st.dataset.status);
   else if(pr&&o){o.priority=!o.priority;save();renderOrders()}
   else if(det&&o)openOrderDetail(o);
