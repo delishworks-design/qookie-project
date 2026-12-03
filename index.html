@@ -310,11 +310,112 @@
     .overlay{padding:0;align-items:flex-start;padding-top:12px}
     .sheet{margin-top:auto}
   }
+
+  /* ---- unified POS card + control styles ---- */
+  .topbar a.btn{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+  .mobile-only{display:none!important}
+  .nav-extra{display:flex}
+  .cart-more>summary{display:none}
+  .cart-more>.cart-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 8px;max-height:none;overflow:visible;flex-shrink:0}
+  .pprice-alt{font-size:12px;font-weight:600;color:var(--muted)}
+  .order-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .order-top .oid{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;font-weight:700}
+  .order-top .elapsed{margin-left:auto;font-size:11px;color:var(--muted)}
+  .order-items{display:flex;flex-direction:column;gap:3px;margin:8px 0}
+  .order-items .oline{font-size:13px;line-height:1.35}
+  .order-note{font-size:12px;color:var(--warn);background:#FBF0DF;border:1px solid #EBD3A9;border-radius:8px;padding:6px 8px;margin:6px 0}
+  .order-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+  .order-actions .btn{min-height:44px}
+  .order-secondary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+  .order-secondary .btn{min-height:36px;font-size:10px;text-transform:none;letter-spacing:0;color:var(--muted);background:transparent}
+  .prod-list{display:flex;flex-direction:column}
+  .prod-row{display:grid;grid-template-columns:minmax(0,1.6fr) auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .prod-nums{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+  .prod-main{display:flex;flex-direction:column;min-width:0}
+  .prod-main b{font-size:14px}
+  .prod-meta{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .prod-price{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .prod-price span{color:var(--muted);font-size:12px}
+  .prod-stock{text-align:right;min-width:36px}
+  .prod-actions{display:flex;gap:6px}
+  .more-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .more-grid .btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:var(--ink)}
+  .more-grid .btn[disabled]{opacity:.4}
+
+  @media (max-width:599px){
+    #app{display:block;min-height:100dvh;overflow:visible}
+    .mobile-only{display:flex!important}
+    .nav-extra{display:none!important}
+    .topbar{position:sticky;top:0;z-index:25;flex-wrap:nowrap;padding:8px 12px;gap:8px}
+    .topbar h1{font-size:19px;flex:0 0 auto}
+    .topbar .clock{display:none}
+    .topbar .spacer{display:none}
+    .topbar a.ext-link{display:none!important}
+    #syncStatus{margin-left:auto;max-width:42%;font-size:10px;padding:3px 8px;border:1px solid var(--line);border-radius:999px;background:var(--panel);text-align:right}
+    main{padding:12px 12px calc(126px + env(safe-area-inset-bottom));overflow:visible}
+    #buildTag{display:none}
+    #navRail{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;flex-direction:row;gap:2px;padding:4px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));overflow:visible;background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(42,27,18,.08)}
+    .nav-btn{flex:1 1 0;min-width:0;min-height:52px;flex-direction:column;gap:2px;font-size:10px;letter-spacing:.01em;text-transform:none;font-weight:600;padding:4px 2px;border-radius:12px;color:var(--muted)}
+    .nav-btn .ico{font-size:18px;width:auto;opacity:1}
+    .nav-btn.on{background:color-mix(in srgb,var(--accent) 15%,var(--paper));color:var(--accent-dark);font-weight:700}
+    #toast{top:calc(56px + env(safe-area-inset-top));bottom:auto;max-width:calc(100vw - 24px);text-align:center}
+    #mobileCartBtn{display:flex;position:fixed;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:39;min-height:54px;padding:0 8px 0 16px;border:0;border-radius:14px;background:var(--ink);color:#FFFDF9;font-weight:600;align-items:center;justify-content:space-between;box-shadow:0 10px 24px rgba(42,27,18,.28)}
+    #mobileCartBtn[hidden]{display:none!important}
+    #mobileCartBtn .cart-count{font-size:12px;color:#E8DACA}
+    #mobileCartBtn .cart-go{background:var(--accent);border-radius:10px;padding:9px 14px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+    body.cart-open #mobileCartBtn{display:none!important}
+    .cart-panel{position:fixed;z-index:50;left:0;right:0;bottom:0;top:auto;height:92dvh;max-height:92dvh;border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .2s ease;box-shadow:0 -12px 34px rgba(42,27,18,.22);overflow-y:auto;display:flex;flex-direction:column}
+    body.cart-open .cart-panel{transform:none}
+    .cart-head{padding:12px 14px;gap:8px}
+    .cart-head strong{font-size:19px}
+    .cart-head #orderMode{order:5;flex:1 1 100%;min-height:44px;margin-top:2px;width:100%}
+    .cart-head #closeCartBtn{order:4;margin-left:0}
+    #cartLines{flex:1 1 auto;max-height:none;min-height:110px;overflow-y:auto;padding:6px 14px}
+    #orderNotes{min-height:42px;margin:4px 14px 8px}
+    .cart-actions.primary-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 14px 4px;max-height:none;overflow:visible}
+    .cart-actions.primary-actions .btn{min-height:44px;padding:0 4px;font-size:10px;letter-spacing:.02em}
+    .cart-more>summary{display:block;margin:4px 14px;padding:9px;border:1px dashed var(--line);border-radius:9px;text-align:center;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:pointer;list-style:none}
+    .cart-more>summary::-webkit-details-marker{display:none}
+    .cart-more[open]>summary{margin-bottom:6px}
+    .cart-more>.cart-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 14px 8px}
+    .cart-more>.cart-actions .btn{min-height:44px;font-size:10px}
+    .cart-totals{padding:8px 14px;font-size:13px}
+    .tot-row.grand{font-size:20px;padding-top:4px}
+    .charge-wrap{padding:8px 14px calc(12px + env(safe-area-inset-bottom));position:sticky;bottom:0}
+    #chargeBtn{min-height:54px;font-size:14px}
+    #chargeBtn:disabled{background:var(--line);color:var(--muted)}
+    .view-head h2{font-size:22px}
+    .view-head .btn-row .btn{min-height:44px}
+    .panel{padding:12px;border-radius:14px;margin-bottom:12px}
+    .panel h3{font-size:16px}
+    .chips{gap:6px;padding-bottom:8px;scrollbar-width:none}
+    .chips::-webkit-scrollbar{display:none}
+    #catStrip{margin:0 -12px 8px;padding:8px 12px;top:48px}
+    .pos-toolbar{flex-wrap:nowrap;gap:8px}
+    #posSearch{min-height:48px;flex:1 1 auto;min-width:0}
+    #newTicketBtn{white-space:nowrap;min-height:48px;padding:0 12px;font-size:11px}
+    .product-tile .ph{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+    .product-tile .pprice-alt{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:1px}
+    .ing-grid{gap:6px}
+    .ing-btn{min-height:52px;font-size:12px}
+    #view-products .panel>.form-row{grid-template-columns:1fr!important}
+    .prod-row{grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:12px 0}
+    .prod-main{grid-column:1;grid-row:1}
+    .prod-nums{grid-column:2;grid-row:1}
+    .prod-price{text-align:right}
+    .prod-actions{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+    .prod-actions .btn{min-height:40px}
+    .order-top .tag{font-size:9px;padding:2px 6px}
+    .order-actions .btn{min-height:46px}
+    .order-secondary .btn{min-height:38px}
+    .sheet{border-radius:18px 18px 0 0}
+    .more-grid .btn{min-height:50px;font-size:11px}
+  }
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-02-2300';window.__BUILD=BUILD;
-  function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
+  var BUILD='v2026-12-03-0910';window.__BUILD=BUILD;
+  function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function showUpdateBanner(build){
     if(updatePrompted)return; updatePrompted=true;
@@ -364,10 +465,11 @@
     <button class="nav-btn" type="button" data-view="orders" data-perm="orders"><span class="ico">≡</span>Orders</button>
     <button class="nav-btn" type="button" data-view="products" data-perm="products"><span class="ico">◫</span>Products</button>
     <button class="nav-btn" type="button" data-view="stock" data-perm="products"><span class="ico">◉</span>Stock</button>
-    <button class="nav-btn" type="button" data-view="customers" data-perm="customers"><span class="ico">♙</span>Customers</button>
-    <button class="nav-btn" type="button" data-view="reports" data-perm="reports"><span class="ico">▧</span>Reports</button>
-    <button class="nav-btn" type="button" data-view="cash" data-perm="cash"><span class="ico">₱</span>Cash</button>
-    <button class="nav-btn" type="button" data-view="settings" data-perm="settings"><span class="ico">⚙</span>Settings</button>
+    <button class="nav-btn nav-extra" type="button" data-view="customers" data-perm="customers"><span class="ico">♙</span>Customers</button>
+    <button class="nav-btn nav-extra" type="button" data-view="reports" data-perm="reports"><span class="ico">▧</span>Reports</button>
+    <button class="nav-btn nav-extra" type="button" data-view="cash" data-perm="cash"><span class="ico">₱</span>Cash</button>
+    <button class="nav-btn nav-extra" type="button" data-view="settings" data-perm="settings"><span class="ico">⚙</span>Settings</button>
+    <button class="nav-btn mobile-only" id="mobileMoreBtn" type="button"><span class="ico">⋯</span>More</button>
     <div class="rail-foot">
       <div class="rail-user">Signed in<b id="railUser">—</b><span id="railRole" class="tiny"></span></div>
       <button id="logoutBtn" type="button">Log out</button>
@@ -379,9 +481,8 @@
       <span class="clock" id="clock"></span>
       <span class="spacer"></span>
       <span id="syncStatus">Not connected</span><span id="netBadge" class="tag danger" hidden>OFFLINE</span>
-      <a class="btn sm" href="barista.html" target="_blank" rel="noopener" title="Barista screen" style="text-decoration:none">Barista ↗</a>
-      <a class="btn sm" href="payment.html" target="_blank" rel="noopener" style="text-decoration:none">Payment ↗</a>
-      <a class="btn sm" href="owner.html" target="_blank" rel="noopener" style="text-decoration:none">Owner ↗</a>
+      <a class="btn sm ext-link" href="barista.html" target="_blank" rel="noopener" title="Barista screen">Barista ↗</a>
+      <a class="btn sm ext-link" href="payment.html" target="_blank" rel="noopener">Payment ↗</a>
     </header>
     <main>
       <section id="view-pos" class="view">
@@ -403,19 +504,24 @@
             </div>
             <div id="cartLines"></div>
             <textarea id="orderNotes" placeholder="Notes / instructions"></textarea>
-            <div class="cart-actions">
-              <button class="btn" id="newBtn" type="button">＋ New</button>
-              <button class="btn" id="holdBtn" type="button">⏸ Hold</button>
-              <button class="btn" id="ordersBtn" type="button">≡ Orders</button>
-              <button class="btn" id="splitBtn" type="button">½ Split</button>
+            <div class="cart-actions primary-actions">
+              <button class="btn" id="newBtn" type="button">New</button>
+              <button class="btn" id="holdBtn" type="button">Hold</button>
+              <button class="btn" id="ordersBtn" type="button">Orders</button>
+              <button class="btn" id="splitBtn" type="button">Split</button>
               <button class="btn" id="discBtn" type="button" data-perm="discount">% Discount</button>
-              <button class="btn" id="custBtn" type="button">♙ Customer</button>
-              <button class="btn" id="notesBtn" type="button">✎ Notes</button>
-              <button class="btn" id="drawerBtn" type="button">▣ Drawer</button>
-              <button class="btn" id="nameBtn" type="button">Name</button>
-              <button class="btn danger" id="voidBtn" type="button" data-perm="void">Void</button>
-              <button class="btn ghost" id="clearBtn" type="button">Clear</button>
+              <button class="btn" id="custBtn" type="button">Customer</button>
             </div>
+            <details class="cart-more">
+              <summary>More actions</summary>
+              <div class="cart-actions">
+                <button class="btn" id="notesBtn" type="button">Notes</button>
+                <button class="btn" id="drawerBtn" type="button">Drawer</button>
+                <button class="btn" id="nameBtn" type="button">Name</button>
+                <button class="btn" id="clearBtn" type="button">Clear</button>
+                <button class="btn danger" id="voidBtn" type="button" data-perm="void">Void</button>
+              </div>
+            </details>
             <div id="cartTotals" class="cart-totals"></div>
             <div class="charge-wrap"><button id="chargeBtn" type="button">Charge</button></div>
           </div>
@@ -440,8 +546,8 @@
 
       <section id="view-products" class="view" hidden>
         <div class="view-head"><h2>Products &amp; inventory</h2><span class="spacer"></span>
-          <button class="btn" id="importMenuBtn" type="button">Load full menu catalog</button>
-          <button class="btn primary" id="newProductBtn" type="button">+ Product</button>
+          <div class="btn-row"><button class="btn" id="importMenuBtn" type="button">Load full menu catalog</button>
+          <button class="btn primary" id="newProductBtn" type="button">+ Product</button></div>
         </div>
         <div class="panel">
           <div class="form-row" style="grid-template-columns:2fr 1fr 1fr">
@@ -569,7 +675,26 @@
   </div>
 </div>
 
-<button id="mobileCartBtn" type="button">View order</button>
+<button id="mobileCartBtn" type="button" hidden>View order</button>
+
+<div class="overlay" id="moreOverlay" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><h2>More</h2><button class="close-x" data-close="moreOverlay" type="button" aria-label="Close">×</button></div>
+    <div class="more-grid">
+      <button class="btn" type="button" data-more-view="cash" data-perm="cash">Cash drawer</button>
+      <button class="btn" type="button" data-more-view="customers" data-perm="customers">Customers</button>
+      <button class="btn" type="button" data-more-view="reports" data-perm="reports">Reports</button>
+      <button class="btn" type="button" data-more-view="settings" data-perm="settings">Settings</button>
+    </div>
+    <div class="group-h">Quick links</div>
+    <div class="more-grid">
+      <a class="btn" href="barista.html" target="_blank" rel="noopener">Barista screen</a>
+      <a class="btn" href="payment.html" target="_blank" rel="noopener">Payment</a>
+    </div>
+    <button class="btn danger" id="moreLogout" type="button" style="width:100%;margin-top:14px">Log out</button>
+    <p class="tiny" style="text-align:center;margin-top:12px">Build <span id="moreBuild"></span></p>
+  </div>
+</div>
 
 <div id="kitchenAlert" class="kitchen-alert" role="alert" hidden>
   <div class="ka-top"><b>NEW ORDER</b><span id="kaNum">#000</span></div>
@@ -1104,10 +1229,12 @@ function applyPerms(){$$('[data-perm]').forEach(function(el){var ok=can(el.datas
 function setView(v){
   activeView=v;
   $$('.view').forEach(function(s){s.hidden=s.id!=='view-'+v});
-  $$('.nav-btn').forEach(function(b){b.classList.toggle('on',b.dataset.view===v)});
+  $$('.nav-btn').forEach(function(b){if(!b.dataset.view)return;b.classList.toggle('on',b.dataset.view===v)});
+  var mb=$('mobileMoreBtn');if(mb)mb.classList.toggle('on',['cash','customers','reports','settings'].indexOf(v)>-1);
   if(v==='reports')renderReports();if(v==='cash')renderCash();if(v==='orders')renderOrders();
   if(v==='products')renderProducts();if(v==='stock')renderStock();if(v==='customers')renderCustomers();
   closeCart();
+  var vmcb=$('mobileCartBtn');if(vmcb)vmcb.hidden=!(cart.length&&v==='pos');
 }
 function artFor(p){
   var up=(state.photos||[]).find(function(x){return x.id===p.photo});
@@ -1199,7 +1326,7 @@ function renderPOS(){
         (na?'<span class="na-tag">Not Available</span>':(low?'<span class="pbar">'+p.stockQty+' left</span>':''))+
         '<img src="'+esc(artFor(p))+'" alt="">'+
         '<span class="pname">'+esc(p.name)+'</span>'+
-        '<span class="pprice">'+money(p.price)+(p.alt?' <span class="tiny">/ '+money(p.alt)+'</span>':'')+'</span>'+
+        '<span class="pprice">'+(p.alt!=null?'<span class="ph">Hot</span> '+money(p.price)+' <span class="pprice-alt">Iced '+money(p.alt)+'</span>':money(p.price))+'</span>'+
         '<span class="tiny">'+esc(productLabel(p))+'</span></button>';
     }).join(''):'<p class="muted">No products. Add some in Products or load the full menu catalog.</p>';
   }
@@ -1226,6 +1353,13 @@ function renderPOS(){
       (ticket.customer?'<div class="tot-row"><span class="tiny">Customer</span><span class="tiny">'+esc(ticket.customer)+'</span></div>':'');
   }
   $('chargeBtn').disabled=!cart.length;
+  $('chargeBtn').textContent=cart.length?'Charge '+money(cartTotal()):'Charge';
+  var mcb=$('mobileCartBtn');
+  if(mcb){
+    var mq=cart.reduce(function(sum,it){return sum+num(it.qty)},0);
+    mcb.hidden=!(cart.length&&activeView==='pos');
+    mcb.innerHTML='<span class="cart-count">'+mq+' item'+(mq===1?'':'s')+' · '+money(cartTotal())+'</span><span class="cart-go">View order</span>';
+  }
 }
 function loadTicket(t){
   if(t.locked){toast('Ticket locked — unlock it first');return}
@@ -1295,18 +1429,22 @@ function renderOrders(){
     if(o.paymentMethod==='paymongo' && o.paymentStatus!=='paid')tags+=' <span class="tag" style="background:#EFF6FF;color:#1D4ED8">Online</span>';
     if(o.paymentStatus==='paid')tags+=' <span class="tag ok">Paid online</span>';
     else if(unpaid)tags+=' <span class="tag warn">Unpaid</span>';
-    return '<div class="queue-row'+(['void','refunded'].includes(st)?' voided':'')+'" data-uid="'+esc(o.uid)+'"><div class="rowhead"><b class="serif">'+pad(o.id)+'</b>'+tags+
-      '<span class="elapsed">'+age+' min ago</span><span class="spacer" style="flex:1"></span>'+
-      '<button class="btn sm" data-detail="'+esc(o.uid)+'" type="button">Details</button>'+
-      '<button class="btn sm" data-print-order="'+esc(o.uid)+'" type="button">Kitchen ticket</button></div>'+
-      '<div class="items">'+items+'</div>'+
-      (o.notes?'<div class="tiny">Note: '+esc(o.notes)+'</div>':'')+
-      ((o.payments||[]).filter(function(p){return p.type==='cash'}).length?'<div class="tiny">Cash '+money((o.payments||[]).filter(function(p){return p.type==='cash'}).reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0))+' · Change '+money((o.payments||[]).reduce(function(a,p){return a+num(p.change||0)},0))+'</div>':'')+
-      '<div class="btn-row">'+
-        (unpaid?'<button class="btn sm primary" data-pay="'+esc(o.uid)+'" type="button">Payment</button>':'')+
-        (st==='preparing'?'<button class="btn sm" data-status="ready" type="button">Mark ready</button>':'')+
-        (!unpaid&&(st==='ready'||st==='pending'||st==='preparing')?'<button class="btn sm dark" data-status="done" type="button">Done</button>':'')+
-        (!['done','void','refunded'].includes(st)?'<button class="btn sm" data-priority="'+esc(o.uid)+'" type="button">Toggle priority</button>':'')+
+    var itemLines=(o.items||[]).map(function(i){return '<div class="oline"><b>'+num(i.qty)+'×</b> '+esc(i.name)+(i.variant?' <span class="tiny">'+esc(i.variant)+'</span>':'')+(i.note?' <span class="tiny">'+esc(i.note)+'</span>':'')+'</div>'}).join('');
+    var cashAmt=(o.payments||[]).filter(function(p){return p.type==='cash'}).reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0);
+    var changeAmt=(o.payments||[]).reduce(function(a,p){return a+num(p.change||0)},0);
+    var cashLine=cashAmt?'<div class="tiny">Cash '+money(cashAmt)+' · Change '+money(changeAmt)+'</div>':'';
+    var primary=(unpaid?'<button class="btn primary" data-pay="'+esc(o.uid)+'" type="button">Payment</button>':'')+
+        (st==='preparing'?'<button class="btn" data-status="ready" type="button">Mark ready</button>':'')+
+        (!unpaid&&(st==='ready'||st==='pending'||st==='preparing')?'<button class="btn dark" data-status="done" type="button">Done</button>':'');
+    return '<div class="queue-row order-card'+(['void','refunded'].includes(st)?' voided':'')+'" data-uid="'+esc(o.uid)+'">'+
+      '<div class="order-top"><b class="oid">'+pad(o.id)+'</b>'+tags+'<span class="elapsed">'+age+' min</span></div>'+
+      '<div class="order-items">'+itemLines+'</div>'+
+      (o.notes?'<div class="order-note">'+esc(o.notes)+'</div>':'')+cashLine+
+      (primary?'<div class="order-actions">'+primary+'</div>':'')+
+      '<div class="order-secondary">'+
+        '<button class="btn sm" data-detail="'+esc(o.uid)+'" type="button">Details</button>'+
+        '<button class="btn sm" data-print-order="'+esc(o.uid)+'" type="button">Kitchen ticket</button>'+
+        (!['done','void','refunded'].includes(st)?'<button class="btn sm" data-priority="'+esc(o.uid)+'" type="button">'+(o.priority?'Remove priority':'Priority')+'</button>':'')+
       '</div></div>';
   }).join('');
 }
@@ -1332,11 +1470,13 @@ function renderProducts(){
   var key=JSON.stringify([productCatFilter,productFilter,lowStockOnly,list.map(function(p){return [p.id,p.name,p.cat,p.group,p.price,p.alt,p.stockQty,p.trackStock,p.active,p.sku,p.barcode,p.lowStockAt]}),(state.stockLogs||[]).slice(0,12).map(function(l){return l.ts+l.id+l.delta}),(state.categories||[]).map(function(c){return c.id+c.name})]);
   if(key===_productsRenderKey)return;
   _productsRenderKey=key;
-  $('productTableWrap').innerHTML='<table><thead><tr><th>Product</th><th>Category</th><th>SKU / barcode</th><th class="num">Price</th><th class="num">Stock</th><th></th></tr></thead><tbody>'+
-    list.map(function(p){
+  $('productTableWrap').innerHTML=list.length?('<div class="prod-list">'+list.map(function(p){
       var low=p.trackStock&&p.stockQty!=null&&p.stockQty<=p.lowStockAt;
-      return '<tr><td><b>'+esc(p.name)+'</b>'+(p.active?'':' <span class="tag">inactive</span>')+'</td><td>'+esc(p.group||p.cat)+'</td><td class="tiny">'+esc(p.sku||'—')+' / '+esc(p.barcode||'—')+'</td><td class="num">'+money(p.price)+(p.alt?' / '+money(p.alt):'')+'</td><td class="num">'+(p.trackStock?(low?'<span class="tag danger">'+p.stockQty+'</span>':esc(p.stockQty)):'—')+'</td><td class="num"><button class="btn sm" data-edit-product="'+esc(p.id)+'" type="button">Edit</button> <button class="btn sm" data-stock-product="'+esc(p.id)+'" type="button">Stock</button></td></tr>';
-    }).join('')+'</tbody></table>';
+      return '<div class="prod-row"><div class="prod-main"><b>'+esc(p.name)+'</b>'+(p.active?'':' <span class="tag">inactive</span>')+'<span class="prod-meta">'+esc(p.group||p.cat)+(p.sku?' · '+esc(p.sku):'')+(p.barcode?' · '+esc(p.barcode):'')+'</span></div>'+
+        '<div class="prod-nums"><div class="prod-price">'+money(p.price)+(p.alt!=null?'<span> / '+money(p.alt)+'</span>':'')+'</div>'+
+        '<div class="prod-stock">'+(p.trackStock?(low?'<span class="tag danger">'+p.stockQty+'</span>':esc(p.stockQty)):'<span class="muted">—</span>')+'</div></div>'+
+        '<div class="prod-actions"><button class="btn sm" data-edit-product="'+esc(p.id)+'" type="button">Edit</button><button class="btn sm" data-stock-product="'+esc(p.id)+'" type="button">Stock</button></div></div>';
+    }).join('')+'</div>'):'<p class="muted">No products match.</p>';
   $('categoryList').innerHTML=(state.categories||[]).map(function(c){return '<span class="tag" style="margin:2px">'+esc(c.name)+' <button type="button" data-del-cat="'+esc(c.id)+'" style="border:0;background:none">×</button></span>'}).join('');
   $('stockHistory').innerHTML=(state.stockLogs||[]).slice(0,12).map(function(l){return '<div class="tiny">'+new Date(l.ts).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+' · '+esc(l.name)+' '+(l.delta>0?'+':'')+l.delta+' · '+esc(l.reason||'')+'</div>'}).join('')||'<p class="muted tiny">No stock movements yet.</p>';
 }
@@ -1904,7 +2044,7 @@ function doLogin(){
 function doLogout(){
   authed=false;currentUserId='';
   try{localStorage.setItem(AUTH_KEY,'0');localStorage.removeItem(USER_KEY)}catch(e){}
-  closeCart();$('app').hidden=true;$('loginOverlay').hidden=false;
+  closeCart();var mcb=$('mobileCartBtn');if(mcb)mcb.hidden=true;$('app').hidden=true;$('loginOverlay').hidden=false;
 }
 function renderTicketList(){
   $('ticketList').innerHTML=state.tickets.length?state.tickets.map(function(t){return '<div class="queue-row"><div class="rowhead"><b class="serif">'+esc(t.name)+'</b><span class="tag">'+money(t.total||0)+'</span></div><div class="items">'+esc((t.items||[]).map(function(i){return i.name+' × '+i.qty}).join(', '))+'</div><div class="btn-row"><button class="btn sm" data-recall="'+esc(t.id)+'" type="button">Recall</button><button class="btn sm danger" data-del-ticket="'+esc(t.id)+'" type="button">Delete</button></div></div>'}).join(''):'<p class="muted">No open orders.</p>';
@@ -1942,6 +2082,8 @@ function openAdd(p){
 function on(id,ev,fn){var el=$(id);if(el)el.addEventListener(ev,fn)}
 on('loginForm','submit',function(e){e.preventDefault();doLogin()});
 on('logoutBtn','click',doLogout);
+on('mobileMoreBtn','click',function(){openModal('moreOverlay')});
+on('moreLogout','click',function(){closeModal('moreOverlay');doLogout()});
 on('kaDismiss','click',hideKitchenAlert);
 on('kaView','click',function(){hideKitchenAlert();orderTab='incoming';setView('orders')});
 on('syncStatus','click',function(){setView('settings')});
@@ -2276,7 +2418,8 @@ document.addEventListener('click',function(e){
   var ing=t.closest('[data-ing]');if(ing){toggleIng(ing.dataset.ing);return}
   var scat=t.closest('[data-scat]');if(scat){[].forEach.call($('stockCats').querySelectorAll('.chip'),function(x){x.classList.toggle('on',x===scat)});renderStock();return}
   var close=t.closest('[data-close]');if(close){closeModal(close.dataset.close);return}
-  var nav=t.closest('.nav-btn');if(nav){setView(nav.dataset.view);return}
+  var mv=t.closest('[data-more-view]');if(mv){closeModal('moreOverlay');setView(mv.dataset.moreView);return}
+  var nav=t.closest('.nav-btn');if(nav&&nav.dataset.view){setView(nav.dataset.view);return}
   var rec=t.closest('[data-recall]');if(rec){var tt=state.tickets.find(function(x){return x.id===rec.dataset.recall});if(tt)loadTicket(tt);closeModal('ticketOverlay');return}
   var lk=t.closest('[data-lock]');if(lk){var lt=state.tickets.find(function(x){return x.id===lk.dataset.lock});if(lt){lt.locked=!lt.locked;save();renderTickets();renderTicketList();renderOrders();toast(lt.locked?'Ticket locked':'Ticket unlocked')}return}
   var delT=t.closest('[data-del-ticket]');if(delT){state.tickets=state.tickets.filter(function(x){return x.id!==delT.dataset.delTicket});save();renderTickets();renderTicketList();renderOrders();return}
