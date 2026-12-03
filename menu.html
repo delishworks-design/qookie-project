@@ -272,7 +272,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-03-1620';window.__BUILD=BUILD;
+  var BUILD='v2026-12-03-1640';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   var updatePrompted=false;
   function showUpdateBanner(build){
@@ -313,6 +313,10 @@
   </section>
 
   <section id="menu" class="view" hidden>
+    <div id="tableExpired" class="closed-banner" hidden style="margin:0 0 12px;border-radius:14px">
+      <strong>Table session expired</strong>
+      <span>Please tap or scan your table QR code again to order.</span>
+    </div>
     <div class="sticky-head">
     <header class="top">
       <div class="avatar" aria-hidden="true"><img src="assets/kapetid-logo.png" alt=""></div>
@@ -667,13 +671,26 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   function rawUrl(){return 'https://raw.githubusercontent.com/'+repoName()+'/main/data.json?t='+Date.now()}
 
   var products=[],photos=[],inventory={},activeCat='all',searchTerm='',cart=[],checkoutStep=1,orderMode=null,payMethod='counter';
-  var tableNo='';
+  var tableNo='', TABLE_TTL=10*60*1000, tableTs=0;
   try{var tq=parseInt(new URLSearchParams(location.search).get('table'),10);if(tq>=1&&tq<=5)tableNo=String(tq)}catch(e){}
+  if(tableNo){
+    try{tableTs=Number(sessionStorage.getItem('qookie.table.ts.'+tableNo))||0}catch(e){}
+    if(!tableTs){tableTs=Date.now();try{sessionStorage.setItem('qookie.table.ts.'+tableNo,String(tableTs))}catch(e){}}
+  }
+  function tableExpired(){return !!tableNo && (Date.now()-tableTs)>TABLE_TTL}
+  function renderTableSession(){
+    var b=$('tableExpired');
+    if(!b)return;
+    var exp=tableExpired();
+    b.hidden=!exp;
+    if(exp){$('cartbar').hidden=true;$('nav').style.display='';}
+  }
   function applyTable(){
     if(!tableNo)return;
     var b=$('tableBadge');if(b){b.textContent='Table '+tableNo;b.hidden=false}
     var ot=$('onboardTable');if(ot){ot.textContent='Table '+tableNo;ot.hidden=false}
     var dl=$('dineLabel');if(dl)dl.textContent='Dine in · Table '+tableNo;
+    renderTableSession();
   }
   var detailId=null,detailVariant=null,detailQty=1;
   var myUids=[],knownOrders=[],statusMap={},currentOrder=null,readyAck=[],preparingAck=[];
@@ -694,10 +711,12 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   var shopOpenAt=0,SHOP_STALE_MS=150000;
   function shopOpen(){return shopOpenAt>0&&(Date.now()-shopOpenAt<SHOP_STALE_MS)}
   function renderShopState(){
+    var expired=tableExpired();
+    if($('tableExpired'))$('tableExpired').hidden=!expired;
     var closed=!shopOpen();
-    var el=$('shopClosed');if(el)el.hidden=!closed;
-    var b=$('checkoutBtn');if(b)b.disabled=!cart.length||closed||sending;
-    var pb=$('placeBtn');if(pb)pb.disabled=!orderMode||closed||sending;
+    var el=$('shopClosed');if(el)el.hidden=!closed||expired;
+    var b=$('checkoutBtn');if(b)b.disabled=!cart.length||closed||expired||sending;
+    var pb=$('placeBtn');if(pb)pb.disabled=!orderMode||closed||expired||sending;
   }
   function getCookie(k){try{var m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?decodeURIComponent(m[1]):''}catch(e){return ''}}
   function setCookie(k,v,maxAge){try{document.cookie=k+'='+encodeURIComponent(v)+';path=/;max-age='+maxAge+';SameSite=Lax'}catch(e){}}
@@ -1103,7 +1122,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
 
   function placeOrder(){
     if(sending||!cart.length||!orderMode)return;
-    var block=!shopOpen()?'Ordering is closed. Please order at the counter.':(cartQty()>40?'Too many items in one order.':rateBlock());
+    var block=tableExpired()?'This table session has expired. Please tap or scan the table QR again.':(!shopOpen()?'Ordering is closed. Please order at the counter.':(cartQty()>40?'Too many items in one order.':rateBlock()));
     if(block){$('sendErr2').textContent=block;$('sendErr2').hidden=false;return}
     if('Notification' in window&&Notification.permission==='default'){
       try{Notification.requestPermission()}catch(e){}
@@ -1371,6 +1390,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   applyTable();
   boot();
   setInterval(flushPending,30000);
+  setInterval(renderTableSession,15000);
 })();
 </script>
 <div id="buildTag" style="position:fixed;right:6px;bottom:3px;font:10px/1 monospace;opacity:.35;z-index:9999;pointer-events:none;color:#000"></div>
