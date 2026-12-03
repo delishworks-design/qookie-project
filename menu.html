@@ -272,7 +272,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-03-2000';window.__BUILD=BUILD;
+  var BUILD='v2026-12-03-2012';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   var updatePrompted=false;
   function showUpdateBanner(build){
@@ -1090,7 +1090,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   }
   function sendOrder(uid,items,total,customer,mode,notes,table,online){
     var ts=new Date().toISOString();
-    var localId=Number(String(Date.now()).slice(-6));
+    var localId=1000+(Date.now()%9000);
     var order={id:localId,uid:uid,items:items,total:num(total),profit:num(total),ts:ts,status:'pending',statusAt:ts,customer:customer,mode:mode||null,notes:notes||null,table:table||null,source:'menu',paymentMethod:online?'paymongo':'counter',paymentStatus:online?'awaiting_online':'unpaid'};
     knownOrders=knownOrders.filter(function(o){return String(o.uid)!==String(order.uid)}).concat([order]);
     if(!navigator.onLine){
