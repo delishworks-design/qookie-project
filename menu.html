@@ -272,7 +272,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-03-1600';window.__BUILD=BUILD;
+  var BUILD='v2026-12-03-1620';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   var updatePrompted=false;
   function showUpdateBanner(build){
@@ -536,24 +536,35 @@
   function sbStatuses(){
     return sbToken().then(function(at){return sbRow(at)}).then(function(row){return row.doc||{}});
   }
-  var rt=null,rtReady=false,pending=[];
-  function loadPending(){try{pending=JSON.parse(localStorage.getItem(PENDING_KEY)||'[]')||[]}catch(e){pending=[]}}
+  var rt=null,rtReady=false,pending=[],flushing=false;
+  function loadPending(){
+    var raw=[];try{raw=JSON.parse(localStorage.getItem(PENDING_KEY)||'[]')||[]}catch(e){raw=[]}
+    var seen={};pending=raw.filter(function(o){if(!o||!o.uid||seen[o.uid])return false;seen[o.uid]=1;delete o._sent;delete o._ok;return true});
+  }
   function savePending(){try{localStorage.setItem(PENDING_KEY,JSON.stringify((pending||[]).slice(-20)))}catch(e){}}
+  function queuePending(o){
+    if(!o||!o.uid)return;
+    if(pending.some(function(x){return String(x.uid)===String(o.uid)}))return;
+    pending.push(o);
+    if(pending.length>20)pending=pending.slice(-20);
+    savePending();
+  }
   function flushPending(){
-    if(!navigator.onLine||!pending.length)return;
-    var list=pending.slice();
-    var i=0;function next(){
+    if(flushing||!navigator.onLine||!pending.length)return;
+    flushing=true;
+    var list=pending.slice(),i=0,sent=0;
+    function next(){
       if(i>=list.length){
-        var okIds={};list.forEach(function(o){if(o._sent)okIds[String(o.uid)]=true});
-        pending=pending.filter(function(o){return !okIds[String(o.uid)]});
-        savePending();
-        var sent=list.filter(function(o){return o._sent}).length;
+        pending=pending.filter(function(o){return !o._ok});
+        pending.forEach(function(o){delete o._ok});
+        savePending();flushing=false;
         if(sent)toast(sent+' queued order'+(sent===1?'':'s')+' sent');
         return;
       }
-      var o=list[i++]; delete o._sent;
-      sbAppend(o).then(function(){o._sent=true; if(rtReady)rtRaw('broadcast',{event:'order',payload:o},'b'+Date.now()+Math.random()); next()}).catch(function(){next()});
-    } next();
+      var o=list[i++];delete o._ok;
+      sbAppend(o).then(function(){o._ok=true;sent++;if(rtReady)rtRaw('broadcast',{event:'order',payload:o},'b'+Date.now()+Math.random());next()}).catch(function(){next()});
+    }
+    next();
   }
   function rtRaw(event,payload,ref){try{rt.send(JSON.stringify({topic:SB_TOPIC,event:event,payload:payload,ref:ref,join_ref:'1'}))}catch(e){}}
   function rtConnect(onOrder){
@@ -666,7 +677,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   }
   var detailId=null,detailVariant=null,detailQty=1;
   var myUids=[],knownOrders=[],statusMap={},currentOrder=null,readyAck=[],preparingAck=[];
-  var pollBusy=false,sending=false,pollingStarted=false,toastTimer=null;
+  var pollBusy=false,sending=false,pollingStarted=false,toastTimer=null,submit=null;
 
   function loadReady(){readyAck=[];try{localStorage.removeItem(READY_KEY)}catch(e){}}
   function saveReady(){}
@@ -676,6 +687,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       var raw=sessionStorage.getItem('qookie.justPlaced');
       if(raw){var o=JSON.parse(raw);if(o&&o.uid){myUids=[String(o.uid)];currentOrder=o;statusMap[String(o.uid)]=o.status||'pending';return}}
     }catch(e){}
+    try{var sub=JSON.parse(sessionStorage.getItem('qookie.submit')||'null');if(sub&&sub.uid)submit=sub}catch(e){}
     try{localStorage.removeItem(MY_KEY);localStorage.removeItem(LAST_KEY)}catch(e){}
   }
   function saveMy(){}
@@ -727,7 +739,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     try{if(navigator.vibrate)navigator.vibrate([120,80,120])}catch(e){}
     try{clearTimeout(onPreparing.timer);onPreparing.timer=setTimeout(function(){var el=$('prepPop');if(el)el.hidden=true},12000)}catch(e){}
   }
-  function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.hidden=true},2200)}
+  function toast(msg,ms){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.hidden=true},ms||2200)}
   function showView(name){
     ['loading','error','menu','ticket'].forEach(function(v){$(v).hidden=(v!==name)});
     $('cartbar').hidden=(name!=='menu')||cart.length===0;
@@ -1059,26 +1071,33 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   }
   function sendOrder(uid,items,total,customer,mode,notes,table,online){
     var ts=new Date().toISOString();
-    var localId='M'+Date.now().toString().slice(-6);
+    var localId=Number(String(Date.now()).slice(-6));
     var order={id:localId,uid:uid,items:items,total:num(total),profit:num(total),ts:ts,status:'pending',statusAt:ts,customer:customer,mode:mode||null,notes:notes||null,table:table||null,source:'menu',paymentMethod:online?'paymongo':'counter',paymentStatus:online?'awaiting_online':'unpaid'};
-    knownOrders=knownOrders.concat([order]);
+    knownOrders=knownOrders.filter(function(o){return String(o.uid)!==String(order.uid)}).concat([order]);
     if(!navigator.onLine){
-      if(online)throw new Error('Online payment requires internet connection.');
-      pending.push(order);savePending();return Promise.resolve(order);
+      if(online)return Promise.reject(new Error('Online payment requires internet connection.'));
+      queuePending(order);return Promise.resolve(order);
     }
-    return apiGet().then(function(r){
-      if(r.ok){
+    return apiGet().catch(function(){return {ok:false}}).then(function(r){
+      if(r&&r.ok){
         var payload=r.payload||{},remoteOrders=extractOrders(payload),id=1;
         remoteOrders.forEach(function(o){if(isFinite(+o.id)&&+o.id>=id)id=+o.id+1});
         order.id=id;
       }
-      return sbAppend(order).catch(function(e){if(online)throw e;pending.push(order);savePending();throw e}).then(function(){return rtSend(order)}).catch(function(e){if(online)throw e;return order});
-    }).then(function(){
-      if(!online)return order;
-      return createPaymongoCheckout(order).then(function(j){order.checkoutUrl=j.checkoutUrl;order.checkoutSessionId=j.checkoutSessionId;return order});
+      return sbAppend(order).then(function(){
+        if(rtReady)rtRaw('broadcast',{event:'order',payload:order},'b'+Date.now()+Math.random());
+        if(!online)return order;
+        return createPaymongoCheckout(order).then(function(j){
+          order.checkoutUrl=j.checkoutUrl;order.checkoutSessionId=j.checkoutSessionId;return order;
+        }).catch(function(){
+          order.paymentMethod='counter';order.paymentStatus='unpaid';
+          order.payError='Order saved, but online payment could not start. Please pay at the counter.';
+          return order;
+        });
+      });
     }).catch(function(e){
       if(online)throw e;
-      pending.push(order);savePending();return order;
+      queuePending(order);return order;
     });
   }
 
@@ -1091,8 +1110,12 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     }
     sending=true;$('placeBtn').disabled=true;$('sendErr2').hidden=true;
     var items=cart.map(function(it){return {name:it.name,cat:it.cat,price:it.price,unit:lineUnit(it),variant:it.variant||null,size:null,qty:it.qty}});
-    var total=cartTotal(),customer=($('custName').value||'').trim()||'Guest',notes=($('custNotes').value||'').trim().slice(0,140),uid=newUid();
-    sendOrder(uid,items,total,customer,orderMode,notes,orderMode==='Dine in'?tableNo:'',payMethod==='online').then(function(order){
+    var total=cartTotal(),customer=($('custName').value||'').trim()||'Guest',notes=($('custNotes').value||'').trim().slice(0,140),tbl=orderMode==='Dine in'?tableNo:'',online=payMethod==='online';
+    var sig=JSON.stringify({items:items,total:total,customer:customer,mode:orderMode,notes:notes,table:tbl,online:online});
+    if(!submit||submit.sig!==sig){submit={uid:newUid(),sig:sig};try{sessionStorage.setItem('qookie.submit',JSON.stringify(submit))}catch(e){}}
+    var uid=submit.uid;
+    sendOrder(uid,items,total,customer,orderMode,notes,tbl,online).then(function(order){
+      submit=null;try{sessionStorage.removeItem('qookie.submit')}catch(e){}
       if(myUids.indexOf(uid)===-1)myUids.push(uid);
       currentOrder=order;statusMap[uid]='pending';saveMy();markRate();
       try{sessionStorage.setItem('qookie.justPlaced',JSON.stringify(order))}catch(e){}
@@ -1100,7 +1123,8 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       $('cartSheet').hidden=true;$('custName').value='';$('custNotes').value='';orderMode=null;checkoutStep=1;payMethod='counter';
       if(order.checkoutUrl){toast('Redirecting to secure payment...');setTimeout(function(){location.href=order.checkoutUrl},350);return}
       showView('ticket');
-      toast(pending.indexOf(order)!==-1?'Order saved — will send when the counter is online':'Order '+pad(order.id)+' sent');
+      if(order.payError)toast(order.payError,4200);
+      else toast(pending.some(function(o){return String(o.uid)===String(order.uid)})?'Order saved — will send when the counter is online':'Order '+pad(order.id)+' sent');
     }).catch(function(e){
       $('sendErr2').textContent=e.message||'The order didn\'t go through. Try again.';
       $('sendErr2').hidden=false;
@@ -1324,7 +1348,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     showView('loading');
     loadMenu().then(function(ok){
       handlePaymentReturn();
-      if(!ok&&!navigator.onLine){showView('menu');toast('Offline mode: showing saved menu. Orders will send when online.');render();renderCartBar();return}
+      if(!ok&&!navigator.onLine){showView('menu');toast('Offline mode: showing saved menu. Orders will send when online.');renderMenu();renderCartBar();return}
       if(!ok)return;
       startPolling();
       if(currentOrder&&myUids.indexOf(String(currentOrder.uid))!==-1)showView('ticket');
@@ -1334,7 +1358,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     });
   }
   window.addEventListener('offline',function(){toast('Offline mode: saved on device');renderModes()});
-  window.addEventListener('online',function(){toast('Back online');flushPending();renderModes();loadMenu().then(function(){render();poll();pollStatuses()});});
+  window.addEventListener('online',function(){toast('Back online');flushPending();renderModes();loadMenu().then(function(){renderMenu();poll();pollStatuses()});});
   $('retryBtn').addEventListener('click',boot);
   function tickClock(){$('metaClock').textContent=new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})}
   function updateNetBadge(){var b=$('netBadge');if(!b)return;b.textContent=navigator.onLine?'':'OFFLINE';b.style.color=navigator.onLine?'':'#B91C1C'}
@@ -1346,6 +1370,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   loadPending();
   applyTable();
   boot();
+  setInterval(flushPending,30000);
 })();
 </script>
 <div id="buildTag" style="position:fixed;right:6px;bottom:3px;font:10px/1 monospace;opacity:.35;z-index:9999;pointer-events:none;color:#000"></div>
