@@ -1480,8 +1480,8 @@ function renderOrders(){
       (primary?'<div class="order-actions">'+primary+'</div>':'')+
       '<div class="order-secondary">'+
         '<button class="btn sm" data-detail="'+esc(o.uid)+'" type="button">Details</button>'+
-        (st!=='pending'?'<button class="btn sm" data-print-order="'+esc(o.uid)+'" type="button">Kitchen ticket</button>':'')+
-        (!['done','void','refunded'].includes(st)?'<button class="btn sm" data-priority="'+esc(o.uid)+'" type="button">'+(o.priority?'Remove priority':'Priority')+'</button>':'')+
+        (!['pending','ready','done','void','refunded'].includes(st)?'<button class="btn sm" data-print-order="'+esc(o.uid)+'" type="button">Kitchen ticket</button>':'')+
+        (!['ready','done','void','refunded'].includes(st)?'<button class="btn sm" data-priority="'+esc(o.uid)+'" type="button">'+(o.priority?'Remove priority':'Priority')+'</button>':'')+
       '</div></div>';
   }).join('');
 }
