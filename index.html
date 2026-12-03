@@ -414,7 +414,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-03-1945';window.__BUILD=BUILD;
+  var BUILD='v2026-12-03-2000';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function showUpdateBanner(build){
@@ -617,7 +617,8 @@
             <div class="form-row"><div><label>Receipt footer</label><input id="setFooter"></div></div>
             <div class="form-row"><div><label>Thank-you message</label><input id="setThanks"></div></div>
             <div class="form-row"><div><label>Logo (image URL or data URL)</label><input id="setLogo"></div></div>
-            <div class="form-row"><div><label>Low-stock threshold</label><input id="setLowStock" type="number" min="0"></div><div><label>Void password / code</label><input id="setVoidCode" type="password" placeholder="Manager code"></div></div>
+            <div class="form-row"><div><label>Low-stock threshold</label><input id="setLowStock" type="number" min="0"></div><div><label>Void / refund code</label><input id="setVoidCode" type="password" placeholder="Code" autocomplete="off"></div></div>
+            <p class="tiny" style="margin:-4px 0 10px">Required when voiding an item/ticket or issuing a refund. Admin password also works.</p>
             <button class="btn dark" id="saveShopBtn" type="button">Save store settings</button>
           </div>
           <div class="panel"><h3>Tax</h3>
@@ -638,11 +639,15 @@
             <button class="btn dark" id="savePaymentBtn" type="button">Save payment details</button>
           </div>
           <div class="panel"><h3>Printer &amp; drawer</h3>
-            <div class="btn-row"><button class="btn primary" id="btConnect" type="button">Connect Bluetooth printer</button><button class="btn" id="nativeBtConnect" type="button">Connect paired SPP printer (Android app)</button><button class="btn" id="serialConnect" type="button">Connect USB / Serial</button></div>
-            <p id="deviceStatus" class="tiny" style="margin:10px 0">No device connected</p>
-            <p class="tiny" style="margin:-4px 0 10px;color:var(--muted)">Browser: Web Bluetooth works with BLE printers only. Classic SPP printers (like POS-5990U) need the KAPEtid Android app — use “Connect paired SPP printer (Android app)”.</p>
+            <p id="deviceStatus" class="tiny" style="margin:0 0 12px">No device connected</p>
+            <div class="form-row" style="margin-top:0">
+              <div><label>Connection</label>
+                <div class="btn-row"><button class="btn primary" id="nativeBtConnect" type="button">Paired printer (Android)</button><button class="btn" id="btConnect" type="button">Bluetooth</button><button class="btn" id="serialConnect" type="button">USB / Serial</button></div>
+              </div>
+            </div>
+            <p class="tiny" style="margin:-2px 0 12px;color:var(--muted)">Classic SPP printers (e.g. POS-5990U) should use <b>Paired printer (Android)</b> in the KAPEtid app. Browser Bluetooth supports BLE only.</p>
             <div class="btn-row"><button class="btn" id="testPrint" type="button">Test print</button><button class="btn" id="openDrawerBtn" type="button">Open cash drawer</button></div>
-            <div class="check" style="margin-top:10px"><input type="checkbox" id="drawerOnSale"><label for="drawerOnSale">Open drawer after each sale</label></div>
+            <div class="check" style="margin-top:12px"><input type="checkbox" id="drawerOnSale"><label for="drawerOnSale">Open drawer after each sale</label></div>
             <details style="margin-top:10px"><summary class="tiny">Advanced device settings</summary>
               <div class="form-row" style="margin-top:10px"><div><label>Service UUID (optional)</label><input id="btService" placeholder="000018f0-0000-1000-8000-00805f9b34fb"></div></div>
               <div class="form-row"><div><label>Characteristic UUID (optional)</label><input id="btChar" placeholder="0000ff01-0000-1000-8000-00805f9b34fb"></div></div>
