@@ -414,7 +414,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-03-1710';window.__BUILD=BUILD;
+  var BUILD='v2026-12-03-1945';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function showUpdateBanner(build){
@@ -617,7 +617,7 @@
             <div class="form-row"><div><label>Receipt footer</label><input id="setFooter"></div></div>
             <div class="form-row"><div><label>Thank-you message</label><input id="setThanks"></div></div>
             <div class="form-row"><div><label>Logo (image URL or data URL)</label><input id="setLogo"></div></div>
-            <div class="form-row"><div><label>Low-stock threshold</label><input id="setLowStock" type="number" min="0"></div></div>
+            <div class="form-row"><div><label>Low-stock threshold</label><input id="setLowStock" type="number" min="0"></div><div><label>Void password / code</label><input id="setVoidCode" type="password" placeholder="Manager code"></div></div>
             <button class="btn dark" id="saveShopBtn" type="button">Save store settings</button>
           </div>
           <div class="panel"><h3>Tax</h3>
@@ -834,6 +834,15 @@
   <button class="btn primary" id="opConfirm" type="button" style="width:100%;min-height:52px;margin-top:12px">Confirm payment</button>
 </div></div>
 
+<div class="overlay" id="voidAuthOverlay" hidden>
+  <div class="modal" style="max-width:420px">
+    <div class="modal-head"><b id="voidAuthTitle">Manager authorization</b><button class="btn sm" id="voidAuthClose" type="button">✕</button></div>
+    <p class="tiny" id="voidAuthMsg" style="margin-bottom:10px">Enter the void password/code to continue.</p>
+    <div class="form-row"><div><label for="voidAuthCode">Password / Code</label><input id="voidAuthCode" type="password" autocomplete="off" placeholder="Enter code"></div></div>
+    <p class="tag danger" id="voidAuthErr" hidden>Incorrect code</p>
+    <div class="btn-row" style="margin-top:12px"><button class="btn" id="voidAuthCancel" type="button">Cancel</button><button class="btn danger" id="voidAuthOk" type="button">Authorize</button></div>
+  </div>
+</div>
 <div id="toast" hidden></div>
 <div id="printArea"></div>
 <div id="buildTag" style="position:fixed;right:6px;bottom:3px;font:10px/1 monospace;opacity:.35;z-index:9999;pointer-events:none;color:#000"></div>
@@ -919,7 +928,7 @@ var DEFAULTS={
   customers:[],tickets:[],cashSessions:[],stockLogs:[],audit:[],inventory:{},shopping:{},shoppingQty:{},
   users:[{id:'u-admin',name:'Owner',login:'Qookie',pass:'Qookie123',role:'admin',active:true}],
   shop:{name:'KAPEtid',header:'cookies & coffee',footer:'',thanks:'Thank you!',logo:'',taxOn:false,taxRate:0,lowStock:5},
-  settings:{}
+  settings:{voidCode:'1234'}
 };
 var PERMS={
   admin:['sell','orders','products','customers','reports','cash','settings','discount','refund','void','manageUsers'],
@@ -941,6 +950,21 @@ function toast(msg){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeo
 function openModal(id){$(id).hidden=false}
 function closeModal(id){$(id).hidden=true}
 function closeAll(){$$('.overlay').forEach(function(o){if(o.id!=='loginOverlay')o.hidden=true})}
+var _voidAuthResolve=null;
+function requireVoidAuth(msg){
+  return new Promise(function(resolve){
+    _voidAuthResolve=resolve;
+    $('voidAuthMsg').textContent=msg||'Enter the void password/code to continue.';
+    $('voidAuthCode').value='';$('voidAuthErr').hidden=true;
+    openModal('voidAuthOverlay');
+    setTimeout(function(){var i=$('voidAuthCode');if(i)i.focus()},50);
+  });
+}
+function closeVoidAuth(ok){
+  closeModal('voidAuthOverlay');
+  var r=_voidAuthResolve;_voidAuthResolve=null;
+  if(r)r(!!ok);
+}
 function currentUser(){return state.users.find(function(u){return u.id===currentUserId})||null}
 function can(p){var u=currentUser();if(!u)return false;var list=PERMS[u.role]||[];return list.indexOf('*')>-1||list.indexOf(p)>-1}
 function audit(action,meta){state.audit.unshift({ts:new Date().toISOString(),userId:currentUserId,action:action,meta:meta||''});if(state.audit.length>800)state.audit.length=800}
@@ -1077,7 +1101,8 @@ function normalize(p){
   ['categories','customers','tickets','cashSessions','stockLogs','audit','users'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=clone(d[k])});
   if(!s.users.length)s.users=clone(d.users);
   s.shop=Object.assign({},d.shop,s.shop||{});
-  s.settings=Object.assign({},d.settings,s.settings||{});
+  s.settings=Object.assign({voidCode:'1234'},d.settings,s.settings||{});
+  if(!s.settings.voidCode)s.settings.voidCode='1234';
   s.inventory=(p.inventory&&typeof p.inventory==='object')?p.inventory:{};
   s.shopping=(p.shopping&&typeof p.shopping==='object')?p.shopping:{};
   s.shoppingQty=(p.shoppingQty&&typeof p.shoppingQty==='object')?p.shoppingQty:{};
@@ -1942,10 +1967,12 @@ function confirmOrderPay(){
   if(payMethod==='cash')openDrawer();
   setTimeout(function(){autoPrintReceipt(o)},600);
 }
-function voidOrRefund(o,type){
+async function voidOrRefund(o,type){
   if(!o)return;
   if(o.status==='void'||o.status==='refunded'){toast('Already '+o.status);return}
   if(!can(type==='refunded'?'refund':'void')){toast('No permission');return}
+  var ok=await requireVoidAuth('Enter void password/code to '+(type==='refunded'?'refund':'void')+' '+pad(o.id)+'.');
+  if(!ok)return;
   if(!confirm((type==='refunded'?'Refund ':'Void ')+pad(o.id)+'?'))return;
   o.status=type;o.statusAt=new Date().toISOString();
   audit(type,pad(o.id));save();
@@ -2015,6 +2042,7 @@ function renderSettings(){
   var sh=state.shop;
   var sb=$('settingsBuildTag'); if(sb) sb.textContent=window.__BUILD||'';
   setVal('setShopName',sh.name||'');setVal('setHeader',sh.header||'');setVal('setFooter',sh.footer||'');setVal('setThanks',sh.thanks||'');setVal('setLogo',sh.logo||'');setVal('setLowStock',sh.lowStock||5);
+  setVal('setVoidCode',(state.settings&&state.settings.voidCode)||'1234');
   $('setTaxOn').checked=!!sh.taxOn;setVal('setTaxRate',sh.taxRate||0);
   setVal('syncRepo',syncRepo);setVal('syncToken',syncToken);
   $('drawerOnSale').checked=!!(state.settings&&state.settings.drawerOnSale);
@@ -2114,8 +2142,8 @@ on('cartLines','click',function(e){
   var i=Number(b.dataset.i);if(!cart[i])return;
   var act=b.dataset.line;
   if(act==='inc')cart[i].qty++;
-  else if(act==='dec'){cart[i].qty--;if(cart[i].qty<1)cart.splice(i,1)}
-  else if(act==='del')cart.splice(i,1);
+  else if(act==='dec'){if(cart[i].qty<=1){requireVoidAuth('Enter void password/code to remove this item.').then(function(ok){if(!ok)return;cart.splice(i,1);renderPOS();toast('Item removed')});return} cart[i].qty--;}
+  else if(act==='del'){requireVoidAuth('Enter void password/code to remove this item.').then(function(ok){if(!ok)return;cart.splice(i,1);renderPOS();toast('Item removed')});return}
   else if(act==='edit'){addTarget=cart[i];addQty=num(cart[i].qty);addVariant=cart[i].variant||'';$('addVariant').value=addVariant;$('addNote').value=cart[i].note||'';$('addDisc').value=cart[i].discount||'';$('addDiscType').value=cart[i].discountType||'pct';updateAdd();cart.splice(i,1);openModal('addOverlay')}
   renderPOS();
 });
@@ -2144,7 +2172,23 @@ on('splitList','click',function(e){
   if(cb){var i=Number(cb.dataset.splitCheck); setSplitQty(i,cb.checked?(num(cart[i].qty)||1):0)}
 });
 on('holdBtn','click',function(){saveTicket(false)});
-on('voidBtn','click',function(){if(ticket.id){state.tickets=state.tickets.filter(function(t){return t.id!==ticket.id})}cart=[];ticket=blankTicket();audit('void draft','');save();renderPOS();toast('Order voided')});
+on('voidBtn','click',async function(){
+  if(!cart.length&&!ticket.id){toast('Nothing to void');return}
+  var ok=await requireVoidAuth('Enter void password/code to void this ticket.');
+  if(!ok)return;
+  if(ticket.id){state.tickets=state.tickets.filter(function(t){return t.id!==ticket.id})}
+  cart=[];ticket=blankTicket();audit('void draft','');save();renderPOS();toast('Order voided');
+});
+on('voidAuthClose','click',function(){closeVoidAuth(false)});
+on('voidAuthCancel','click',function(){closeVoidAuth(false)});
+on('voidAuthOk','click',function(){
+  var code=($('voidAuthCode').value||'').trim();
+  var expected=String((state.settings&&state.settings.voidCode)||'1234');
+  var adminOk=currentUser()&&code&&code===String(currentUser().pass||'');
+  if(code&&(code===expected||adminOk)){closeVoidAuth(true)}
+  else{$('voidAuthErr').hidden=false}
+});
+on('voidAuthCode','keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('voidAuthOk').click()}});
 on('clearBtn','click',function(){cart=[];renderPOS();toast('Order cleared')});
 on('checkUpdateBtn','click',function(){var b=$('settingsBuildTag');if(b)b.textContent=window.__BUILD||'';toast('Checking for updates...'); if(window.kapetidCheckUpdate)window.kapetidCheckUpdate(); setTimeout(function(){toast('No update found if nothing appears')},1600)});
 
@@ -2214,7 +2258,7 @@ on('orderList','click',function(e){
   else if(det&&o)openOrderDetail(o);
   else if(prt&&o)printKitchenDevice(o);
 });
-on('detailPrint','click',function(){if(detailOrder)printArea(receiptHtml(detailOrder),true)});
+on('detailPrint','click',function(){if(detailOrder)printReceiptDevice(detailOrder)});
 on('detailVoid','click',function(){if(detailOrder)voidOrRefund(detailOrder,'void')});
 on('detailRefund','click',function(){if(detailOrder)voidOrRefund(detailOrder,'refunded')});
 on('newProductBtn','click',function(){openProductForm(null)});
@@ -2287,6 +2331,7 @@ on('cashSessionCard','click',function(e){
 });
 on('saveShopBtn','click',function(){
   Object.assign(state.shop,{name:$('setShopName').value.trim()||'KAPEtid',header:$('setHeader').value.trim(),footer:$('setFooter').value.trim(),thanks:$('setThanks').value.trim(),logo:$('setLogo').value.trim(),lowStock:Number($('setLowStock').value)||5});
+  state.settings.voidCode=($('setVoidCode').value||'').trim()||state.settings.voidCode||'1234';
   save();renderSettings();renderPOS();toast('Store settings saved');
 });
 on('saveTaxBtn','click',function(){state.shop.taxOn=$('setTaxOn').checked;state.shop.taxRate=num($('setTaxRate').value);save();renderPOS();toast('Tax settings saved')});
