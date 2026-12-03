@@ -484,13 +484,11 @@
     </div>
   </aside>
   <div class="workspace">
-    <header class="topbar">
+    <header class="topbar" style="display:none">
       <h1 id="shopTitle">KAPEtid</h1>
       <span class="clock" id="clock"></span>
       <span class="spacer"></span>
       <span id="syncStatus">Not connected</span><span id="netBadge" class="tag danger" hidden>OFFLINE</span>
-      <a class="btn sm ext-link" href="barista.html" target="_blank" rel="noopener" title="Barista screen">Barista ↗</a>
-      <a class="btn sm ext-link" href="payment.html" target="_blank" rel="noopener">Payment ↗</a>
     </header>
     <main>
       <section id="view-pos" class="view">
@@ -537,9 +535,7 @@
       </section>
 
       <section id="view-orders" class="view" hidden>
-        <div class="view-head"><h2>Orders</h2><span class="spacer"></span>
-          <button class="btn" id="printKitchenAll" type="button">Print kitchen tickets</button>
-        </div>
+        <div class="view-head"><h2>Orders</h2><span class="spacer"></span></div>
         <div class="chips" id="orderTabs">
           <button class="chip on" type="button" data-tab="incoming">Incoming</button>
           <button class="chip" type="button" data-tab="preparing">Preparing</button>
