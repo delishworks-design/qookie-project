@@ -481,7 +481,6 @@
     <a class="nav-btn nav-extra" href="payment.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="ico">₱</span>Payment</a>
     <button class="nav-btn mobile-only" id="mobileMoreBtn" type="button"><span class="ico">⋯</span>More</button>
     <div class="rail-foot">
-      <div class="rail-user">Signed in<b id="railUser">—</b><span id="railRole" class="tiny"></span></div>
       <button id="logoutBtn" type="button">Log out</button>
     </div>
   </aside>
@@ -2071,7 +2070,7 @@ function renderSettings(){
   });
   updateDeviceStatus();
   $('buildLabel').textContent=window.__BUILD||'';
-  $('railUser').textContent=currentUser()?currentUser().name:'—';$('railRole').textContent=currentUser()?currentUser().role:'';
+
   $('shopTitle').textContent=sh.name||'KAPEtid';
   $('userList').innerHTML=state.users.map(function(u){return '<div class="tot-row"><span>'+esc(u.name)+' <span class="tiny">'+esc(u.login)+' · '+esc(u.role)+'</span></span><span><button class="btn sm" data-user-role="'+esc(u.id)+'" type="button">Role</button></span></div>'}).join('');
 }
