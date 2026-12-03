@@ -414,28 +414,36 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-03-2108';window.__BUILD=BUILD;
+  var BUILD='v2026-12-03-2115';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
-  function showUpdateBanner(build){
+  function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
+  function openUpdate(build,url){
+    if(isNative()){
+      var dl=url||('https://delishworks-design.github.io/qookie-project/');
+      try{window.open(dl,'_blank')}catch(e){location.href=dl}
+      return;
+    }
+    var u=new URL(location.href);u.searchParams.set('v',build||Date.now());location.replace(u.toString());
+  }
+  function check(force){
+    var remote='https://delishworks-design.github.io/qookie-project/version.json?t='+Date.now();
+    fetch(remote,{cache:'no-store',mode:'cors'}).then(function(r){if(!r.ok)throw new Error('http');return r.json()}).then(function(j){
+      if(!j||!j.build)return force&&toast('Could not check for updates');
+      if(j.build===BUILD){ if(force)toast('You are on the latest version ('+BUILD+')'); return; }
+      if(force){toast('Update found: '+j.build); setTimeout(function(){openUpdate(j.build,j.url)},400); return;}
+      showUpdateBanner(j.build,j.url);
+    }).catch(function(){ if(force)toast('Could not check for updates'); });
+  }
+  function showUpdateBanner(build,url){
     if(updatePrompted)return; updatePrompted=true;
     var bar=document.createElement('div');
     bar.id='updateBanner';
     bar.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#2A1B12;color:#fff;padding:12px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:14px/1.4 system-ui';
     bar.innerHTML='<span style="flex:1">New update available <b>'+build+'</b></span><button id="updateNowBtn" style="border:0;background:#B7792A;color:#fff;padding:8px 12px;border-radius:8px;font-weight:700">Update</button><button id="updateLaterBtn" style="border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;padding:8px 10px;border-radius:8px">Later</button>';
     document.body.appendChild(bar);
-    document.getElementById('updateNowBtn').onclick=function(){
-      if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update()})})}
-      var u=new URL(location.href);u.searchParams.set('v',build);location.replace(u.toString());
-    };
+    document.getElementById('updateNowBtn').onclick=function(){openUpdate(build,url)};
     document.getElementById('updateLaterBtn').onclick=function(){bar.remove(); setTimeout(function(){updatePrompted=false},300000)};
-  }
-  function check(force){
-    fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-      if(!j||!j.build||j.build===BUILD)return;
-      if(force){var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString()); return;}
-      showUpdateBanner(j.build);
-    }).catch(function(){});
   }
   document.addEventListener('DOMContentLoaded',stamp);
   setTimeout(function(){check(false)},5000);setInterval(function(){check(false)},60000);
@@ -2197,7 +2205,7 @@ on('voidAuthOk','click',function(){
 });
 on('voidAuthCode','keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('voidAuthOk').click()}});
 on('clearBtn','click',function(){cart=[];renderPOS();toast('Order cleared')});
-on('checkUpdateBtn','click',function(){var b=$('settingsBuildTag');if(b)b.textContent=window.__BUILD||'';toast('Checking for updates...'); if(window.kapetidCheckUpdate)window.kapetidCheckUpdate(); setTimeout(function(){toast('No update found if nothing appears')},1600)});
+on('checkUpdateBtn','click',function(){var b=$('settingsBuildTag');if(b)b.textContent=window.__BUILD||'';toast('Checking for updates...'); if(window.kapetidCheckUpdate)window.kapetidCheckUpdate();});
 
 on('chargeBtn','click',startCharge);
 on('mobileCartBtn','click',openCart);
