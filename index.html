@@ -414,7 +414,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-03-2135';window.__BUILD=BUILD;
+  var BUILD='v2026-12-03-2320';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1950,6 +1950,7 @@ function completePayment(){
   lastReceipt=order;$('receiptPreview').innerHTML=receiptHtml(order);openModal('receiptOverlay');
   renderAll();
   sbBroadcast('status',{uid:order.uid,status:'preparing',statusAt:order.statusAt,order:order});
+  sbBroadcast('order',order);
   sbUpsertOrder(order).catch(function(){});
   audit('status preparing',order.uid);
   toast(pad(order.id)+' paid · sent to barista');
@@ -1982,6 +1983,7 @@ function confirmOrderPay(){
   o.status='preparing';o.statusAt=new Date().toISOString();
   audit('payment '+pad(o.id),payMethod);save();renderOrders();renderPOS();closeModal('orderPayOverlay');
   sbBroadcast('status',{uid:o.uid,status:'preparing',statusAt:o.statusAt,order:o});
+  sbBroadcast('order',o);
   sbUpsertOrder(o).catch(function(){});
   toast(pad(o.id)+' paid · sent to barista');
   if(payMethod==='cash')openDrawer();
