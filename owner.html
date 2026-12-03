@@ -84,7 +84,7 @@
 <div id="login"><div class="box">
   <h2>Owner Dashboard</h2><p>KAPEtid · sign in</p>
   <input id="user" value="Cecille123" autocomplete="username" placeholder="Username">
-  <input id="pass" type="password" autocomplete="current-password" placeholder="Password">
+  <input id="pass" type="password" autocomplete="current-password" placeholder="Password" value="">
   <p id="loginErr" hidden>Incorrect username or password</p>
   <button id="loginBtn" type="button">Sign in</button>
 </div></div>
@@ -123,24 +123,23 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-03-2320',RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
+var BUILD='v2026-12-04-0105',RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
 var updatePrompted=false;function showUpdateBanner(build){if(updatePrompted)return;updatePrompted=true;var bar=document.createElement('div');bar.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#2A1B12;color:#fff;padding:12px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:14px/1.4 system-ui';bar.innerHTML='<span style="flex:1">New update <b>'+build+'</b></span><button id="uNow" style="border:0;background:#B7792A;color:#fff;padding:8px 12px;border-radius:8px;font-weight:700">Update</button>';document.body.appendChild(bar);bar.querySelector('#uNow').onclick=function(){var u=new URL(location.href);u.searchParams.set('v',build);location.replace(u.toString())};}
 function checkUpdate(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD)showUpdateBanner(j.build)}).catch(function(){})}
 setTimeout(checkUpdate,5000);setInterval(checkUpdate,60000);
-u.searchParams.set('v',j.build);location.replace(u.toString())}}).catch(function(){});
 var $=function(id){return document.getElementById(id)};
 function money(n){n=Number(n)||0;return '₱'+n.toLocaleString('en-PH',{minimumFractionDigits:0,maximumFractionDigits:2})}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},2200)}
 function login(){
-  if($('user').value.trim()==='Cecille123'&&$('pass').value==='Cecille123'){
-    localStorage.setItem('qookie.owner','1');$('login').hidden=true;$('app').hidden=false;load();return;
+  if($('user').value.trim()==='Kapetidadmin'&&$('pass').value==='Kapetidadmin123'){
+    localStorage.setItem('qookie.auth.v1','1');localStorage.setItem('qookie.owner','1');$('login').hidden=true;$('app').hidden=false;load();return;
   }
   $('loginErr').hidden=false;
 }
 $('loginBtn').addEventListener('click',login);
 $('pass').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
-function doLogout(){localStorage.removeItem('qookie.owner');$('app').hidden=true;$('login').hidden=false;$('user').value='Cecille123';$('pass').value='';$('loginErr').hidden=true}
+function doLogout(){localStorage.removeItem('qookie.auth.v1');localStorage.removeItem('qookie.owner');$('app').hidden=true;$('login').hidden=false;$('user').value='Kapetidadmin';$('pass').value='';$('loginErr').hidden=true}
 $('logoutBtn').addEventListener('click',doLogout);
 $('dockRefresh').addEventListener('click',function(){load();toast('Refreshed')});
 $('dockPrint').addEventListener('click',function(){window.print()});
@@ -191,7 +190,7 @@ function load(){
   }).catch(function(){});
 }
 function pad(n){return '#'+String(n).padStart(3,'0')}
-if(localStorage.getItem('qookie.owner')==='1'){$('login').hidden=true;$('app').hidden=false;load()}
+if(localStorage.getItem('qookie.auth.v1')==='1'||localStorage.getItem('qookie.owner')==='1'){localStorage.setItem('qookie.auth.v1','1');$('login').hidden=true;$('app').hidden=false;load()}
 setInterval(function(){if(!$('app').hidden)load()},15000);
 
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}

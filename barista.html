@@ -162,6 +162,17 @@
 </style>
 </head>
 <body>
+<div id="loginOverlay" style="position:fixed;inset:0;z-index:120;background:#2A1B12;color:#FFFDF9;display:grid;place-items:center;padding:16px">
+  <div style="background:#FFFDF9;color:#2A1B12;border-radius:16px;padding:24px;width:min(100%,380px)">
+    <h2 style="margin:0 0 6px;font-size:26px;letter-spacing:-.04em">KAPEtid</h2>
+    <p style="color:#8A7462;font-size:12px;margin:0 0 18px">Barista sign in</p>
+    <input id="loginUser" type="text" autocomplete="username" value="Kapetidadmin" style="width:100%;min-height:48px;border:1px solid #E8DED1;border-radius:9px;padding:0 12px;margin-bottom:10px;font-size:15px">
+    <input id="loginPass" type="password" autocomplete="current-password" placeholder="Password" style="width:100%;min-height:48px;border:1px solid #E8DED1;border-radius:9px;padding:0 12px;margin-bottom:10px;font-size:15px">
+    <p id="loginErr" hidden style="color:#D94F4F;font-size:12px;margin:0 0 10px">Incorrect username or password</p>
+    <button id="loginBtn" type="button" style="width:100%;min-height:52px;border:0;border-radius:9px;background:#2A1B12;color:#FFFDF9;font-weight:700;text-transform:uppercase;letter-spacing:.06em;cursor:pointer">Sign in</button>
+  </div>
+</div>
+<div id="baristaApp" style="display:none">
 <div class="bar"><div class="bar-in"><div class="brand"><b>KAPEtid</b><small>Barista</small></div><span class="spacer"></span><span class="clock" id="clock"></span><a class="pill ghost" href="index.html">Counter</a><button class="pill" id="refresh" type="button">Refresh</button></div></div>
 <div class="barista-alert" id="baristaAlert" hidden>
   <b>NEW ORDER <span id="baNum"></span></b>
@@ -200,10 +211,11 @@
   </div>
 </div>
 <div id="toast" hidden></div>
+</div>
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-03-2320';var updatePrompted=false;
+var BUILD='v2026-12-04-0105';var updatePrompted=false;
 function showUpdateBanner(build){if(updatePrompted)return;updatePrompted=true;var bar=document.createElement('div');bar.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#2A1B12;color:#fff;padding:12px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:14px/1.4 system-ui';bar.innerHTML='<span style="flex:1">New update <b>'+build+'</b></span><button id="uNow" style="border:0;background:#B7792A;color:#fff;padding:8px 12px;border-radius:8px;font-weight:700">Update</button>';document.body.appendChild(bar);bar.querySelector('#uNow').onclick=function(){var u=new URL(location.href);u.searchParams.set('v',build);location.replace(u.toString())};}
 function checkUpdate(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD)showUpdateBanner(j.build)}).catch(function(){})}
 setTimeout(checkUpdate,5000);setInterval(checkUpdate,60000);
@@ -753,6 +765,15 @@ PROCEDURES['pandan-americano']=[
 var CATALOG=[{"id": "americano", "name": "Americano", "cat": "coffee"}, {"id": "cappuccino", "name": "Cappuccino", "cat": "coffee"}, {"id": "cafe-mocha", "name": "Café Mocha", "cat": "coffee"}, {"id": "hazelnut-mocha", "name": "Hazel Nut Mocha", "cat": "coffee"}, {"id": "salted-caramel-latte", "name": "Salted Caramel Latte", "cat": "coffee"}, {"id": "caramel-macchiato", "name": "Caramel Macchiato", "cat": "coffee"}, {"id": "spanish-latte", "name": "Spanish Latte", "cat": "coffee"}, {"id": "dirty-matcha-latte", "name": "Dirty Matcha Latte", "cat": "coffee"}, {"id": "toffee-nut", "name": "Toffee Nut", "cat": "coffee"}, {"id": "biscoff-latte", "name": "Biscoff Latte", "cat": "coffee"}, {"id": "signature-hot-chocolate", "name": "Signature Hot Chocolate", "cat": "noncoffee"}, {"id": "green-tea-matcha-latte", "name": "Green Tea Matcha Latte", "cat": "noncoffee"}, {"id": "butterscotch-latte", "name": "Butterscotch Latte", "cat": "bestseller"}, {"id": "pandan-americano", "name": "Pandan Americano", "cat": "bestseller"}, {"id": "popcorn-latte", "name": "Popcorn Latte", "cat": "bestseller"}, {"id": "kasoy-latte", "name": "Kasoy Latte", "cat": "bestseller"}, {"id": "vanilla-brulee-latte", "name": "Vanilla Brûlée Latte", "cat": "bestseller"}, {"id": "java-chip-frappuccino", "name": "Java Chip Frappuccino", "cat": "frappe"}, {"id": "smores-frappuccino", "name": "S'mores Frappuccino", "cat": "frappe"}, {"id": "green-tea-matcha-frappe", "name": "Green Tea Matcha Frappe", "cat": "frappe"}, {"id": "caramel-popcorn-frappuccino", "name": "Caramel Popcorn Frappuccino", "cat": "frappe"}, {"id": "blueberry-soda", "name": "Blueberry Soda", "cat": "refresher"}, {"id": "raspberry-soda", "name": "Raspberry Soda", "cat": "refresher"}, {"id": "lychee-soda", "name": "Lychee Soda", "cat": "refresher"}, {"id": "mt-cookies-cream", "name": "Cookies and Cream", "cat": "milktea"}, {"id": "mt-matcha", "name": "Matcha", "cat": "milktea"}, {"id": "mt-winter-melon", "name": "Winter Melon", "cat": "milktea"}, {"id": "mt-mixed-berries", "name": "Mixed Berries", "cat": "milktea"}, {"id": "mt-hazelnut", "name": "Hazelnut", "cat": "milktea"}, {"id": "mt-vanilla", "name": "Vanilla", "cat": "milktea"}, {"id": "mt-salted-caramel", "name": "Salted Caramel", "cat": "milktea"}, {"id": "mt-cheesecake", "name": "Cheesecake", "cat": "milktea"}, {"id": "classic-chocolate-chip", "name": "Classic Chocolate Chip", "cat": "cookies"}, {"id": "chocolate-madness-cookie", "name": "Chocolate Madness", "cat": "cookies"}, {"id": "red-velvet-cream-cheese", "name": "Red Velvet Cream Cheese", "cat": "cookies"}, {"id": "matcha-cashew", "name": "Matcha Cashew", "cat": "cookies"}, {"id": "biscoff-drip", "name": "Biscoff Drip", "cat": "cookies"}, {"id": "blueberry-cheesecake", "name": "Blueberry Cheesecake", "cat": "cheesecake"}, {"id": "strawberry-cake", "name": "Strawberry Cake", "cat": "cakes"}, {"id": "chocolate-moist-cake", "name": "Chocolate Moist Cake", "cat": "cakes"}, {"id": "ube-cake", "name": "Ube Cake", "cat": "cakes"}, {"id": "cloud-cake", "name": "Cloud Cake", "cat": "cakes"}, {"id": "chocolate-cupcake", "name": "Chocolate Cupcake", "cat": "cakes"}, {"id": "cinnamon-sunday", "name": "Cinnamon Sunday", "cat": "cinnamon"}, {"id": "biscoff-bliss", "name": "Biscoff Bliss", "cat": "cinnamon"}, {"id": "chocolate-madness-roll", "name": "Chocolate Madness", "cat": "cinnamon"}, {"id": "strawberry-streusel", "name": "Strawberry Streusel", "cat": "cinnamon"}, {"id": "mini-classic", "name": "Mini Classic", "cat": "minicookies"}, {"id": "mini-matcha", "name": "Mini Matcha", "cat": "minicookies"}, {"id": "mini-red-velvet", "name": "Mini Red Velvet", "cat": "minicookies"}, {"id": "mini-chocolate-madness", "name": "Mini Chocolate Madness", "cat": "minicookies"}, {"id": "mini-biscoff", "name": "Mini Biscoff", "cat": "minicookies"}];
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var POS_AUTH='qookie.auth.v1',BARISTA_AUTH='kapetid.barista.auth.v1';
+function isAuthed(){try{return localStorage.getItem(POS_AUTH)==='1'||localStorage.getItem(BARISTA_AUTH)==='1'}catch(e){return false}}
+function showBaristaApp(){var l=$('loginOverlay'),a=$('baristaApp');if(l)l.style.display='none';if(a)a.style.display='block'}
+function doBaristaLogin(){
+  var u=($('loginUser').value||'').trim(),p=$('loginPass').value||'';
+  if(u==='Kapetidadmin'&&p==='Kapetidadmin123'){try{localStorage.setItem(POS_AUTH,'1');localStorage.setItem(BARISTA_AUTH,'1')}catch(e){} $('loginErr').hidden=true;showBaristaApp();bootAfterAuth();}
+  else $('loginErr').hidden=false;
+}
+function bootAfterAuth(){renderRecipes();load();setInterval(load,10000);rtConnect();}
 function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},2200)}
 function pad(n){return '#'+String(n).padStart(3,'0')}
 function timeAgo(ts){var t=new Date(ts||0).getTime();if(!t)return '';var m=Math.max(0,Math.round((Date.now()-t)/60000));if(m<1)return 'just now';if(m<60)return m+'m ago';var h=Math.floor(m/60);return h+'h '+(m%60)+'m ago'}
@@ -924,12 +945,14 @@ $('orders').addEventListener('click',function(e){
 setInterval(function(){
   var c=$('clock');if(c)c.textContent=new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
 },1000);
-setInterval(load,3000);rtConnect();document.addEventListener('visibilitychange',function(){if(!document.hidden){load();if(rt&&rt.readyState===3){try{rt.close()}catch(e){}}}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){load();if(rt&&rt.readyState===3){try{rt.close()}catch(e){}}}});
 
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}
 function updateNetBadge(){var b=$('netBadge');if(b)b.hidden=navigator.onLine}window.addEventListener('online',updateNetBadge);window.addEventListener('offline',updateNetBadge);updateNetBadge();
 window.addEventListener('online',function(){load()});
-renderRecipes();load();
+$('loginBtn').addEventListener('click',doBaristaLogin);
+$('loginPass').addEventListener('keydown',function(e){if(e.key==='Enter')doBaristaLogin()});
+if(isAuthed()){showBaristaApp();bootAfterAuth();}else{var a=$('baristaApp');if(a)a.style.display='none';}
 })();
 </script>
 </body>
