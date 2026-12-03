@@ -169,7 +169,7 @@
   .volume-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
   .volume-row span{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:14px}
 
-  .group-h{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:18px;letter-spacing:-.02em;margin:10px 0 -4px;color:var(--brown)}
+  .group-h{grid-column:1/-1;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:18px;letter-spacing:-.02em;margin:10px 0 -4px;color:var(--brown)}
   .step-dots{display:flex;gap:6px;margin:0 0 14px}
   .step-dots i{height:4px;flex:1;border-radius:2px;background:var(--line)}
   .step-dots i.on{background:var(--tan)}
@@ -246,7 +246,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-03-1215';window.__BUILD=BUILD;
+  var BUILD='v2026-12-03-1457';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   var updatePrompted=false;
   function showUpdateBanner(build){
