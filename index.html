@@ -414,7 +414,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-03-1640';window.__BUILD=BUILD;
+  var BUILD='v2026-12-03-1710';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function showUpdateBanner(build){
@@ -1435,7 +1435,7 @@ function renderOrders(){
     var cashLine=cashAmt?'<div class="tiny">Cash '+money(cashAmt)+' · Change '+money(changeAmt)+'</div>':'';
     var primary=(unpaid?'<button class="btn primary" data-pay="'+esc(o.uid)+'" type="button">Payment</button>':'')+
         (st==='preparing'?'<button class="btn" data-status="ready" type="button">Mark ready</button>':'')+
-        (!unpaid&&(st==='ready'||st==='pending'||st==='preparing')?'<button class="btn dark" data-status="done" type="button">Done</button>':'');
+        ((st==='ready'||st==='pending'||st==='preparing')?'<button class="btn dark" data-status="done" type="button">Done</button>':'');
     return '<div class="queue-row order-card'+(['void','refunded'].includes(st)?' voided':'')+'" data-uid="'+esc(o.uid)+'">'+
       '<div class="order-top"><b class="oid">'+pad(o.id)+'</b>'+tags+'<span class="elapsed">'+age+' min</span></div>'+
       '<div class="order-items">'+itemLines+'</div>'+
@@ -1449,8 +1449,13 @@ function renderOrders(){
   }).join('');
 }
 function setOrderStatus(o,st){
-  if(st==='done'&&o.source!=='counter'&&!o.paidAt){toast('Confirm payment first');return}
-  o.status=st;o.statusAt=new Date().toISOString();save();
+  o.status=st;o.statusAt=new Date().toISOString();
+  if(st==='done' && o.source!=='counter' && !o.paidAt){
+    o.paidAt=new Date().toISOString();
+    o.paymentStatus='paid';
+    o.paymentMethod=o.paymentMethod||'cash';
+  }
+  save();
   sbBroadcast('status',{uid:o.uid,status:st,statusAt:o.statusAt,order:o});
   sbUpsertOrder(o).catch(function(){return sbSetStatus(o.uid,o.statusAt,st)});
   audit('status '+st,o.uid);renderOrders();toast(pad(o.id)+' → '+st);
