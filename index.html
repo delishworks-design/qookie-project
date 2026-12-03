@@ -414,7 +414,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-03-2100';window.__BUILD=BUILD;
+  var BUILD='v2026-12-03-2108';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function showUpdateBanner(build){
@@ -932,7 +932,7 @@ var DEFAULTS={
   categories:Object.keys(CAT_NAMES).map(function(k){return {id:k,name:CAT_NAMES[k]}}),
   customers:[],tickets:[],cashSessions:[],stockLogs:[],audit:[],inventory:{},shopping:{},shoppingQty:{},
   users:[{id:'u-admin',name:'Owner',login:'Qookie',pass:'Qookie123',role:'admin',active:true}],
-  shop:{name:'KAPEtid',header:'cookies & coffee',footer:'',thanks:'Thank you!',logo:'assets/kapetid-logo.png',taxOn:false,taxRate:0,lowStock:5},
+  shop:{name:'KAPEtid',header:'Coffee • Good Vibes • More',footer:'',thanks:'Thank you!',logo:'assets/kapetid-logo.png',taxOn:false,taxRate:0,lowStock:5},
   settings:{voidCode:'1234'}
 };
 var PERMS={
@@ -1679,7 +1679,8 @@ function receiptHtml(o){
   var sh=state.shop;
   var rows=(o.items||[]).map(function(i){return '<div class="rr"><span>'+esc(i.name)+(i.variant?' ('+esc(i.variant)+')':'')+' × '+num(i.qty)+'</span><span>'+money((i.unit!=null?i.unit:num(i.price))*num(i.qty))+'</span></div>'}).join('');
   var logo=sh.logo||'assets/kapetid-logo.png';
-  return '<div class="receipt"><div class="rh"><img src="'+esc(logo)+'" style="max-width:90px;max-height:70px;object-fit:contain"><br><b>'+esc(sh.name)+'</b><br>'+esc(sh.header||'')+'</div>'+
+  var hdr=(sh.header==='cookies & coffee'||!sh.header)?'Coffee • Good Vibes • More':sh.header;
+  return '<div class="receipt"><div class="rh"><img src="'+esc(logo)+'" style="max-width:100px;max-height:80px;object-fit:contain;display:block;margin:0 auto 4px"><b>'+esc(sh.name)+'</b><br>'+esc(hdr)+'</div>'+
     '<div class="rr"><span>'+new Date(o.ts).toLocaleString('en-PH')+'</span><span>'+pad(o.id)+'</span></div>'+
     (o.customer?'<div class="rr"><span>Customer</span><span>'+esc(o.customer)+'</span></div>':'')+
     (o.mode?'<div class="rr"><span>Mode</span><span>'+esc(o.mode)+(o.table?' · Table '+esc(o.table):'')+'</span></div>':'')+
@@ -2046,7 +2047,8 @@ function setVal(id,val){var el=$(id);if(el&&document.activeElement!==el)el.value
 function renderSettings(){
   var sh=state.shop;
   var sb=$('settingsBuildTag'); if(sb) sb.textContent=window.__BUILD||'';
-  setVal('setShopName',sh.name||'');setVal('setHeader',sh.header||'');setVal('setFooter',sh.footer||'');setVal('setThanks',sh.thanks||'');setVal('setLogo',sh.logo||'');setVal('setLowStock',sh.lowStock||5);
+  var hdr2=(sh.header==='cookies & coffee'||!sh.header)?'Coffee • Good Vibes • More':sh.header;
+  setVal('setShopName',sh.name||'');setVal('setHeader',hdr2);setVal('setFooter',sh.footer||'');setVal('setThanks',sh.thanks||'');setVal('setLogo',sh.logo||'');setVal('setLowStock',sh.lowStock||5);
   setVal('setVoidCode',(state.settings&&state.settings.voidCode)||'1234');
   $('setTaxOn').checked=!!sh.taxOn;setVal('setTaxRate',sh.taxRate||0);
   setVal('syncRepo',syncRepo);setVal('syncToken',syncToken);
