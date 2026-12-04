@@ -95,6 +95,7 @@
   .card-name{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:18px;letter-spacing:-.02em;margin-bottom:8px}
   .card.na{opacity:.55}
   .na-tag{position:absolute;left:8px;top:8px;background:#A33A3A;color:#fff;padding:3px 8px;border-radius:999px;font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+  .best-badge{position:absolute;right:8px;top:8px;background:rgba(255,253,249,.94);color:#8A5A24;border:1px solid #E4C58C;padding:3px 7px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.02em;box-shadow:0 2px 6px rgba(42,27,18,.18)}
   .plate{position:relative}
   .na-add{width:36px;height:36px;display:grid;place-items:center;color:var(--muted)}
   .card-meta{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -272,7 +273,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-0158';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-0840';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -323,8 +324,7 @@
     </label>
 
     <div class="chips" id="catChips">
-      <button class="chip active" type="button" data-cat="all" aria-pressed="true">All</button>
-      <button class="chip" type="button" data-cat="coffee" aria-pressed="false">Coffee</button>
+      <button class="chip active" type="button" data-cat="coffee" aria-pressed="true">Coffee</button>
       <button class="chip" type="button" data-cat="noncoffee" aria-pressed="false">Non-Coffee</button>
       <button class="chip" type="button" data-cat="bestseller" aria-pressed="false">Best Seller</button>
       <button class="chip" type="button" data-cat="frappe" aria-pressed="false">Frappe</button>
@@ -659,7 +659,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   function repoName(){return getLs(REPO_KEY)||REPO_DEFAULT}
   function rawUrl(){return 'https://raw.githubusercontent.com/'+repoName()+'/main/data.json?t='+Date.now()}
 
-  var products=[],photos=[],inventory={},activeCat='all',searchTerm='',cart=[],checkoutStep=1,orderMode=null,payMethod='counter';
+  var products=[],photos=[],inventory={},activeCat='coffee',searchTerm='',cart=[],checkoutStep=1,orderMode=null,payMethod='counter';
   var tableNo='', TABLE_TTL=10*60*1000, tableTs=0;
   try{var tq=parseInt(new URLSearchParams(location.search).get('table'),10);if(tq>=1&&tq<=5)tableNo=String(tq)}catch(e){}
   if(tableNo){
@@ -851,7 +851,6 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   }
   function aboutFor(p){return p.desc||'Made to order.'}
   function inCat(p){
-    if(activeCat==='all')return true;
     if(activeCat==='pastry')return PASTRY_CATS.indexOf(p.cat)>-1;
     return p.cat===activeCat;
   }
@@ -866,7 +865,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     var meta=hasIced?('Hot '+money(p.price)+' · Iced '+money(p.iced)):(p.unitLabel||'');
     var price=hasIced?(money(p.price)+' / '+money(p.iced)):money(p.price),na=!drinkAvail(p);
     return '<div class="card'+(na?' na':'')+'" role="button" tabindex="0" data-open="'+esc(p.id)+'">'+
-      '<div class="plate"><img src="'+heroFor(p)+'" alt="" loading="lazy">'+(na?'<span class="na-tag">Not Available</span>':'')+'</div>'+
+      '<div class="plate"><img src="'+heroFor(p)+'" alt="" loading="lazy">'+(na?'<span class="na-tag">Not Available</span>':'')+(p.cat==='bestseller'?'<span class="best-badge">★ Best Seller</span>':'')+'</div>'+
       '<div class="card-body"><span class="rating">'+esc(GROUPS[p.cat]||'Menu')+'</span>'+
         '<div class="card-name">'+esc(p.name)+'</div>'+
         '<div class="card-meta"><span>'+meta+'</span><b>'+price+'</b>'+
@@ -880,7 +879,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       return inCat(p)&&(!q||String(p.name).toLowerCase().indexOf(q)>-1||String(p.desc||'').toLowerCase().indexOf(q)>-1);
     });
     if(!list.length){$('grid').innerHTML='<p class="empty">Nothing matches that search right now.</p>';return}
-    var showGroups=activeCat==='all'||activeCat==='pastry';
+    var showGroups=activeCat==='pastry';
     var html='';
     GROUP_ORDER.forEach(function(cat){
       var items=list.filter(function(p){return p.cat===cat});

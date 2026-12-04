@@ -80,6 +80,7 @@
   .product-tile .pname{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:14px;line-height:1.15;flex:1}
   .product-tile .pprice{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
   .product-tile .pbar{position:absolute;right:8px;top:8px;font-size:10px;padding:2px 6px;border-radius:999px;background:rgba(255,253,249,.92);border:1px solid var(--line)}
+  .product-tile .best-star{position:absolute;left:8px;top:8px;font-size:11px;padding:2px 6px;border-radius:999px;background:rgba(255,253,249,.94);border:1px solid #E4C58C;color:#8A5A24;font-weight:800}
   .product-tile.low .pbar{color:var(--danger);border-color:#E3C4C4}
   .cart-panel{border:1px solid var(--line);background:var(--paper);border-radius:12px;display:flex;flex-direction:column;max-height:calc(100dvh - 116px);position:sticky;top:0;overflow:hidden}
   .cart-head{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -415,7 +416,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-0158';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-0840';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1125,7 +1126,7 @@ function save(){
   scheduleSync();
 }
 var state=load();
-var cart=[],activeCat='all',activeView='pos',orderTab='incoming';
+var cart=[],activeCat='coffee',activeView='pos',orderTab='incoming';
 var ticket={id:null,name:'',discount:0,discountType:'pct',customerId:'',customer:'',taxOverride:false,taxRate:null,mode:'Dine in',notes:'',sessionId:''};
 var currentUserId='',authed=false;
 var addTarget=null,addQty=1,addVariant='',addDisc=0,addDiscType='pct',addNote='';
@@ -1278,7 +1279,7 @@ function productLabel(p){return p.unit||''}
 var _catsKey='';
 function renderCats(){
   Object.keys(CAT_NAMES).forEach(function(id){if(!(state.categories||[]).some(function(c){return String(c.id)===id}))state.categories.push({id:id,name:CAT_NAMES[id]})});
-  var cats=[{id:'all',name:'All'}].concat((state.categories||[]).filter(function(c){return c.id!=='all'}));
+  var cats=(state.categories||[]).filter(function(c){return c.id!=='all'});
   var key=JSON.stringify([activeCat,cats.map(function(c){return c.id+c.name})]);
   if(key===_catsKey)return;
   _catsKey=key;
@@ -1345,7 +1346,7 @@ function renderPOS(){
   var q=($('posSearch').value||'').trim().toLowerCase();
   var list=state.products.filter(function(p){
     if(!p.active)return false;
-    if(activeCat!=='all'&&p.cat!==activeCat)return false;
+    if(p.cat!==activeCat)return false;
     if(!q)return true;
     return (p.name+' '+(p.sku||'')+' '+(p.barcode||'')+' '+(p.cat||'')).toLowerCase().indexOf(q)>-1;
   });
@@ -1355,6 +1356,7 @@ function renderPOS(){
     $('productGrid').innerHTML=list.length?list.map(function(p){
       var low=p.trackStock&&p.stockQty!=null&&p.stockQty<=p.lowStockAt,na=!drinkAvail(p);
       return '<button class="product-tile '+(low?'low':'')+(na?' na':'')+'" type="button" data-product="'+esc(p.id)+'">'+
+        (p.cat==='bestseller'?'<span class="best-star">★ Best</span>':'')+
         (na?'<span class="na-tag">Not Available</span>':(low?'<span class="pbar">'+p.stockQty+' left</span>':''))+
         '<img src="'+esc(artFor(p))+'" alt="">'+
         '<span class="pname">'+esc(p.name)+'</span>'+
