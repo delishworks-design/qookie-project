@@ -416,7 +416,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-0965';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-0970';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -572,7 +572,7 @@
 
       <section id="view-stock" class="view" hidden>
         <div class="view-head"><h2>Inventory &amp; recipes</h2><span class="spacer"></span><span id="stockSummary" class="tag"></span></div>
-        <div class="panel"><h3>Shopping list — to buy <span id="shopCount" class="tag" style="margin-left:8px"></span></h3><div id="shopList"></div></div>
+        <div class="panel"><h3>Out of Stock! <span id="shopCount" class="tag" style="margin-left:8px"></span></h3><div id="shopList"></div></div>
         <div class="panel"><h3>Inventory audit — tap to mark out of stock</h3><div id="ingGrid"></div></div>
         <div class="panel"><h3>Pastry inventory — tap + / −</h3><div id="pastryStock"></div></div>
         <div class="panel"><h3>Drinks availability</h3><div class="chips" id="stockCats"></div><div id="stockDrinks"></div></div>
@@ -1310,17 +1310,16 @@ function renderStock(){
       return '<button class="ing-btn '+(ingOk(k)?'on':'off')+'" type="button" data-ing="'+esc(k)+'">'+(ingOk(k)?'✓ ':'✕ ')+esc(ING_NAMES[k])+'</button>';
     }).join('')+'</div>';
   }).join('');
-  $('shopCount').textContent=out+' TO BUY';
+  $('shopCount').textContent=out+' OUT OF STOCK';
   var usage={};Object.keys(DRINK_ING).forEach(function(id){DRINK_ING[id].forEach(function(k){usage[k]=(usage[k]||0)+1})});
   function sug(k){return ING_BUY_QTY[k]||Math.max(1,Math.min(5,Math.ceil((usage[k]||1)/2)))}
   function qty(k){return state.shoppingQty[k]!=null?num(state.shoppingQty[k]):sug(k)}
-  var est=outKeys.reduce(function(a,k){return a+qty(k)*(ING_PRICE[k]||0)},0);
-  $('shopList').innerHTML=out?'<div class="cash-row" style="justify-content:space-between"><span class="tiny">Estimated market price · ₱'+est.toLocaleString('en-PH')+'</span><button class="btn sm" type="button" data-act="estimate-qty">Compute qty</button></div>'+outKeys.map(function(k){
-      return '<div class="shop-item"><span class="shop-name">'+esc(ING_NAMES[k])+' <span class="tiny">≈ ₱'+(ING_PRICE[k]||0)+'</span></span>'+
+  $('shopList').innerHTML=out?'<div class="cash-row" style="justify-content:flex-end"><button class="btn sm" type="button" data-act="estimate-qty">Compute qty</button></div>'+outKeys.map(function(k){
+      return '<div class="shop-item"><span class="shop-name">'+esc(ING_NAMES[k])+'</span>'+
         '<div class="shop-controls"><input class="shop-qty" type="number" min="1" step="1" value="'+qty(k)+'" data-qty="'+esc(k)+'" aria-label="Quantity for '+esc(ING_NAMES[k])+'">'+
         '<button class="btn sm primary" type="button" data-ing="'+esc(k)+'">Bought ✓</button></div></div>';
     }).join('')+'<div class="btn-row" style="margin-top:12px"><button class="btn primary" type="button" data-act="buy-all">Mark all bought</button></div>':
-    '<p class="muted">Nothing to buy — all ingredients are available.</p>';
+    '<p class="muted">All ingredients are in stock.</p>';
   var cats=[{id:'all',name:'All'}].concat((state.categories||[]).filter(function(c){return c.id!=='all'}));
   $('pastryStock').innerHTML=state.products.filter(function(p){return PASTRY_CATS.indexOf(p.cat)>-1&&p.active}).map(function(p){
     var q=p.stockQty!=null?num(p.stockQty):0;
