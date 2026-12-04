@@ -127,6 +127,11 @@
   .card-stat b{display:block;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:28px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
   .card-stat span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
   .form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+  #productOverlay .form-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+  #productOverlay .form-row>div{min-width:0}
+  #productOverlay .form-row label{min-height:26px;line-height:1.2;margin-bottom:5px}
+  #productOverlay input,#productOverlay select{min-height:42px}
+  #productOverlay .check{margin:6px 0}
   label{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
   input,select,textarea{width:100%;min-height:40px;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 10px;font-size:14px}
   textarea{min-height:70px;resize:vertical}
@@ -322,6 +327,7 @@
     .sheet{width:100%;max-height:92dvh;border-radius:16px 16px 0 0;padding:16px 14px calc(14px + env(safe-area-inset-bottom))}
     .sheet.wide{max-width:100%}
     .form-row{grid-template-columns:1fr}
+    #productOverlay .form-row{grid-template-columns:1fr}
     .grid2,.grid3,.cash-stats{grid-template-columns:1fr}
     .pay-grid{grid-template-columns:1fr 1fr}
     .cash-row{flex-direction:column;align-items:stretch}
@@ -439,7 +445,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-1090';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-1100';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -597,7 +603,7 @@
         <div class="panel"><h3>Needs restocking <span id="shopCount" class="tag" style="margin-left:8px"></span></h3><div id="shopList"></div></div>
         <div class="panel"><div id="ingGrid"></div></div>
         <div class="panel"><h3>Pastry</h3><div id="pastryStock"></div></div>
-        <div class="panel"><h3>Drinks availability</h3><div class="chips" id="stockCats"></div><div id="stockDrinks"></div></div>
+        <div class="panel"><h3>Products</h3><div class="chips" id="stockCats"></div><div id="stockDrinks"></div></div>
       </section>
 
       <section id="view-customers" class="view" hidden>
@@ -811,18 +817,32 @@
 
 <div class="overlay" id="productOverlay" hidden><div class="sheet wide">
   <div class="sheet-head"><h2 id="productFormTitle">Product</h2><button class="close-x" data-close="productOverlay" type="button">×</button></div>
+  <div class="group-h">Basic details</div>
   <div class="form-row">
     <div><label>Name</label><input id="pName"></div><div><label>Category</label><input id="pCat" list="catOptions"><datalist id="catOptions"></datalist></div>
     <div><label>Group</label><input id="pGroup"></div><div><label>SKU</label><input id="pSku"></div>
-    <div><label>Barcode</label><input id="pBarcode"></div><div><label>Price ₱</label><input id="pPrice" type="number" min="0" step="0.25"></div>
-    <div><label>Iced / alt price ₱</label><input id="pAlt" type="number" min="0" step="0.25"></div><div><label>Cost ₱</label><input id="pCost" type="number" min="0" step="0.25"></div>
-    <div><label>MRP ₱</label><input id="pMrp" type="number" min="0" step="0.25"></div><div><label>Stock qty</label><input id="pStock" type="number" step="1"></div>
-    <div><label>Low-stock at</label><input id="pLow" type="number" min="0" step="1"></div><div><label>Expiration</label><input id="pExp" type="date"></div>
-    <div><label>Image path / URL</label><input id="pImg"></div><div><label>Unit label</label><input id="pUnit"></div>
-    <div style="grid-column:1/-1"><label>Description (shown on the customer menu)</label><input id="pDesc" placeholder="e.g. Espresso and water. Clean and strong."></div>
-    <div style="grid-column:1/-1"><label>Upload photo (shown on the customer menu)</label><input id="pPhotoFile" type="file" accept="image/*" style="width:100%;min-height:44px"><span id="pPhotoName" class="tiny"></span><div id="pPhotoPreviewWrap" style="margin-top:8px"><img id="pPhotoPreview" alt="" style="display:none;max-width:120px;max-height:120px;border:1px solid var(--line);border-radius:8px"></div></div>
+    <div><label>Barcode</label><input id="pBarcode"></div><div><label>Unit label</label><input id="pUnit"></div>
+  </div>
+  <div class="group-h">Pricing</div>
+  <div class="form-row">
+    <div><label>Price ₱</label><input id="pPrice" type="number" min="0" step="0.25"></div>
+    <div><label>Iced / alt price ₱</label><input id="pAlt" type="number" min="0" step="0.25"></div>
+    <div><label>Cost ₱</label><input id="pCost" type="number" min="0" step="0.25"></div>
+    <div><label>MRP ₱</label><input id="pMrp" type="number" min="0" step="0.25"></div>
+  </div>
+  <div class="group-h">Stock</div>
+  <div class="form-row">
+    <div><label>Stock qty</label><input id="pStock" type="number" step="1"></div>
+    <div><label>Low-stock at</label><input id="pLow" type="number" min="0" step="1"></div>
+    <div><label>Expiration</label><input id="pExp" type="date"></div>
   </div>
   <div class="check"><input type="checkbox" id="pTrack"><label for="pTrack">Track stock</label></div>
+  <div class="group-h">Menu photo &amp; description</div>
+  <div class="form-row">
+    <div style="grid-column:1/-1"><label>Description (shown on the customer menu)</label><input id="pDesc" placeholder="e.g. Espresso and water. Clean and strong."></div>
+    <div style="grid-column:1/-1"><label>Image path / URL</label><input id="pImg"></div>
+    <div style="grid-column:1/-1"><label>Upload photo</label><input id="pPhotoFile" type="file" accept="image/*" style="width:100%;min-height:44px"><span id="pPhotoName" class="tiny"></span><div id="pPhotoPreviewWrap" style="margin-top:8px"><img id="pPhotoPreview" alt="" style="display:none;max-width:120px;max-height:120px;border:1px solid var(--line);border-radius:8px"></div></div>
+  </div>
   <div class="check"><input type="checkbox" id="pActive" checked><label for="pActive">Active</label></div>
   <div class="btn-row" style="margin-top:12px"><button class="btn primary" id="saveProductBtn" type="button">Save product</button><button class="btn danger" id="deleteProductBtn" type="button">Delete</button></div>
 </div></div>
