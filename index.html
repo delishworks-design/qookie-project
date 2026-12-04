@@ -416,7 +416,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-0930';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-0935';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -586,8 +586,6 @@
       <section id="view-reports" class="view" hidden>
         <div class="view-head"><h2>Reports</h2><span class="spacer"></span>
           <select id="reportRange" style="width:auto"><option value="today">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="all">All time</option></select>
-          <button class="btn" id="xReportBtn" type="button">X report</button>
-          <button class="btn" id="zReportBtn" type="button">Z report</button>
         </div>
         <div id="reportCards" class="grid3"></div>
         <div class="grid2" style="margin-top:14px">
@@ -607,7 +605,7 @@
             <li><b>Take orders:</b> Go to <b>Sell</b>, add items to the cart, tap <b>Charge</b>, and complete the payment.</li>
             <li><b>Record cash movements:</b> Use <b>Cash in</b> for money added to the drawer, or <b>Cash out</b> for money removed. Enter the amount and reason.</li>
             <li><b>Check expected cash:</b> Expected cash = Opening cash + Cash in - Cash out + Cash sales.</li>
-            <li><b>Close shift:</b> Count the cash in the drawer, enter it in <b>Counted cash</b>, then tap <b>Close / Z</b> to close the shift and print the Z report.</li>
+            <li><b>Close shift:</b> Count the cash in the drawer, enter it in <b>Counted cash</b>, then tap <b>Close</b> to close the shift and print the closing report.</li>
           </ol>
         </div>
         <div id="cashSessionCard"></div>
@@ -1658,8 +1656,8 @@ function renderCash(){
     '<div class="cash-row"><input id="cashAmt" type="number" min="0" step="0.25" placeholder="Amount"><input id="cashReason" placeholder="Reason"><button class="btn" id="cashInBtn" type="button">Cash in</button><button class="btn" id="cashOutBtn" type="button">Cash out</button></div>'+
     '<div class="cash-log">'+(s.cashIn.concat(s.cashOut).slice(-4).map(function(x){return '<span>'+new Date(x.ts).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})+' '+esc(x.type)+' '+money(x.amount)+(x.reason?' · '+esc(x.reason):'')+'</span>'}).join('')||'<span class="muted">No movements</span>')+'</div>'+
     '<div class="cash-log"><span class="tiny">Recent cash sales &amp; change</span>'+(state.orders.filter(function(o){return (o.payments||[]).some(function(p){return p.type==='cash'})}).slice(0,4).map(function(o){var cp=(o.payments||[]).filter(function(p){return p.type==='cash'});return '<span>'+pad(o.id)+' '+money(cp.reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0))+' → change '+money(cp.reduce(function(a,p){return a+num(p.change||0)},0))+'</span>'}).join('')||'<span class="muted">None</span>')+'</div>'+
-    '<div class="cash-row"><input id="countedCash" type="number" min="0" step="0.25" placeholder="Counted cash"><button class="btn" id="xReportBtn2" type="button">X report</button><button class="btn dark" id="closeSessionBtn" type="button">Close / Z</button></div>'+
-    '<p class="tiny" style="margin:8px 0 0">Use <b>X report</b> to check the current shift. Use <b>Close / Z</b> after counting the drawer to close the shift.</p></div>';
+    '<div class="cash-row"><input id="countedCash" type="number" min="0" step="0.25" placeholder="Counted cash"><button class="btn dark" id="closeSessionBtn" type="button">Close</button></div>'+
+    '<p class="tiny" style="margin:8px 0 0">Enter the counted cash, then tap <b>Close</b> to end the shift and print the closing report.</p></div>';
 }
 function cashMove(type){
   var s=activeSession();if(!s)return;
@@ -1672,7 +1670,7 @@ function closeSession(){
   var counted=num($('countedCash').value);
   s.closedAt=new Date().toISOString();s.closedBy=currentUserId;s.countedCash=counted;s.expectedCash=expectedCash(s);s.variance=num(counted-s.expectedCash);
   audit('cash close',s.id);save();renderCash();
-  printReport('Z REPORT · '+state.shop.name,'<p>Closing: '+s.closedAt+'</p><p>Opening cash: '+money(s.startingCash)+'</p><p>Expected: '+money(s.expectedCash)+'</p><p>Counted: '+money(counted)+'</p><p><b>Variance: '+money(s.variance)+'</b></p>');
+  printReport('CLOSING REPORT · '+state.shop.name,'<p>Closing: '+s.closedAt+'</p><p>Opening cash: '+money(s.startingCash)+'</p><p>Expected: '+money(s.expectedCash)+'</p><p>Counted: '+money(counted)+'</p><p><b>Variance: '+money(s.variance)+'</b></p>');
   toast('Shift closed');
 }
 function printArea(html,thermal){
@@ -2344,11 +2342,6 @@ on('deleteCustomerBtn','click',function(){
 });
 on('customerLedger','click',function(e){if(e.target.closest('#ledgerAdd'))ledgerMove('credit');if(e.target.closest('#ledgerPay'))ledgerMove('payment')});
 on('reportRange','change',renderReports);
-on('xReportBtn','click',function(){
-  var list=reportOrders();
-  printReport('X REPORT · '+state.shop.name,'<p>Generated: '+new Date().toLocaleString('en-PH')+'</p><p>Sales: '+money(sumOrders(list))+'</p><p>Orders: '+list.length+'</p><p>Avg: '+money(list.length?sumOrders(list)/list.length:0)+'</p>');
-});
-on('zReportBtn','click',function(){var s=activeSession();if(!s){toast('No open cash session');return}closeSession()});
 on('cashSessionCard','click',function(e){
   if(e.target.closest('#startSessionBtn')){
     state.cashSessions.unshift({id:'s-'+newUid(),openedAt:new Date().toISOString(),openedBy:currentUserId,startingCash:num($('startCash').value),cashIn:[],cashOut:[]});
@@ -2356,9 +2349,6 @@ on('cashSessionCard','click',function(e){
   }
   if(e.target.closest('#cashInBtn')){cashMove('in');return}
   if(e.target.closest('#cashOutBtn')){cashMove('out');return}
-  if(e.target.closest('#xReportBtn2')){
-    var s=activeSession();if(s)printReport('X REPORT · '+state.shop.name,'<p>Expected cash: '+money(expectedCash(s))+'</p>');return;
-  }
   if(e.target.closest('#closeSessionBtn')){closeSession();return}
 });
 on('saveShopBtn','click',function(){
