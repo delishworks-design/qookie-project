@@ -439,7 +439,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-1080';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-1085';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -759,7 +759,7 @@
   </div>
   <div id="payAmountBlock" hidden><div class="form-row"><div><label>Amount tendered</label><input id="payAmount" type="number" min="0" step="0.25" inputmode="decimal"></div></div></div>
   <div id="payCreditBlock" hidden><p class="tiny" id="payCreditInfo"></p></div>
-  <div class="btn-row" style="margin-top:10px"><button class="btn" id="discBtn" type="button" data-perm="discount">Order discount</button><span class="tag" id="payDiscTag">None</span></div>
+  <div class="check"><input type="checkbox" id="orderDiscount"><label for="orderDiscount">20% discount</label></div>
   <div class="check"><input type="checkbox" id="taxOverride"><label for="taxOverride">Override tax for this order</label></div>
   <div class="form-row" style="margin-top:8px"><div><label>Tax %</label><input id="payTaxRate" type="number" min="0" step="0.25"></div></div>
   <div id="paymentsList" style="margin:10px 0"></div>
@@ -1944,12 +1944,13 @@ function startCharge(){
   payMethod='cash';payments=[];
   $('payTaxRate').value=ticket.taxRate!=null?ticket.taxRate:state.shop.taxRate;
   $('taxOverride').checked=!!ticket.taxOverride;
+  $('orderDiscount').checked=num(ticket.discount)>0;
   renderPayment();openModal('paymentOverlay');
 }
 function renderPayment(){
   var total=cartTotal();
   $('payTotal').textContent=money(total);
-  if($('payDiscTag'))$('payDiscTag').textContent=ticket.discount?(ticket.discountType==='pct'?ticket.discount+'%':money(ticket.discount)):'None';
+  if($('orderDiscount'))$('orderDiscount').checked=num(ticket.discount)>0;
   if($('payBreakdown'))$('payBreakdown').textContent='Subtotal '+money(cartSubtotal())+' · Discount −'+money(cartItemDiscount()+cartOrderDiscount())+' · Tax '+money(cartTax())+' · Total '+money(total);
   $$('#payMethods .pay-opt').forEach(function(b){b.classList.toggle('on',b.dataset.method===payMethod)});
   $('payCashBlock').hidden=payMethod!=='cash';$('payAmountBlock').hidden=payMethod==='cash'||payMethod==='credit';$('payCreditBlock').hidden=payMethod!=='credit';
@@ -2282,6 +2283,7 @@ on('quickCash','click',function(e){var b=e.target.closest('[data-quick]');if(!b)
 on('payTendered','input',renderPayment);
 on('payAmount','input',renderPayment);
 on('taxOverride','change',function(){ticket.taxOverride=$('taxOverride').checked;save();renderPOS();renderPayment()});
+on('orderDiscount','change',function(){ticket.discountType='pct';ticket.discount=$('orderDiscount').checked?20:0;save();renderPOS();renderPayment()});
 on('payTaxRate','input',function(){ticket.taxRate=num($('payTaxRate').value);ticket.taxOverride=true;$('taxOverride').checked=true;save();renderPOS();renderPayment()});
 on('paymentsList','click',function(e){var b=e.target.closest('[data-del-pay]');if(!b)return;payments.splice(Number(b.dataset.delPay),1);renderPayment()});
 on('confirmPayment','click',addPayment);
