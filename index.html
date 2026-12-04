@@ -445,7 +445,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-1120';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-1125';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -2699,7 +2699,13 @@ try{
 function updateNetBadge(){var b=$('netBadge');if(!b)return;b.hidden=navigator.onLine; if(!navigator.onLine)setSyncStatus('Offline · saved on device',true)}
 window.addEventListener('online',updateNetBadge);window.addEventListener('offline',updateNetBadge);updateNetBadge();
 renderAll();
-if(authed){showApp();afterAuth()}else{$('app').hidden=true;$('loginOverlay').hidden=false;setSyncStatus('Sign in to sync')}
+if(authed){
+  if(!currentUser()){
+    var au=state.users.find(function(u){return u.login===LOGIN_EMAIL&&u.pass===LOGIN_PASS})||state.users[0];
+    if(au){currentUserId=au.id;try{localStorage.setItem(USER_KEY,au.id)}catch(e){}}
+  }
+  showApp();afterAuth();
+}else{$('app').hidden=true;$('loginOverlay').hidden=false;setSyncStatus('Sign in to sync')}
 setInterval(function(){if(authed&&syncToken&&!syncBusy)pullSync(false)},5000);
 setInterval(pollQueuedOrders,3000);
 setInterval(function(){if(authed)sbHeartbeat()},30000);
