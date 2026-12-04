@@ -448,7 +448,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-1142';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-1145';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1323,7 +1323,7 @@ function setView(v){
   $$('.nav-btn').forEach(function(b){if(!b.dataset.view)return;b.classList.toggle('on',b.dataset.view===v)});
   var mb=$('mobileMoreBtn');if(mb)mb.classList.toggle('on',['cash','customers','reports','settings'].indexOf(v)>-1);
   if(v==='reports')renderReports();if(v==='cash')renderCash();if(v==='orders')renderOrders();
-  if(v==='stock'){renderStock();renderProducts()};if(v==='customers')renderCustomers();
+  if(v==='stock'){renderStock();renderProducts()};if(v==='customers')renderCustomers();if(v==='settings')renderSettings();
   closeCart();
   var vmcb=$('mobileCartBtn');if(vmcb)vmcb.hidden=!(cart.length&&v==='pos');
 }
