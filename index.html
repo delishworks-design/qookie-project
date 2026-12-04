@@ -82,7 +82,7 @@
   .product-tile .pbar{position:absolute;right:8px;top:8px;font-size:10px;padding:2px 6px;border-radius:999px;background:rgba(255,253,249,.92);border:1px solid var(--line)}
   .product-tile .best-star{position:absolute;left:8px;top:8px;font-size:11px;padding:2px 6px;border-radius:999px;background:rgba(255,253,249,.94);border:1px solid #E4C58C;color:#8A5A24;font-weight:800}
   .product-tile.low .pbar{color:var(--danger);border-color:#E3C4C4}
-  .cart-panel{border:1px solid var(--line);background:var(--paper);border-radius:12px;display:flex;flex-direction:column;max-height:calc(100dvh - 116px);position:sticky;top:0;overflow:hidden}
+  .cart-panel{border:1px solid var(--line);background:var(--paper);border-radius:12px;display:flex;flex-direction:column;height:calc(100dvh - 116px);max-height:calc(100dvh - 116px);position:sticky;top:0;overflow:hidden}
   .cart-head{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
   .cart-head strong{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:16px}
   .cart-head .spacer{flex:1}
@@ -90,7 +90,7 @@
   .mode-chips .chip{min-height:36px;padding:0 12px;font-size:11px}
   #closeCartBtn{display:none;width:34px;height:34px;border:1px solid var(--line);background:var(--paper);border-radius:8px;font-size:20px;line-height:1}
   .cart-backdrop{display:none}
-  #cartLines{padding:8px 12px;overflow-y:auto;flex:1 1 auto;min-height:200px}
+  #cartLines{padding:8px 12px;overflow-y:auto;flex:1 1 auto;min-height:0}
   .cart-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;padding:6px 0;border-bottom:1px dashed var(--line)}
   .cart-line .lname{font-size:13px;font-weight:700;line-height:1.2}
   .cart-line .lmeta{font-size:10px;color:var(--muted);margin-top:1px;line-height:1.2}
@@ -237,7 +237,7 @@
     .product-tile img{height:86px}
     .product-tile .pname{font-size:18px}
     .product-tile .pprice{font-size:21px}
-    .cart-panel{max-height:calc(100dvh - 132px)}
+    .cart-panel{height:calc(100dvh - 132px);max-height:calc(100dvh - 132px)}
     .cart-head{padding:14px 18px}
     .cart-head strong{font-size:21px}
     #cartLines{padding:10px 18px}
@@ -395,7 +395,7 @@
     .cart-head strong{font-size:19px}
     .mode-chips{order:5;flex:1 1 100%;margin-top:2px;justify-content:flex-start}
     .cart-head #closeCartBtn{order:4;margin-left:0}
-    #cartLines{flex:1 1 auto;max-height:none;min-height:220px;overflow-y:auto;padding:8px 14px}
+    #cartLines{flex:1 1 auto;max-height:none;min-height:0;overflow-y:auto;padding:8px 14px}
     #orderNotes{min-height:42px;margin:4px 14px 8px}
     .cart-actions.primary-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 14px 4px;max-height:none;overflow:visible}
     .cart-actions.primary-actions .btn{min-height:44px;padding:0 4px;font-size:10px;letter-spacing:.02em}
@@ -439,7 +439,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-1050';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-1055';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
