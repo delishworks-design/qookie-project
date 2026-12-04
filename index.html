@@ -416,7 +416,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-0960';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-0965';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -2541,6 +2541,15 @@ try{
     });
     state.seq=state.orders.reduce(function(m,o){return Math.max(m,num(o.id)+1)},1);
     localStorage.setItem('qookie.ticket.renumber.2026-12-04','1');save();
+  }
+  if(!localStorage.getItem('qookie.cash.fix.2026-12-04')){
+    var fix=state.orders.find(function(o){return String(o.uid)==='mx8axk1i-v43zv28q'});
+    if(fix){
+      fix.id=1;fix.tendered=100;
+      (fix.payments||[]).forEach(function(p){if(p.type==='cash'){p.tendered=100;p.change=40}});
+    }
+    state.seq=state.orders.reduce(function(m,o){return Math.max(m,num(o.id)+1)},1);
+    localStorage.setItem('qookie.cash.fix.2026-12-04','1');save();
   }
   if(!localStorage.getItem('qookie.catalog.v2')){
     syncCatalog();localStorage.setItem('qookie.catalog.v2','1');save();
