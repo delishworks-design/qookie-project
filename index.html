@@ -1905,9 +1905,12 @@ async function deviceWrite(bytes){
 }
 function updateDeviceStatus(){
   var el=$('deviceStatus');if(!el)return;
-  var nativeOk = !!(window.__kapetidNativePrinterConnected);
-  el.textContent=nativeOk?'Native SPP printer connected':(btChar?'Bluetooth printer connected':(serialWriter?'USB/Serial printer connected':'No device connected'));
-  el.className='tag '+(nativeOk||btChar||serialWriter?'ok':'');
+  var parts=[];
+  if(window.__kapetidNativePrinterConnected) parts.push('Android SPP printer');
+  if(btChar) parts.push('Bluetooth printer');
+  if(serialWriter) parts.push('USB/Serial printer');
+  el.textContent=parts.length?('Connected: '+parts.join(' · ')):'No device connected';
+  var dot=$('deviceDot'); if(dot){dot.className='device-dot '+(parts.length?'on':'off');}
 }
 async function connectBt(){
   if(!navigator.bluetooth){toast('Bluetooth not available — use Chrome over HTTPS on Android/desktop');return}
