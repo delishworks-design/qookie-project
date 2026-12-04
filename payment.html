@@ -67,7 +67,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-04-1040';var updatePrompted=false;
+var BUILD='v2026-12-04-1045';var updatePrompted=false;
 function showUpdateBanner(build){ /* disabled on customer side */ }
 function checkUpdate(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD)showUpdateBanner(j.build)}).catch(function(){})}
 setTimeout(checkUpdate,5000);setInterval(checkUpdate,60000);

@@ -437,7 +437,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-1040';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-1045';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -887,7 +887,23 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice"], 
 Object.keys(DRINK_ING).forEach(function(id){
   var arr=DRINK_ING[id];if(!arr.length)return;
   arr.push(id.indexOf('mt-')===0?'straw_milktea':'straw_coffee');
-});
+});function consumeIngredients(o){
+  (o&&o.items||[]).forEach(function(it){
+    var qty=Math.max(1,num(it.qty)||1);
+    var ids=DRINK_ING[it.id]||[];
+    ids.forEach(function(k){state.inventory[k]=Math.max(0,ingLevel(k)-qty)});
+    var prod=state.products.find(function(p){return p.id===it.id});
+    if(ids.length&&!ids.some(function(k){return k==='cup12'||k==='cup16'||k==='cup_milktea'})){
+      var nm=(prod&&prod.name)||it.id||'';
+      var cup=it.id&&it.id.indexOf('mt-')===0||/milktea/i.test(nm)?'cup_milktea':(/iced|frappe|refresher|freeze/i.test((it.id||'')+' '+nm)?'cup16':'cup12');
+      state.inventory[cup]=Math.max(0,ingLevel(cup)-qty);
+    }
+    if(prod&&prod.trackStock&&prod.stockQty!=null&&prod.cat!=='coffee'){
+      prod.stockQty=Math.max(0,num(prod.stockQty)-qty);
+      state.stockLogs.unshift({ts:new Date().toISOString(),name:prod.name,delta:-qty,reason:'Sale '+pad(o.id),by:currentUserId});
+    }
+  });
+}
 var KEY='cookieproject.pos.v1';
 var AUTH_KEY='qookie.auth.v1',USER_KEY='qookie.auth.user';
 var LOGIN_EMAIL='Kapetidadmin',LOGIN_PASS='Kapetidadmin123';
@@ -1975,10 +1991,7 @@ function completePayment(){
   };
   state.orders.unshift(order);state.seq++;
   state.tickets=state.tickets.filter(function(t){return t.id!==ticket.id});
-  cart.forEach(function(it){
-    var p=state.products.find(function(x){return x.id===it.id});
-    if(p&&p.trackStock&&p.stockQty!=null){p.stockQty-=num(it.qty);state.stockLogs.unshift({ts:nowTs,name:p.name,delta:-num(it.qty),reason:'Sale '+pad(order.id),by:currentUserId})}
-  });
+  consumeIngredients(order);
   var cust=state.customers.find(function(c){return c.id===ticket.customerId});
   if(cust){
     cust.points=num(cust.points)+Math.floor(total/100);
@@ -2020,7 +2033,8 @@ function confirmOrderPay(){
   o.payment={type:payMethod,amount:amount,tendered:tendered,change:Math.max(0,tendered-amount),by:currentUserId};
   o.payments=[o.payment];
   o.status='preparing';o.statusAt=new Date().toISOString();
-  audit('payment '+pad(o.id),payMethod);save();renderOrders();renderPOS();closeModal('orderPayOverlay');
+  consumeIngredients(o);
+  audit('payment '+pad(o.id),payMethod);save();renderAll();closeModal('orderPayOverlay');
   sbBroadcast('status',{uid:o.uid,status:'preparing',statusAt:o.statusAt,order:o});
   sbBroadcast('order',o);
   sbUpsertOrder(o).catch(function(){});
