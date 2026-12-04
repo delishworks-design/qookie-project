@@ -86,9 +86,11 @@
   .cart-head{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
   .cart-head strong{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:16px}
   .cart-head .spacer{flex:1}
+  .mode-chips{display:flex;gap:6px}
+  .mode-chips .chip{min-height:36px;padding:0 12px;font-size:11px}
   #closeCartBtn{display:none;width:34px;height:34px;border:1px solid var(--line);background:var(--paper);border-radius:8px;font-size:20px;line-height:1}
   .cart-backdrop{display:none}
-  #cartLines{padding:6px 12px;overflow-y:auto;flex:1 1 auto;min-height:72px}
+  #cartLines{padding:8px 12px;overflow-y:auto;flex:1 1 auto;min-height:200px}
   .cart-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;padding:6px 0;border-bottom:1px dashed var(--line)}
   .cart-line .lname{font-size:13px;font-weight:700;line-height:1.2}
   .cart-line .lmeta{font-size:10px;color:var(--muted);margin-top:1px;line-height:1.2}
@@ -300,7 +302,7 @@
     .panel-head,.cart-head{align-items:center}
     .cart-head{position:sticky;top:0;background:var(--paper);z-index:2;padding:12px 14px}
     .cart-head strong{font-size:18px}
-    .cart-head #orderMode{flex:1;min-width:120px}
+    .mode-chips{flex:1;justify-content:flex-end}
     #closeCartBtn{display:inline-flex;align-items:center;justify-content:center;margin-left:auto}
     .cart-backdrop{display:block;position:fixed;inset:0;background:rgba(24,16,10,.35);z-index:45;opacity:0;pointer-events:none;transition:opacity .2s}
     body.cart-open .cart-backdrop{opacity:1;pointer-events:auto}
@@ -391,9 +393,9 @@
     body.cart-open .cart-panel{transform:none}
     .cart-head{padding:12px 14px;gap:8px}
     .cart-head strong{font-size:19px}
-    .cart-head #orderMode{order:5;flex:1 1 100%;min-height:44px;margin-top:2px;width:100%}
+    .mode-chips{order:5;flex:1 1 100%;margin-top:2px;justify-content:flex-start}
     .cart-head #closeCartBtn{order:4;margin-left:0}
-    #cartLines{flex:1 1 auto;max-height:none;min-height:110px;overflow-y:auto;padding:6px 14px}
+    #cartLines{flex:1 1 auto;max-height:none;min-height:220px;overflow-y:auto;padding:8px 14px}
     #orderNotes{min-height:42px;margin:4px 14px 8px}
     .cart-actions.primary-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 14px 4px;max-height:none;overflow:visible}
     .cart-actions.primary-actions .btn{min-height:44px;padding:0 4px;font-size:10px;letter-spacing:.02em}
@@ -437,7 +439,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-1045';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-1050';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -528,7 +530,7 @@
           <div id="cartBackdrop" class="cart-backdrop" hidden></div>
           <div class="cart-panel" id="cartPanel">
             <div class="cart-head"><strong>YOUR ORDER</strong><span id="ticketName" class="tag">New</span><span class="spacer"></span>
-              <select id="orderMode" style="width:auto;min-height:46px;font-size:15px"><option>Dine in</option><option>Take out</option></select>
+              <div class="mode-chips" id="orderMode"><button class="chip on" data-mode="Dine in" type="button">Dine in</button><button class="chip" data-mode="Take out" type="button">Take out</button></div>
               <button id="closeCartBtn" class="close-x" type="button" aria-label="Close cart">×</button>
             </div>
             <div id="cartLines"></div>
@@ -1416,7 +1418,7 @@ function renderPOS(){
     }).join(''):'<p class="muted">No products. Add some in Products or load the full menu catalog.</p>';
   }
   $('ticketName').textContent=ticket.name||(ticket.id?'Ticket':'New');
-  if(document.activeElement!==$('orderMode'))$('orderMode').value=ticket.mode||'Dine in';
+  document.querySelectorAll('#orderMode [data-mode]').forEach(function(b){b.classList.toggle('on',b.dataset.mode===(ticket.mode||'Dine in'))});
   if(document.activeElement!==$('orderNotes'))$('orderNotes').value=ticket.notes||'';
   var cartKey=JSON.stringify([cart.map(function(it){return [it.id,it.qty,it.unit,it.variant,it.note,it.discount,it.discountType,it.name]}),ticket.customer,ticket.discount,ticket.discountType,cartSubtotal(),cartItemDiscount(),cartOrderDiscount(),cartTax(),cartTotal()]);
   if(cartKey!==_posCartKey){
@@ -2204,7 +2206,7 @@ on('newBtn','click',newTicket);
 on('ordersBtn','click',function(){orderTab='incoming';setView('orders')});
 on('notesBtn','click',function(){$('orderNotes').focus()});
 on('drawerBtn','click',openDrawer);
-on('orderMode','change',function(){ticket.mode=$('orderMode').value});
+on('orderMode','click',function(e){var b=e.target.closest('[data-mode]');if(!b)return;ticket.mode=b.dataset.mode;document.querySelectorAll('#orderMode [data-mode]').forEach(function(x){x.classList.toggle('on',x===b)});save();});
 on('orderNotes','input',function(){ticket.notes=$('orderNotes').value});
 on('catStrip','click',function(e){var b=e.target.closest('[data-cat]');if(!b)return;activeCat=b.dataset.cat;renderPOS()});
 on('ticketTabs','click',function(e){
