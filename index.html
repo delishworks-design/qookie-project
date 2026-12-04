@@ -469,7 +469,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-1200';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-1210';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -930,16 +930,18 @@ Object.keys(DRINK_ING).forEach(function(id){
   var arr=DRINK_ING[id];if(!arr.length)return;
   arr.push(id.indexOf('mt-')===0?'straw_milktea':'straw_coffee');
 });function consumeIngredients(o){
+  var invChanged=false;
   (o&&o.items||[]).forEach(function(it){
     var qty=Math.max(1,num(it.qty)||1);
     var ids=DRINK_ING[it.id]||[];
-    ids.forEach(function(k){state.inventory[k]=Math.max(0,ingLevel(k)-qty)});
+    ids.forEach(function(k){var nv=Math.max(0,ingLevel(k)-qty);if(state.inventory[k]!==nv){state.inventory[k]=nv;invChanged=true}});
     var prod=state.products.find(function(p){return p.id===it.id});
     if(ids.length&&!ids.some(function(k){return k==='cup12'||k==='cup16'||k==='cup_milktea'})){
       var nm=(prod&&prod.name)||it.id||'';
       var cup=it.id&&it.id.indexOf('mt-')===0||/milktea/i.test(nm)?'cup_milktea':(/iced|frappe|refresher|freeze/i.test((it.id||'')+' '+nm)?'cup16':'cup12');
-      state.inventory[cup]=Math.max(0,ingLevel(cup)-qty);
+      var nv2=Math.max(0,ingLevel(cup)-qty);if(state.inventory[cup]!==nv2){state.inventory[cup]=nv2;invChanged=true}
     }
+    if(invChanged)state.inventoryUpdatedAt=Date.now();
     if(prod&&prod.trackStock&&prod.stockQty!=null&&prod.cat!=='coffee'){
       prod.stockQty=Math.max(0,num(prod.stockQty)-qty);
       state.stockLogs.unshift({ts:new Date().toISOString(),name:prod.name,delta:-qty,reason:'Sale '+pad(o.id),by:currentUserId});
@@ -1016,7 +1018,7 @@ var CAT_NAMES={coffee:'Coffee',noncoffee:'Non-Coffee',bestseller:'Best Seller',f
 var DEFAULTS={
   products:[],orders:[],deleted:[],photos:[],seq:1,updatedAt:0,
   categories:Object.keys(CAT_NAMES).map(function(k){return {id:k,name:CAT_NAMES[k]}}),
-  customers:[],tickets:[],cashSessions:[],stockLogs:[],audit:[],inventory:{},shopping:{},shoppingQty:{},
+  customers:[],tickets:[],cashSessions:[],stockLogs:[],audit:[],inventory:{},shopping:{},shoppingQty:{},inventoryUpdatedAt:0,productsUpdatedAt:0,
   users:[{id:'u-admin',name:'Owner',login:'Kapetidadmin',pass:'Kapetidadmin123',role:'admin',active:true}],
   shop:{name:'KAPEtid',header:'Coffee • Good Vibes • More',footer:'',thanks:'Thank you!',logo:'assets/kapetid-logo.png',taxOn:false,taxRate:0,lowStock:5},
   settings:{voidCode:'Kapetidadmin123'}
@@ -1250,11 +1252,20 @@ function applyRemote(remote,render){
     remoteOrders=remoteOrders.filter(function(o){return new Date(o.ts||0).getTime()>=cut});
   }
   var merged=mergeOrders(state.orders,remoteOrders,state.deleted,remoteDeleted);
+  var remoteInvAt=Number(remoteState&&remoteState.inventoryUpdatedAt)||0;
+  var localInvAt=Number(state.inventoryUpdatedAt)||0;
+  var remoteProdAt=Number(remoteState&&remoteState.productsUpdatedAt)||0;
+  var localProdAt=Number(state.productsUpdatedAt)||0;
   if(remoteState&&remoteTime>(state.updatedAt||0)){
     var next=normalize(Object.assign({},remoteState,{orders:remoteOrders,deleted:remoteDeleted}));
-    next.orders=merged.orders;next.deleted=merged.deleted;next.seq=Math.max(localSeq,next.seq);state=next;
+    next.orders=merged.orders;next.deleted=merged.deleted;next.seq=Math.max(localSeq,next.seq);
+    if(localInvAt>remoteInvAt){next.inventory=state.inventory;next.inventoryUpdatedAt=localInvAt}
+    if(localProdAt>remoteProdAt){next.products=state.products;next.productsUpdatedAt=localProdAt}
+    state=next;
   }else{
     state.orders=merged.orders;state.deleted=merged.deleted;state.seq=Math.max(localSeq,(remoteState&&Number(remoteState.seq))||0);
+    if(remoteState&&remoteInvAt>localInvAt){state.inventory=remoteState.inventory||state.inventory;state.inventoryUpdatedAt=remoteInvAt}
+    if(remoteState&&remoteProdAt>localProdAt){state.products=normalize(Object.assign({},clone(DEFAULTS),{products:remoteState.products||[]})).products;state.productsUpdatedAt=remoteProdAt}
   }
   state.seq=Math.max(state.seq,state.orders.reduce(function(m,o){return Math.max(m,Number(o.id)||0)},0)+1);
   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
@@ -1380,7 +1391,7 @@ function renderTickets(){
 function ingLevel(id){var v=state.inventory[id];if(v===false)return 0;if(v===true||v==null)return 3;return Math.max(0,Math.min(3,num(v)))}
 function ingOk(id){return ingLevel(id)>0}
 var LEVEL_LABEL=['Out of stock','Running low','In stock','Well stocked'];
-function toggleIng(id){state.inventory[id]=!ingOk(id);save();renderStock();renderPOS()}
+function toggleIng(id){state.inventory[id]=!ingOk(id);state.inventoryUpdatedAt=Date.now();save();renderStock();renderPOS()}
 function drinkAvail(p){
   var ids=DRINK_ING[p.id]||[];
   if(ids.length)return ids.every(ingOk);
@@ -1634,7 +1645,7 @@ function saveProductForm(){
   var p=editingProduct?state.products.find(function(x){return x.id===editingProduct}):null;
   if(p){Object.assign(p,data);p.history.unshift({ts:new Date().toISOString(),action:'edited',by:currentUserId})}
   else{state.products.push(Object.assign({id:'p-'+newUid(),priceLists:[],history:[]},data));audit('product add',name)}
-  save();renderProducts();renderPOS();closeModal('productOverlay');toast('Product saved');
+  state.productsUpdatedAt=Date.now();save();renderProducts();renderPOS();closeModal('productOverlay');toast('Product saved');
 }
 function syncCatalog(){
   var removed=0,added=0,updated=0;
@@ -1659,7 +1670,7 @@ function syncCatalog(){
 function importCatalog(){
   var r=syncCatalog();
   _productsRenderKey='';_posGridKey='';_catsKey='';
-  save();renderProducts();renderPOS();toast('Catalog updated · '+r.added+' added, '+r.updated+' refreshed'+(r.removed?', '+r.removed+' old items removed':''));
+  state.productsUpdatedAt=Date.now();save();renderProducts();renderPOS();toast('Catalog updated · '+r.added+' added, '+r.updated+' refreshed'+(r.removed?', '+r.removed+' old items removed':''));
 }
 function customerCredit(c){return num((c.ledger||[]).reduce(function(s,l){return s+(l.type==='credit'?num(l.amount):-num(l.amount))},0))}
 function renderCustomers(){
@@ -2592,7 +2603,7 @@ document.addEventListener('input',function(e){
 document.addEventListener('change',function(e){
   var el=e.target;if(!el||!el.dataset||!el.dataset.level)return;
   state.inventory[el.dataset.level]=Math.max(0,Math.min(3,Number(el.value)||0));
-  save();renderStock();renderPOS();
+  state.inventoryUpdatedAt=Date.now();save();renderStock();renderPOS();
 });
 on('resetBtn','click',function(){
   if(!confirm('Reset catalog, customers, cash and settings to defaults? Orders are kept.'))return;
