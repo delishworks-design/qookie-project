@@ -177,7 +177,15 @@
   .shop-qty{width:72px;min-height:38px;text-align:center;padding:4px}
   .shop-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
   .shop-name{flex:1;min-width:160px}
-  .shop-unit{font-size:12px;font-weight:700;color:var(--accent-ink);white-space:nowrap}
+  .shop-unit{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .shop-graph{display:flex;align-items:center;gap:7px}
+  .stock-bar{display:flex;gap:2px;width:58px;flex:none}
+  .stock-bar i{flex:1;height:12px;border-radius:2px;background:var(--line)}
+  .stock-bar i.on{background:currentColor}
+  .stock-bar.level-0{color:var(--danger)}
+  .stock-bar.level-1{color:var(--warn)}
+  .stock-bar.level-2{color:var(--ok)}
+  .stock-bar.level-3{color:var(--info)}
   .shop-cat{margin:6px 0 10px}
   .shop-cat-name{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 4px}
   .group-h.danger{color:var(--danger)}
@@ -429,7 +437,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-1020';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-1040';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1342,7 +1350,9 @@ function renderStock(){
       var list=SHOP_GROUPS[g].filter(function(k){return keys.indexOf(k)>-1});
       if(!list.length)return '';
       return '<div class="shop-cat"><span class="shop-cat-name">'+esc(g)+'</span>'+list.map(function(k){
-        return '<div class="shop-item"><span class="shop-name">'+esc(ING_NAMES[k])+'</span><span class="shop-unit">'+esc(ingUnit(k))+'</span></div>';
+        var lv=ingLevel(k);
+      var bar='<span class="stock-bar level-'+lv+'">'+[0,1,2,3].map(function(i){return '<i'+(i<lv?' class="on"':'')+'></i>'}).join('')+'</span>';
+      return '<div class="shop-item"><span class="shop-name">'+esc(ING_NAMES[k])+'</span><span class="shop-graph">'+bar+'<span class="shop-unit">'+esc(ingUnit(k))+'</span></span></div>';
       }).join('')+'</div>';
     }).join('');
   }
