@@ -138,6 +138,9 @@
   .check{display:flex;align-items:center;gap:8px;font-size:13px;text-transform:none;letter-spacing:0}
   .check input{width:18px;height:18px;min-height:0}
   input[type="file"]{padding:8px;min-height:44px}
+  .file-btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border:1px dashed #D3C1A8;background:#FFFCF7;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+  .file-btn input{display:none}
+  .file-name{font-size:11px;color:var(--muted);margin-left:8px}
   .sheet .btn,.sheet input,.sheet select,.sheet textarea{max-width:100%}
   .queue-row{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;background:var(--paper)}
   .queue-row.voided{background:#FDECEC;border-color:#F2B8B5}
@@ -445,7 +448,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-1130';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-1135';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -654,10 +657,10 @@
           </div>
           <div class="panel"><h3>Payment &amp; WiFi QR</h3>
             <div class="form-row"><div><label>GCash number</label><input id="gcashNumber" placeholder="09XX XXX XXXX"></div></div>
-            <div class="form-row"><div><label>GCash QR image</label><input id="gcashQrFile" type="file" accept="image/*"><img id="gcashQrPreview" alt="" style="display:none;max-width:120px;max-height:120px;margin-top:8px;border:1px solid var(--line);border-radius:8px"></div></div>
+            <div class="form-row"><div><label>GCash QR image</label><label class="file-btn">Choose image<input id="gcashQrFile" type="file" accept="image/*"></label><span id="gcashQrFileName" class="file-name"></span><img id="gcashQrPreview" alt="" style="display:none;max-width:120px;max-height:120px;margin-top:8px;border:1px solid var(--line);border-radius:8px"></div></div>
             <div class="form-row"><div><label>WiFi name (SSID)</label><input id="wifiSsid" placeholder="KAPEtid WiFi"></div></div>
             <div class="form-row"><div><label>WiFi password</label><input id="wifiPass" placeholder="Password"></div></div>
-            <div class="form-row"><div><label>WiFi QR image</label><input id="wifiQrFile" type="file" accept="image/*"><img id="wifiQrPreview" alt="" style="display:none;max-width:120px;max-height:120px;margin-top:8px;border:1px solid var(--line);border-radius:8px"></div></div>
+            <div class="form-row"><div><label>WiFi QR image</label><label class="file-btn">Choose image<input id="wifiQrFile" type="file" accept="image/*"></label><span id="wifiQrFileName" class="file-name"></span><img id="wifiQrPreview" alt="" style="display:none;max-width:120px;max-height:120px;margin-top:8px;border:1px solid var(--line);border-radius:8px"></div></div>
             <button class="btn dark" id="savePaymentBtn" type="button">Save payment details</button>
           </div>
           <div class="panel"><h3>Printer &amp; drawer</h3>
@@ -681,7 +684,7 @@
             <div class="btn-row"><button class="btn" id="checkUpdateBtn" type="button">Check for updates</button></div>
             
           </div>
-          <details class="panel" style="grid-column:1/-1"><summary class="tiny" style="cursor:pointer">Advanced — cloud sync &amp; data</summary>
+          <details class="panel" id="advancedDetails" style="grid-column:1/-1"><summary class="tiny" style="cursor:pointer" id="advancedSummary">Advanced — cloud sync &amp; data 🔒</summary>
             <div class="grid2" style="margin-top:12px">
               <div class="panel"><h3>Cloud sync</h3>
                 <div class="form-row"><div><label>Repository</label><input id="syncRepo" value="delishworks-design/qookie-project-data"></div></div>
@@ -832,7 +835,7 @@
   <div class="form-row">
     <div style="grid-column:1/-1"><label>Description (shown on the customer menu)</label><input id="pDesc" placeholder="e.g. Espresso and water. Clean and strong."></div>
     <div style="grid-column:1/-1"><label>Image path / URL</label><input id="pImg"></div>
-    <div style="grid-column:1/-1"><label>Upload photo</label><input id="pPhotoFile" type="file" accept="image/*" style="width:100%;min-height:44px"><span id="pPhotoName" class="tiny"></span><div id="pPhotoPreviewWrap" style="margin-top:8px"><img id="pPhotoPreview" alt="" style="display:none;max-width:120px;max-height:120px;border:1px solid var(--line);border-radius:8px"></div></div>
+    <div style="grid-column:1/-1"><label>Upload photo</label><label class="file-btn">Choose photo<input id="pPhotoFile" type="file" accept="image/*"></label><span id="pPhotoName" class="file-name"></span><div id="pPhotoPreviewWrap" style="margin-top:8px"><img id="pPhotoPreview" alt="" style="display:none;max-width:120px;max-height:120px;border:1px solid var(--line);border-radius:8px"></div></div>
   </div>
   <div class="check"><input type="checkbox" id="pActive" checked><label for="pActive">Active</label></div>
   <div class="btn-row" style="margin-top:12px"><button class="btn primary" id="saveProductBtn" type="button">Save product</button><button class="btn danger" id="deleteProductBtn" type="button">Delete</button></div>
@@ -2289,6 +2292,17 @@ on('voidAuthOk','click',function(){
 });
 on('voidAuthCode','keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('voidAuthOk').click()}});
 on('clearBtn','click',function(){cart=[];renderPOS();toast('Order cleared')});
+var advancedUnlocked=false;
+var advDet=$('advancedDetails'),advSum=$('advancedSummary');
+if(advSum){advSum.addEventListener('click',function(e){
+  if(advancedUnlocked||!advDet||advDet.open)return;
+  e.preventDefault();
+  var code=prompt('Enter admin password to unlock advanced settings:');
+  if(code===null)return;
+  var expected=String((state.settings&&state.settings.voidCode)||LOGIN_PASS);
+  if(String(code)===expected||String(code)===LOGIN_PASS){advancedUnlocked=true;advDet.open=true;advSum.textContent='Advanced — cloud sync & data';}
+  else toast('Incorrect password');
+});}
 on('checkUpdateBtn','click',function(){var b=$('settingsBuildTag');if(b)b.textContent=window.__BUILD||'';toast('Checking for updates...'); if(window.kapetidCheckUpdate)window.kapetidCheckUpdate();});
 
 on('chargeBtn','click',startCharge);
@@ -2473,8 +2487,8 @@ function uploadQr(kind,input){
   };
   reader.readAsDataURL(file);
 }
-on('gcashQrFile','change',function(){uploadQr('gcash',this)});
-on('wifiQrFile','change',function(){uploadQr('wifi',this)});
+on('gcashQrFile','change',function(){var n=$('gcashQrFileName');if(n)n.textContent=this.files&&this.files[0]?this.files[0].name:'';uploadQr('gcash',this)});
+on('wifiQrFile','change',function(){var n=$('wifiQrFileName');if(n)n.textContent=this.files&&this.files[0]?this.files[0].name:'';uploadQr('wifi',this)});
 on('savePaymentBtn','click',function(){
   state.settings.gcashNumber=$('gcashNumber').value.trim();
   state.settings.wifiSsid=$('wifiSsid').value.trim();
