@@ -469,7 +469,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-1155';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-1200';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1217,7 +1217,6 @@ var editingProduct=null,editingCustomer=null,editingStock=null,detailOrder=null,
 var productFilter='',productCatFilter='',customerFilter='',lowStockOnly=false;
 try{currentUserId=localStorage.getItem(USER_KEY)||''}catch(e){}
 try{authed=localStorage.getItem(AUTH_KEY)==='1'}catch(e){}
-if(authed&&!currentUser()){authed=false;currentUserId=''}
 var syncToken='',syncRepo=REPO_DEFAULT,syncSha=null,syncBusy=false,syncTimer=null;
 try{syncToken=localStorage.getItem(SYNC_TOKEN_KEY)||''}catch(e){}
 try{syncRepo=localStorage.getItem(SYNC_REPO_KEY)||REPO_DEFAULT}catch(e){}
@@ -2091,13 +2090,13 @@ function confirmOrderPay(){
   o.payments=[o.payment];
   o.status='preparing';o.statusAt=new Date().toISOString();
   consumeIngredients(o);
-  audit('payment '+pad(o.id),payMethod);save();renderAll();closeModal('orderPayOverlay');
+  audit('payment '+pad(o.id),payMethod);save();closeModal('orderPayOverlay');
+  lastReceipt=o;$('receiptPreview').innerHTML=receiptHtml(o);openModal('receiptOverlay');
+  renderAll();
   sbBroadcast('status',{uid:o.uid,status:'preparing',statusAt:o.statusAt,order:o});
   sbBroadcast('order',o);
   sbUpsertOrder(o).catch(function(){});
-  toast(pad(o.id)+' paid · sent to barista');
   if(payMethod==='cash')openDrawer();
-  setTimeout(function(){autoPrintReceipt(o)},600);
 }
 async function voidOrRefund(o,type){
   if(!o)return;
@@ -2745,10 +2744,12 @@ try{
 function updateNetBadge(){var b=$('netBadge');if(!b)return;b.hidden=navigator.onLine; if(!navigator.onLine)setSyncStatus('Offline · saved on device',true)}
 window.addEventListener('online',updateNetBadge);window.addEventListener('offline',updateNetBadge);updateNetBadge();
 renderAll();
-if(authed){
+var authedNow=authed||(function(){try{return localStorage.getItem(AUTH_KEY)==='1'}catch(e){return false}})();
+if(authedNow){
+  authed=true;
   if(!currentUser()){
     var au=state.users.find(function(u){return u.login===LOGIN_EMAIL&&u.pass===LOGIN_PASS})||state.users[0];
-    if(au){currentUserId=au.id;try{localStorage.setItem(USER_KEY,au.id)}catch(e){}}
+    if(au){currentUserId=au.id;try{localStorage.setItem(AUTH_KEY,'1');localStorage.setItem(USER_KEY,au.id)}catch(e){}}
   }
   showApp();afterAuth();
 }else{$('app').hidden=true;$('loginOverlay').hidden=false;setSyncStatus('Sign in to sync')}
