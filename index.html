@@ -429,7 +429,7 @@
     .product-tile .pprice-alt{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:1px}
     .ing-grid{gap:6px}
     .ing-btn{min-height:52px;font-size:12px}
-    #view-products .panel>.form-row{grid-template-columns:1fr!important}
+    #view-stock .panel>.form-row{grid-template-columns:1fr!important}
     .prod-row{grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:12px 0}
     .prod-main{grid-column:1;grid-row:1}
     .prod-nums{grid-column:2;grid-row:1}
@@ -445,7 +445,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-1100';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-1105';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -502,7 +502,6 @@
     <div class="brand"><b>KAPEtid</b><small>Counter POS</small></div>
     <button class="nav-btn on" type="button" data-view="pos" data-perm="sell"><span class="ico">▤</span>Sell</button>
     <button class="nav-btn" type="button" data-view="orders" data-perm="orders"><span class="ico">≡</span>Orders</button>
-    <button class="nav-btn" type="button" data-view="products" data-perm="products"><span class="ico">◫</span>Products</button>
     <button class="nav-btn" type="button" data-view="stock" data-perm="products"><span class="ico">◉</span>Inventory</button>
     <button class="nav-btn nav-extra" type="button" data-view="customers" data-perm="customers"><span class="ico">♙</span>Customers</button>
     <button class="nav-btn nav-extra" type="button" data-view="reports" data-perm="reports"><span class="ico">▧</span>Reports</button>
@@ -577,8 +576,10 @@
         <div id="orderList"></div>
       </section>
 
-      <section id="view-products" class="view" hidden>
-        <div class="view-head"><h2>Products &amp; inventory</h2><span class="spacer"></span>
+
+      <section id="view-stock" class="view" hidden>
+        <div class="view-head"><h2>Inventory &amp; recipes</h2><span class="spacer"></span><span id="stockSummary" class="tag"></span></div>
+        <div class="view-head"><h2>Product catalog</h2><span class="spacer"></span>
           <div class="btn-row"><button class="btn" id="importMenuBtn" type="button">Load full menu catalog</button>
           <button class="btn primary" id="newProductBtn" type="button">+ Product</button></div>
         </div>
@@ -596,10 +597,6 @@
           </div>
           <div class="panel"><h3>Inventory history</h3><div id="stockHistory"></div></div>
         </div>
-      </section>
-
-      <section id="view-stock" class="view" hidden>
-        <div class="view-head"><h2>Inventory &amp; recipes</h2><span class="spacer"></span><span id="stockSummary" class="tag"></span></div>
         <div class="panel"><h3>Needs restocking <span id="shopCount" class="tag" style="margin-left:8px"></span></h3><div id="shopList"></div></div>
         <div class="panel"><div id="ingGrid"></div></div>
         <div class="panel"><h3>Pastry</h3><div id="pastryStock"></div></div>
@@ -1329,7 +1326,7 @@ function setView(v){
   $$('.nav-btn').forEach(function(b){if(!b.dataset.view)return;b.classList.toggle('on',b.dataset.view===v)});
   var mb=$('mobileMoreBtn');if(mb)mb.classList.toggle('on',['cash','customers','reports','settings'].indexOf(v)>-1);
   if(v==='reports')renderReports();if(v==='cash')renderCash();if(v==='orders')renderOrders();
-  if(v==='products')renderProducts();if(v==='stock')renderStock();if(v==='customers')renderCustomers();
+  if(v==='stock'){renderStock();renderProducts()};if(v==='customers')renderCustomers();
   closeCart();
   var vmcb=$('mobileCartBtn');if(vmcb)vmcb.hidden=!(cart.length&&v==='pos');
 }
