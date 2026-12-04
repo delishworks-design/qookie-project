@@ -448,7 +448,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-1140';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-1142';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1762,11 +1762,14 @@ function receiptHtml(o){
   var d=new Date(o.ts||Date.now());
   var dateStr=d.toLocaleDateString('en-PH',{year:'numeric',month:'short',day:'numeric'});
   var timeStr=d.toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
+  var cust=o.customer||'Walk-in';
+  var cashier=o.cashierName||((state.users||[]).find(function(u){return u.id===o.cashierId})||{}).name||'';
   return '<div class="receipt"><div class="rh"><img src="'+esc(logo)+'" style="max-width:100px;max-height:80px;object-fit:contain;display:block;margin:0 auto 4px"><b>'+esc(sh.name)+'</b><br>'+esc(hdr)+'</div>'+
     '<div class="rr"><span>Date</span><span>'+esc(dateStr+' '+timeStr)+'</span></div>'+
     '<div class="rr"><span>Ticket</span><span>'+pad(o.id)+'</span></div>'+
-    (o.customer?'<div class="rr"><span>Customer</span><span>'+esc(o.customer)+'</span></div>':'')+
-    (o.mode?'<div class="rr"><span>Mode</span><span>'+esc(o.mode)+(o.table?' · Table '+esc(o.table):'')+'</span></div>':'')+
+    '<div class="rr"><span>Customer</span><span>'+esc(cust)+'</span></div>'+
+    (cashier?'<div class="rr"><span>Cashier</span><span>'+esc(cashier)+'</span></div>':'')+
+    '<div class="rr"><span>Mode</span><span>'+esc(o.mode||'Dine in')+(o.table?' · Table '+esc(o.table):'')+'</span></div>'+
     '<div class="rr"><span>--------------------------------</span><span></span></div>'+rows+
     (num(o.discount)?'<div class="rr"><span>Discount</span><span>-'+money(o.discount)+'</span></div>':'')+
     (num(o.tax)?'<div class="rr"><span>Tax</span><span>'+money(o.tax)+'</span></div>':'')+
