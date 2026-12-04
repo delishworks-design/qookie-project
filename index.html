@@ -416,7 +416,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-0935';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-0940';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1637,7 +1637,14 @@ function renderReports(){
 }
 function activeSession(){return (state.cashSessions||[]).find(function(s){return !s.closedAt})||null}
 function expectedCash(s){
-  var sales=state.orders.filter(function(o){return o.sessionId===s.id&&orderStatus(o)==='done'}).reduce(function(total,o){
+  var opened=new Date(s.openedAt||0).getTime();
+  var sales=state.orders.filter(function(o){
+    if(['void','refunded'].indexOf(orderStatus(o))>-1)return false;
+    if(o.sessionId&&o.sessionId!==s.id)return false;
+    var t=new Date(o.paidAt||o.ts||0).getTime();
+    if(opened&&t&&t<opened)return false;
+    return (o.payments||[]).some(function(p){return p.type==='cash'});
+  }).reduce(function(total,o){
     return total+(o.payments||[]).filter(function(p){return p.type==='cash'}).reduce(function(a,p){return a+num(p.amount)},0);
   },0);
   return num(num(s.startingCash)+(s.cashIn||[]).reduce(function(a,x){return a+num(x.amount)},0)-(s.cashOut||[]).reduce(function(a,x){return a+num(x.amount)},0)+sales);
