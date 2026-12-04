@@ -445,7 +445,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-1125';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-1130';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -637,14 +637,11 @@
         <div class="view-head"><h2>Settings</h2></div>
         <div class="grid2">
           <div class="panel"><h3>Store &amp; receipt</h3>
-            <div class="form-row"><div><label>Store name</label><input id="setShopName"></div></div>
-            <div class="form-row"><div><label>Receipt header</label><input id="setHeader"></div></div>
-            <div class="form-row"><div><label>Receipt footer</label><input id="setFooter"></div></div>
-            <div class="form-row"><div><label>Thank-you message</label><input id="setThanks"></div></div>
-            <div class="form-row"><div><label>Logo (image URL or data URL)</label><input id="setLogo"></div></div>
-            <div class="form-row"><div><label>Low-stock threshold</label><input id="setLowStock" type="number" min="0"></div><div><label>Void / refund code</label><input id="setVoidCode" type="password" placeholder="Code" autocomplete="off"></div></div>
-            <p class="tiny" style="margin:-4px 0 10px">Required when voiding an item/ticket or issuing a refund. Admin password also works.</p>
-            <button class="btn dark" id="saveShopBtn" type="button">Save store settings</button>
+            <div class="form-row"><div><label>Store name</label><input id="setShopName"></div><div><label>Logo URL</label><input id="setLogo" placeholder="Image URL or data URL"></div></div>
+            <div class="form-row"><div><label>Receipt header</label><input id="setHeader"></div><div><label>Receipt footer</label><input id="setFooter"></div></div>
+            <div class="form-row"><div><label>Thank-you message</label><input id="setThanks"></div><div><label>Low-stock threshold</label><input id="setLowStock" type="number" min="0"></div></div>
+            <div class="form-row"><div><label>Void / refund code</label><input id="setVoidCode" type="password" placeholder="Code" autocomplete="off"></div></div>
+            <button class="btn dark" id="saveShopBtn" type="button">Save</button>
           </div>
           <div class="panel"><h3>Tax</h3>
             <div class="check"><input type="checkbox" id="setTaxOn"><label for="setTaxOn">Charge tax</label></div>
@@ -670,7 +667,7 @@
                 <div class="btn-row"><button class="btn primary" id="nativeBtConnect" type="button">Paired printer (Android)</button><button class="btn" id="btConnect" type="button">Bluetooth</button><button class="btn" id="serialConnect" type="button">USB / Serial</button></div>
               </div>
             </div>
-            <p class="tiny" style="margin:-2px 0 12px;color:var(--muted)">Classic SPP printers (e.g. POS-5990U) should use <b>Paired printer (Android)</b> in the KAPEtid app. Browser Bluetooth supports BLE only.</p>
+            
             <div class="btn-row"><button class="btn" id="testPrint" type="button">Test print</button><button class="btn" id="openDrawerBtn" type="button">Open cash drawer</button></div>
             <div class="check" style="margin-top:12px"><input type="checkbox" id="drawerOnSale"><label for="drawerOnSale">Open drawer after each sale</label></div>
             <details style="margin-top:10px"><summary class="tiny">Advanced device settings</summary>
@@ -680,9 +677,9 @@
             </details>
           </div>
           <div class="panel"><h3>App updates</h3>
-            <p class="tiny">Current build: <b id="settingsBuildTag">—</b></p>
+            <p class="tiny" style="margin:0 0 10px">Build: <b id="settingsBuildTag">—</b></p>
             <div class="btn-row"><button class="btn" id="checkUpdateBtn" type="button">Check for updates</button></div>
-            <p class="tiny" style="margin-top:8px;color:var(--muted)">If a new version is available, you can update immediately.</p>
+            
           </div>
           <details class="panel" style="grid-column:1/-1"><summary class="tiny" style="cursor:pointer">Advanced — cloud sync &amp; data</summary>
             <div class="grid2" style="margin-top:12px">
@@ -1759,8 +1756,12 @@ function receiptHtml(o){
   var rows=(o.items||[]).map(function(i){return '<div class="rr"><span>'+esc(i.name)+(i.variant?' ('+esc(i.variant)+')':'')+' × '+num(i.qty)+'</span><span>'+money((i.unit!=null?i.unit:num(i.price))*num(i.qty))+'</span></div>'}).join('');
   var logo=sh.logo||'assets/kapetid-logo.png';
   var hdr=(sh.header==='cookies & coffee'||!sh.header)?'Coffee • Good Vibes • More':sh.header;
+  var d=new Date(o.ts||Date.now());
+  var dateStr=d.toLocaleDateString('en-PH',{year:'numeric',month:'short',day:'numeric'});
+  var timeStr=d.toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
   return '<div class="receipt"><div class="rh"><img src="'+esc(logo)+'" style="max-width:100px;max-height:80px;object-fit:contain;display:block;margin:0 auto 4px"><b>'+esc(sh.name)+'</b><br>'+esc(hdr)+'</div>'+
-    '<div class="rr"><span>'+new Date(o.ts).toLocaleString('en-PH')+'</span><span>'+pad(o.id)+'</span></div>'+
+    '<div class="rr"><span>Date</span><span>'+esc(dateStr+' '+timeStr)+'</span></div>'+
+    '<div class="rr"><span>Ticket</span><span>'+pad(o.id)+'</span></div>'+
     (o.customer?'<div class="rr"><span>Customer</span><span>'+esc(o.customer)+'</span></div>':'')+
     (o.mode?'<div class="rr"><span>Mode</span><span>'+esc(o.mode)+(o.table?' · Table '+esc(o.table):'')+'</span></div>':'')+
     '<div class="rr"><span>--------------------------------</span><span></span></div>'+rows+
