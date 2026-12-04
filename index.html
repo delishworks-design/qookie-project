@@ -416,7 +416,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-0950';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-0955';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1697,7 +1697,10 @@ function receiptHtml(o){
     (num(o.discount)?'<div class="rr"><span>Discount</span><span>-'+money(o.discount)+'</span></div>':'')+
     (num(o.tax)?'<div class="rr"><span>Tax</span><span>'+money(o.tax)+'</span></div>':'')+
     '<div class="rt rr"><span>TOTAL</span><span>'+money(o.total)+'</span></div>'+
-    (o.payments||[]).map(function(p){return '<div class="rr"><span>'+esc(p.type)+' tendered</span><span>'+money(p.tendered!=null?num(p.tendered):num(p.amount))+'</span></div>'+(num(p.change)>0?'<div class="rr"><span>Change</span><span>'+money(p.change)+'</span></div>':'')}).join('')+
+    (o.payments||[]).map(function(p){
+      var label=p.type==='cash'?'Cash':p.type==='card'?'Card':p.type==='digital'?'Digital':p.type==='credit'?'Credit':(p.type||'Payment');
+      return '<div class="rr"><span>'+esc(label)+'</span><span>'+money(p.tendered!=null?num(p.tendered):num(p.amount))+'</span></div>'+(num(p.change)>0?'<div class="rr"><span>Change</span><span>'+money(p.change)+'</span></div>':'');
+    }).join('')+
     (o.notes?'<div style="margin-top:6px">Note: '+esc(o.notes)+'</div>':'')+
     '<div class="rf">'+esc(sh.footer||'')+'<br>'+esc(sh.thanks||'Thank you!')+'</div></div>';
 }
