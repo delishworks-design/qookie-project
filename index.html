@@ -184,6 +184,14 @@
   .ing-btn{min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--paper);font-size:13px;text-align:left;white-space:normal;word-break:break-word}
   .ing-btn.on{background:#EAF1E5;border-color:#CBDDC0;color:var(--ok)}
   .ing-btn.off{background:#F7E5E5;border-color:#E9C6C6;color:var(--danger)}
+  .ing-cell{border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:8px 10px;display:flex;flex-direction:column;gap:3px}
+  .ing-cell .ing-name{font-size:13px;font-weight:700;line-height:1.2}
+  .ing-cell input[type=range]{width:100%;height:22px;margin:0;accent-color:var(--accent)}
+  .ing-cell .ing-level{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+  .ing-cell.level-0{background:#F7E5E5;border-color:#E9C6C6;color:var(--danger)}
+  .ing-cell.level-1{background:#FDF1DF;border-color:#EBCF9B;color:var(--warn)}
+  .ing-cell.level-2{background:#EAF1E5;border-color:#CBDDC0;color:var(--ok)}
+  .ing-cell.level-3{background:#EDF3F7;border-color:#C6D9E5;color:var(--info)}
   .drink-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
   .drink-row .dname{font-weight:700;font-size:14px;word-break:break-word}
   .drink-row .dings{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
@@ -417,7 +425,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-0980';window.__BUILD=BUILD;
+  var BUILD='v2026-12-04-1010';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1296,7 +1304,9 @@ function renderTickets(){
     open.map(function(t){return '<button class="ticket-tab '+(ticket.id===t.id?'on':'')+'" type="button" data-ticket="'+esc(t.id)+'">'+esc(t.name||'Ticket')+' · '+money(t.total||0)+'</button>'}).join('')+
     '<button class="ticket-tab" type="button" data-act="list-tickets">Open ('+open.length+')</button>';
 }
-function ingOk(id){return state.inventory[id]!==false}
+function ingLevel(id){var v=state.inventory[id];if(v===false)return 0;if(v===true||v==null)return 3;return Math.max(0,Math.min(3,num(v)))}
+function ingOk(id){return ingLevel(id)>0}
+var LEVEL_LABEL=['Out of stock','Running low','In stock','Well stocked'];
 function toggleIng(id){state.inventory[id]=!ingOk(id);save();renderStock();renderPOS()}
 function drinkAvail(p){
   var ids=DRINK_ING[p.id]||[];
@@ -1306,11 +1316,15 @@ function drinkAvail(p){
 }
 function renderStock(){
   var keys=Object.keys(ING_NAMES),outKeys=keys.filter(function(k){return !ingOk(k)}),out=outKeys.length;
-  $('stockSummary').textContent=out?(out+' OUT OF STOCK'):'ALL IN STOCK';
+  var lowKeys=keys.filter(function(k){return ingLevel(k)===1});
+  $('stockSummary').textContent=(out?out+' OUT OF STOCK':'ALL IN STOCK')+(lowKeys.length?' · '+lowKeys.length+' LOW':'');
   $('stockSummary').className='tag '+(out?'danger':'ok');
   $('ingGrid').innerHTML=Object.keys(SHOP_GROUPS).map(function(g){
     return '<h3 class="group-h">'+esc(g)+'</h3><div class="ing-grid">'+SHOP_GROUPS[g].map(function(k){
-      return '<button class="ing-btn '+(ingOk(k)?'on':'off')+'" type="button" data-ing="'+esc(k)+'">'+(ingOk(k)?'✓ ':'✕ ')+esc(ING_NAMES[k])+'</button>';
+      var lv=ingLevel(k);
+      return '<div class="ing-cell level-'+lv+'"><span class="ing-name">'+esc(ING_NAMES[k])+'</span>'+
+        '<input type="range" min="0" max="3" step="1" value="'+lv+'" data-level="'+esc(k)+'" aria-label="Stock level for '+esc(ING_NAMES[k])+'">'+
+        '<span class="ing-level">'+LEVEL_LABEL[lv]+'</span></div>';
     }).join('')+'</div>';
   }).join('');
   $('shopCount').textContent=out+' OUT OF STOCK';
@@ -2462,6 +2476,16 @@ async function sbClearQueue(){
 on('clearTodayBtn','click',function(){
   if(!confirm('Clear all sales, tickets, cash sessions and reset order numbers? This cannot be undone.'))return;
   clearSales();
+});
+document.addEventListener('input',function(e){
+  var el=e.target;if(!el||!el.dataset||!el.dataset.level)return;
+  var lv=Math.max(0,Math.min(3,Number(el.value)||0)),cell=el.closest('.ing-cell');
+  if(cell){cell.className='ing-cell level-'+lv;var lab=cell.querySelector('.ing-level');if(lab)lab.textContent=LEVEL_LABEL[lv]}
+});
+document.addEventListener('change',function(e){
+  var el=e.target;if(!el||!el.dataset||!el.dataset.level)return;
+  state.inventory[el.dataset.level]=Math.max(0,Math.min(3,Number(el.value)||0));
+  save();renderStock();renderPOS();
 });
 on('resetBtn','click',function(){
   if(!confirm('Reset catalog, customers, cash and settings to defaults? Orders are kept.'))return;
