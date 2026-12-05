@@ -469,7 +469,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-1640';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-1650';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1603,7 +1603,7 @@ function orderTabList(){
   if(orderTab==='incoming')list=list.filter(function(o){return orderStatus(o)==='pending'});
   else if(orderTab==='preparing')list=list.filter(function(o){return orderStatus(o)==='preparing'});
   else if(orderTab==='ready')list=list.filter(function(o){return orderStatus(o)==='ready'});
-  else if(orderTab==='done'||orderTab==='transactions')list=list.filter(function(o){return ['done','void','refunded'].indexOf(orderStatus(o))>-1});
+  else if(orderTab==='done'||orderTab==='transactions')list=list.filter(function(o){return ['done','refunded'].indexOf(orderStatus(o))>-1});
   else if(orderTab==='void')list=list.filter(function(o){return orderStatus(o)==='void'||orderStatus(o)==='refunded'});
   else if(orderTab==='held')return state.tickets;
   return list.sort(sortTime);
