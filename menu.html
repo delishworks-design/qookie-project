@@ -258,7 +258,10 @@
   .state-actions{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px}
   .linkbtn{border:0;background:transparent;color:var(--tan);font-size:12px;text-decoration:underline;padding:10px}
   #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:80;background:var(--brown);color:var(--paper);font-size:12px;padding:10px 16px;border-radius:16px;max-width:86vw;text-align:center}
-  .ready-pop{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:95;width:min(92vw,360px);background:var(--ok);color:#fff;border-radius:16px;padding:14px 38px 14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.28);font-size:13px;line-height:1.5}
+  .cod-note{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;border:1.5px dashed var(--tan);border-radius:14px;background:#FBF1E4;font-size:12.5px;line-height:1.5;color:var(--brown-3);font-weight:600}
+.cod-note b{color:var(--brown);display:block;font-size:13px;margin-bottom:1px}
+.cod-note svg{flex:none;color:var(--tan);margin-top:1px}
+.ready-pop{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:95;width:min(92vw,360px);background:var(--ok);color:#fff;border-radius:16px;padding:14px 38px 14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.28);font-size:13px;line-height:1.5}
   .ready-pop b{display:block;font-size:15px;letter-spacing:.06em;margin-bottom:4px}
   .ready-pop .btn{margin-top:10px;width:100%;background:var(--paper);color:var(--brown);border:0}
   .ready-pop button[aria-label]{position:absolute;top:6px;right:8px;background:none;border:0;color:#fff;font-size:20px;line-height:1;cursor:pointer}
@@ -278,7 +281,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-1610';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-1625';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -444,10 +447,14 @@
         <label>Deliver to</label>
         <div class="partner-list" id="partnerList"></div>
       </div>
-      <p class="section-label" style="margin:14px 0 8px">Payment</p>
+      <p class="section-label" id="payLabel" style="margin:14px 0 8px">Payment</p>
       <div class="mode-opts" id="payOpts">
         <button class="mode-opt on" type="button" data-pay="counter"><span>Pay at counter</span></button>
         <button class="mode-opt" type="button" data-pay="online"><span>Pay online (GCash/QR Ph)</span></button>
+      </div>
+      <div class="cod-note" id="codNote" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg>
+        <div><b>Cash on delivery</b>Bayad sa rider kapag dumating ang order. Walang online payment para sa partner delivery.</div>
       </div>
       <div class="sheet-foot"><span>TOTAL<b class="foot-total">₱0</b></span></div>
       <p id="sendErr2" class="formerr" hidden></p>
@@ -478,12 +485,12 @@
 
 <div id="prepPop" class="prep-pop" role="status" hidden>
   <button id="prepPopClose" type="button" aria-label="Close">×</button>
-  <b>PREPARING YOUR ORDER</b>
+  <b id="prepPopTitle">PREPARING YOUR ORDER</b>
   <span id="prepPopText">—</span>
 </div>
 <div id="readyPop" class="ready-pop" role="alert" hidden>
   <button id="readyPopClose" type="button" aria-label="Close">×</button>
-  <b>YOUR ORDER IS READY</b>
+  <b id="readyPopTitle">YOUR ORDER IS READY</b>
   <span id="readyPopText">—</span>
   <button id="readyPopView" class="btn" type="button">View order</button>
 </div>
@@ -771,8 +778,22 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     var uid=String(order&&order.uid||'');
     if(!uid||preparingAck.indexOf(uid)!==-1)return;
     preparingAck.push(uid);
-    var msg='Order '+pad(order.id)+' is being prepared';
-    try{$('prepPopText').textContent=msg+' — we will call you when it is ready.';$('prepPop').hidden=false}catch(e){}
+    var name=(order.customer&&order.customer!=='Guest')?String(order.customer):'';
+    var msg,sub,title;
+    if(establishment||order.mode==='Delivery'){
+      title='PREPARING FOR DELIVERY';
+      msg='Order '+pad(order.id)+(name?' for '+name:'')+' is being prepared';
+      sub='We will update you here once it is ready for the rider.';
+    }else if(order.mode==='Dine in'||orderMode==='Dine in'||tableNo){
+      title='PREPARING YOUR ORDER';
+      msg='Order '+pad(order.id)+(name?', '+name:'')+' — brewing now';
+      sub='We will bring it to your table when it is ready.';
+    }else{
+      title='PREPARING YOUR ORDER';
+      msg='Order '+pad(order.id)+(name?', '+name:'')+' — brewing now';
+      sub='We will call you when it is ready.';
+    }
+    try{$('prepPopTitle').textContent=title;$('prepPopText').textContent=msg+' — '+sub;$('prepPop').hidden=false}catch(e){}
     toast(msg);
     try{if(navigator.vibrate)navigator.vibrate([120,80,120])}catch(e){}
     try{clearTimeout(onPreparing.timer);onPreparing.timer=setTimeout(function(){var el=$('prepPop');if(el)el.hidden=true},12000)}catch(e){}
@@ -1062,14 +1083,19 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     var po=$('payOpts');
     var onBtn=po&&po.querySelector('[data-pay="online"]');
     var coBtn=po&&po.querySelector('[data-pay="counter"] span');
+    var pl=$('payLabel'),cn=$('codNote');
     if(establishment){
       orderMode='Delivery';
       if(mo)mo.hidden=true;
-      if(onBtn)onBtn.hidden=true;
-      if(coBtn)coBtn.textContent='Cash on delivery (COD)';
-      if(payMethod==='online')payMethod='counter';
+      if(po)po.hidden=true;
+      if(pl)pl.hidden=true;
+      if(cn)cn.hidden=false;
+      if(payMethod!=='counter')payMethod='counter';
     }else{
       if(mo)mo.hidden=false;
+      if(po)po.hidden=false;
+      if(pl)pl.hidden=false;
+      if(cn)cn.hidden=true;
       if(onBtn)onBtn.hidden=false;
       if(coBtn)coBtn.textContent='Pay at counter';
     }
@@ -1269,10 +1295,14 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     var uid=String(order&&order.uid||'');
     if(uid&&readyAck.indexOf(uid)!==-1)return;
     if(uid){readyAck.push(uid);saveReady()}
-    var msg=testMsg||('Order '+pad(order.id)+' is ready at the counter');
+    var name=(order.customer&&order.customer!=='Guest')?String(order.customer):'';
+    var isDel=establishment||order.mode==='Delivery';
+    var msg=testMsg||('Order '+pad(order.id)+(name?', '+name:'')+(isDel?' is ready for delivery':' is ready'));
     toast(msg);
     try{
-      $('readyPopText').textContent=msg+' — pick it up at the counter.';
+      var rt=$('readyPopTitle'),rp=$('readyPopText');
+      if(rt)rt.textContent=isDel?'READY FOR DELIVERY':'YOUR ORDER IS READY';
+      if(rp)rp.textContent=testMsg?msg:(isDel?msg+' — the rider will pick it up shortly.':msg+' — pick it up at the counter.');
       $('readyPop').hidden=false;
     }catch(e){}
     ringReady();
