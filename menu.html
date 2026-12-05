@@ -281,7 +281,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-1710';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-1735';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -682,11 +682,12 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
 
   var products=[],photos=[],inventory={},activeCat='coffee',searchTerm='',cart=[],checkoutStep=1,orderMode=null,payMethod='counter';
   var tableNo='', TABLE_TTL=10*60*1000, tableTs=0;
-  var establishment='', shopInfo=null, partnerShops=[];
+  var establishment='', urlEstablishment='', shopInfo=null, partnerShops=[], lastShopSig='';
   try{
     var qp=new URLSearchParams(location.search);
     var tq=parseInt(qp.get('table'),10);if(tq>=1&&tq<=5)tableNo=String(tq);
     establishment=(qp.get('establishment')||qp.get('partner')||'').trim().slice(0,60);
+    urlEstablishment=establishment;
   }catch(e){}
   if(tableNo){
     try{tableTs=Number(sessionStorage.getItem('qookie.table.ts.'+tableNo))||0}catch(e){}
@@ -848,16 +849,21 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   }
   function cacheMenu(payload){try{localStorage.setItem('qookie.menu.cache',JSON.stringify({t:Date.now(),payload:payload}))}catch(e){}}
   function readMenuCache(){try{var r=localStorage.getItem('qookie.menu.cache');return r?JSON.parse(r).payload:null}catch(e){return null}}
+  function applyShopInfo(info){
+    if(!info||tableNo)return;
+    shopInfo=info;
+    var list=(info.partnerShops&&info.partnerShops.length)?info.partnerShops.slice():(info.establishment?[info.establishment]:[]);
+    list=list.map(function(x){return String(x).trim()}).filter(Boolean);
+    partnerShops=list;
+    if(urlEstablishment&&partnerShops.indexOf(urlEstablishment)===-1)partnerShops.unshift(urlEstablishment);
+    if(urlEstablishment)establishment=urlEstablishment;
+    else if(!establishment||partnerShops.indexOf(establishment)===-1)establishment=partnerShops[0]||'';
+    renderPartnerSelect();
+  }
   function applyMenuPayload(payload){
     if(!payload)return;
     shopInfo=(payload.state&&payload.state.shop)||payload.shop||shopInfo;
-    if(shopInfo&&!tableNo){
-      partnerShops=(shopInfo.partnerShops&&shopInfo.partnerShops.length)?shopInfo.partnerShops.slice():(shopInfo.establishment?[shopInfo.establishment]:[]);
-      partnerShops=partnerShops.map(function(x){return String(x).trim()}).filter(Boolean);
-      if(establishment&&partnerShops.indexOf(establishment)===-1)partnerShops.unshift(establishment);
-      if(!establishment&&partnerShops.length)establishment=partnerShops[0];
-      renderPartnerSelect();
-    }
+    if(shopInfo)applyShopInfo(shopInfo);
     if(!establishment&&!tableNo&&shopInfo&&shopInfo.establishment){establishment=String(shopInfo.establishment).trim().slice(0,60);try{applyTable()}catch(e){}}
     var src=(payload.state&&payload.state.photos)||payload.photos;
     inventory=(payload.state&&payload.state.inventory)||payload.inventory||{};
@@ -1358,6 +1364,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     return sbStatuses().then(function(doc){
       lastSbInfo={at:Date.now(),ok:true,error:''};
       renderShopState();
+      if(doc&&doc.shop){var sig=JSON.stringify(doc.shop);if(sig!==lastShopSig){lastShopSig=sig;applyShopInfo(doc.shop)}}
       var st=(doc&&doc.statuses)||{};
       Object.keys(st||{}).forEach(function(uid){
         if(myUids.indexOf(uid)===-1)return;

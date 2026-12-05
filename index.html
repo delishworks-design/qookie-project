@@ -469,7 +469,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-1710';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-1735';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1200,6 +1200,7 @@ async function sbHeartbeat(n){
   try{
     var at=await sbToken(),row=await sbRow(),doc=Object.assign({},row.doc||{});
     doc.openAt=Date.now();
+    doc.shop={name:state.shop.name||'KAPEtid',header:state.shop.header||'',footer:state.shop.footer||'',thanks:state.shop.thanks||'',partnerShops:(state.shop.partnerShops||[]).slice(),establishment:state.shop.establishment||''};
     var r=await fetch('https://vggaswbjsmyvfheofnnj.supabase.co/rest/v1/bloom_data?user_id=eq.'+SB_QKU+'&rev=eq.'+row.rev,{method:'PATCH',headers:{apikey:SB_KEY,Authorization:'Bearer '+at,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({doc:doc,rev:row.rev+1})});
     if(!r.ok)throw new Error('heartbeat');var a=await r.json();if(!a.length)throw new Error('heartbeat');
   }catch(e){setTimeout(function(){sbHeartbeat(n+1)},1200)}
@@ -2591,18 +2592,18 @@ on('addPartnerBtn','click',function(){
   var n=($('newPartnerName').value||'').trim().slice(0,60);if(!n)return;
   state.shop.partnerShops=state.shop.partnerShops||[];
   if(state.shop.partnerShops.indexOf(n)>-1){toast('Partner already exists');return}
-  state.shop.partnerShops.push(n);$('newPartnerName').value='';save();renderSettings();toast('Partner added');
+  state.shop.partnerShops.push(n);$('newPartnerName').value='';save();renderSettings();try{sbHeartbeat()}catch(e){};toast('Partner added');
 });
 on('savePartnerBtn','click',function(){
   state.shop.partnerShops=(state.shop.partnerShops||[]).filter(Boolean);
   state.shop.establishment=state.shop.partnerShops[0]||'';
-  save();renderSettings();toast('Partner shops saved');
+  save();renderSettings();try{sbHeartbeat()}catch(e){};toast('Partner shops saved');
 });
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-remove-partner]');if(!b)return;
   var i=Number(b.dataset.removePartner);
   state.shop.partnerShops=(state.shop.partnerShops||[]).filter(function(_,j){return j!==i});
-  state.shop.establishment=(state.shop.partnerShops[0]||'');save();renderSettings();
+  state.shop.establishment=(state.shop.partnerShops[0]||'');save();renderSettings();try{sbHeartbeat()}catch(e){}
 });
 on('saveTaxBtn','click',function(){state.shop.taxOn=$('setTaxOn').checked;state.shop.taxRate=num($('setTaxRate').value);save();renderPOS();toast('Tax settings saved')});
 on('addUserBtn','click',function(){
