@@ -469,7 +469,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-0915';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-0920';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -664,7 +664,7 @@
             <div class="form-row"><div><label>Store name</label><input id="setShopName"></div><div><label>Logo URL</label><input id="setLogo" placeholder="Image URL or data URL"></div></div>
             <div class="form-row"><div><label>Receipt header</label><input id="setHeader"></div><div><label>Receipt footer</label><input id="setFooter"></div></div>
             <div class="form-row"><div><label>Thank-you message</label><input id="setThanks"></div><div><label>Low-stock threshold</label><input id="setLowStock" type="number" min="0"></div></div>
-            <div class="form-row"><div><label>Void / refund code</label><input id="setVoidCode" type="password" placeholder="Code" autocomplete="off"></div></div>
+            <div class="form-row"><div><label>Partner shop name</label><input id="setEstablishment" placeholder="e.g. Glow Parlor" maxlength="60"></div><div><label>Void / refund code</label><input id="setVoidCode" type="password" placeholder="Code" autocomplete="off"></div></div>
             <button class="btn dark" id="saveShopBtn" type="button">Save</button>
           </div>
           <div class="panel"><h3>Tax</h3>
@@ -2187,7 +2187,7 @@ function renderSettings(){
   var sb=$('settingsBuildTag'); if(sb) sb.textContent=window.__BUILD||'';
   var hdr2=(sh.header==='cookies & coffee'||!sh.header)?'Coffee • Good Vibes • More':sh.header;
   setVal('setShopName',sh.name||'');setVal('setHeader',hdr2);setVal('setFooter',sh.footer||'');setVal('setThanks',sh.thanks||'');setVal('setLogo',sh.logo||'');setVal('setLowStock',sh.lowStock||5);
-  setVal('setVoidCode',(state.settings&&state.settings.voidCode)||'Kapetidadmin123');
+  setVal('setVoidCode',(state.settings&&state.settings.voidCode)||'Kapetidadmin123');setVal('setEstablishment',sh.establishment||'');
   $('setTaxOn').checked=!!sh.taxOn;setVal('setTaxRate',sh.taxRate||0);
   setVal('syncRepo',syncRepo);setVal('syncToken',syncToken);
   $('drawerOnSale').checked=!!(state.settings&&state.settings.drawerOnSale);
@@ -2495,7 +2495,7 @@ on('cashSessionCard','click',function(e){
   if(e.target.closest('#closeSessionBtn')){closeSession();return}
 });
 on('saveShopBtn','click',function(){
-  Object.assign(state.shop,{name:$('setShopName').value.trim()||'KAPEtid',header:$('setHeader').value.trim(),footer:$('setFooter').value.trim(),thanks:$('setThanks').value.trim(),logo:$('setLogo').value.trim(),lowStock:Number($('setLowStock').value)||5});
+  Object.assign(state.shop,{name:$('setShopName').value.trim()||'KAPEtid',header:$('setHeader').value.trim(),footer:$('setFooter').value.trim(),thanks:$('setThanks').value.trim(),logo:$('setLogo').value.trim(),lowStock:Number($('setLowStock').value)||5,establishment:($('setEstablishment').value||'').trim().slice(0,60)});
   state.settings.voidCode=($('setVoidCode').value||'').trim()||state.settings.voidCode||'Kapetidadmin123';
   save();renderSettings();renderPOS();toast('Store settings saved');
 });
