@@ -281,7 +281,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-1735';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-1745';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -1472,7 +1472,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   window.addEventListener('offline',function(){toast('Offline mode: saved on device');renderModes()});
   window.addEventListener('online',function(){toast('Back online');flushPending();renderModes();loadMenu().then(function(){renderMenu();poll();pollStatuses()});});
   $('retryBtn').addEventListener('click',boot);
-  function tickClock(){$('metaClock').textContent=new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})}
+  function tickClock(){var el=$('metaClock');if(!el)return;el.textContent=establishment?'DELIVERY':new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})}
   function updateNetBadge(){var b=$('netBadge');if(!b)return;b.textContent=navigator.onLine?'':'OFFLINE';b.style.color=navigator.onLine?'':'#B91C1C'}
   window.addEventListener('online',updateNetBadge);window.addEventListener('offline',updateNetBadge);updateNetBadge();
   tickClock();setInterval(tickClock,30000);
