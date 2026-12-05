@@ -189,6 +189,11 @@
   .mode-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .mode-opt{border:1.5px solid var(--line);border-radius:16px;background:var(--paper);padding:18px 12px;display:grid;gap:8px;place-items:center;color:var(--muted);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:15px}
   .mode-opt.on{border-color:var(--tan);background:#FBF1E4;color:var(--brown);box-shadow:0 0 0 2px rgba(201,142,82,.22) inset}
+  .partner-list{display:grid;gap:8px}
+  .partner-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--paper);font-size:14px;font-weight:700;color:var(--brown);cursor:pointer;text-align:left}
+  .partner-opt.on{border-color:var(--tan);background:#FBF1E4;box-shadow:0 0 0 2px rgba(201,142,82,.18) inset}
+  .partner-opt .check{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);flex:none}
+  .partner-opt.on .check{border-color:var(--tan);background:var(--tan);box-shadow:inset 0 0 0 3px var(--paper)}
   .sheet-actions{display:flex;gap:10px;margin-top:16px}
   .sheet-actions .btn{flex:1}
   .onboard{position:fixed;inset:0;z-index:60;background:var(--brown);overflow:hidden;opacity:1;transition:opacity .45s ease}
@@ -273,7 +278,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-0935';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-0945';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -430,15 +435,9 @@
           <span>Take out</span>
         </button>
       </div>
-      <div id="deliveryBox" class="mode-opts" hidden>
-        <div class="mode-opt on" style="cursor:default;align-items:flex-start;text-align:left">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v8H3zM14 10h4l3 3v2h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>
-          <span><b>Free delivery</b><br><span id="deliveryTo" class="tiny"></span></span>
-        </div>
-      </div>
       <div class="field" id="partnerField" style="margin-top:14px" hidden>
-        <label for="partnerSelect">Ordering for a partner shop?</label>
-        <select id="partnerSelect"><option value="">No — dine in / take out</option></select>
+        <label>Deliver to</label>
+        <div class="partner-list" id="partnerList"></div>
       </div>
       <p class="section-label" style="margin:14px 0 8px">Payment</p>
       <div class="mode-opts" id="payOpts">
@@ -828,6 +827,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       partnerShops=(shopInfo.partnerShops&&shopInfo.partnerShops.length)?shopInfo.partnerShops.slice():(shopInfo.establishment?[shopInfo.establishment]:[]);
       partnerShops=partnerShops.map(function(x){return String(x).trim()}).filter(Boolean);
       if(establishment&&partnerShops.indexOf(establishment)===-1)partnerShops.unshift(establishment);
+      if(!establishment&&partnerShops.length)establishment=partnerShops[0];
       renderPartnerSelect();
     }
     if(!establishment&&!tableNo&&shopInfo&&shopInfo.establishment){establishment=String(shopInfo.establishment).trim().slice(0,60);try{applyTable()}catch(e){}}
@@ -1044,29 +1044,25 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     }).join('')||'<p class="empty" style="grid-column:1/-1;padding:18px 6px">All set.</p>';
   }
   function renderPartnerSelect(){
-    var sel=$('partnerSelect'),wrap=$('partnerField');
-    if(!sel||!wrap)return;
+    var list=$('partnerList'),wrap=$('partnerField');
+    if(!list||!wrap)return;
     if(tableNo||!partnerShops.length){wrap.hidden=true;return}
     wrap.hidden=false;
-    sel.innerHTML='<option value="">No — dine in / take out</option>'+partnerShops.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join('');
-    sel.value=establishment||'';
+    list.innerHTML=partnerShops.map(function(n){return '<button class="partner-opt'+(n===establishment?' on':'')+'" type="button" data-partner="'+esc(n)+'"><span>'+esc(n)+'</span><span class="check"></span></button>'}).join('');
   }
   function renderModes(){
-    var mo=$('modeOpts'),db=$('deliveryBox');
+    var mo=$('modeOpts');
     var po=$('payOpts');
     var onBtn=po&&po.querySelector('[data-pay="online"]');
     var coBtn=po&&po.querySelector('[data-pay="counter"] span');
     if(establishment){
       orderMode='Delivery';
       if(mo)mo.hidden=true;
-      if(db)db.hidden=false;
-      var dt=$('deliveryTo');if(dt)dt.textContent='Free delivery to '+establishment;
       if(onBtn)onBtn.hidden=true;
       if(coBtn)coBtn.textContent='Cash on delivery (COD)';
       if(payMethod==='online')payMethod='counter';
     }else{
       if(mo)mo.hidden=false;
-      if(db)db.hidden=true;
       if(onBtn)onBtn.hidden=false;
       if(coBtn)coBtn.textContent='Pay at counter';
     }
@@ -1196,12 +1192,12 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       $('sendErr2').hidden=false;
     }).then(function(){sending=false;renderModes()});
   }
-  var ps=$('partnerSelect');
-  if(ps)ps.addEventListener('change',function(){
-    establishment=this.value;
-    if(establishment){orderMode='Delivery';applyTable()}
-    else{orderMode=tableNo?'Dine in':null;var pd=$('deliveryBox');if(pd)pd.hidden=true}
-    renderModes();
+  var pl=$('partnerList');
+  if(pl)pl.addEventListener('click',function(e){
+    var b=e.target.closest('[data-partner]');if(!b)return;
+    establishment=b.dataset.partner;
+    orderMode='Delivery';
+    applyTable();renderPartnerSelect();renderModes();
   });
   $('placeBtn').addEventListener('click',placeOrder);
 
