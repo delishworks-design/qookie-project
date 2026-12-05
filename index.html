@@ -469,7 +469,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-1115';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-1200';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -2701,12 +2701,11 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){closeAll();closeCart()}
 });
 try{
-  if(!localStorage.getItem('qookie.sales.cleared')){
-    state.orders=[];state.deleted=[];state.tickets=[];state.cashSessions=[];state.stockLogs=[];state.audit=[];
-    state.clearedAt=Date.now();localStorage.setItem('qookie.sales.cleared','1');save();
-  }
   if(!localStorage.getItem('qookie.seq.reset.2026-12-04')){
     state.seq=1;localStorage.setItem('qookie.seq.reset.2026-12-04','1');save();
+  }
+  if(!localStorage.getItem('qookie.clearedat.repair.2026-12-05')){
+    state.clearedAt=0;localStorage.setItem('qookie.clearedat.repair.2026-12-05','1');save();
   }
   if(!localStorage.getItem('qookie.ticket.renumber.2026-12-04')){
     state.orders.slice().sort(function(a,b){return new Date(a.ts||0)-new Date(b.ts||0)}).forEach(function(o,i){
@@ -2740,38 +2739,8 @@ try{
     if(state.shop.name==='The Qookie Project'||!state.shop.name)state.shop.name='KAPEtid';
     localStorage.setItem('qookie.brand.kapetid','1');save();
   }
-  if(!localStorage.getItem('qookie.sales.reset.2026-11-28')){
-    clearSales();localStorage.setItem('qookie.sales.reset.2026-11-28','1');
-  }
-  if(!localStorage.getItem('qookie.sales.reset.2026-11-29b')){
-    clearSales();
-    state.inventory={};state.shopping={};state.shoppingQty={};
-    state.products.forEach(function(p){
-      p.active=true;
-      if(PASTRY_CATS.indexOf(p.cat)>-1&&(p.stockQty==null||num(p.stockQty)<=0))p.stockQty=10;
-    });
-    localStorage.setItem('qookie.sales.reset.2026-11-29b','1');save();
-  }
-  if(!localStorage.getItem('qookie.sales.reset.2026-11-29c')){
-    clearSales();
-    state.inventory={};state.shopping={};state.shoppingQty={};
-    state.products.forEach(function(p){
-      p.active=true;
-      if(PASTRY_CATS.indexOf(p.cat)>-1&&(p.stockQty==null||num(p.stockQty)<=0))p.stockQty=10;
-    });
-    localStorage.setItem('qookie.sales.reset.2026-11-29c','1');save();
-  }
   if(!localStorage.getItem('qookie.catalog.snacks.v1')){
     syncCatalog();localStorage.setItem('qookie.catalog.snacks.v1','1');save();
-  }
-  if(!localStorage.getItem('qookie.sales.reset.2026-11-29d')){
-    clearSales();
-    state.inventory={};state.shopping={};state.shoppingQty={};
-    state.products.forEach(function(p){
-      p.active=true;
-      if(PASTRY_CATS.indexOf(p.cat)>-1&&(p.stockQty==null||num(p.stockQty)<=0))p.stockQty=10;
-    });
-    localStorage.setItem('qookie.sales.reset.2026-11-29d','1');save();
   }
   if(!localStorage.getItem('qookie.wifi.info')){
     state.settings.wifiSsid='Cecille Regino';
