@@ -215,7 +215,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-05-0945';var updatePrompted=false;
+var BUILD='v2026-12-05-0950';var updatePrompted=false;
 function showUpdateBanner(build){if(updatePrompted)return;updatePrompted=true;var bar=document.createElement('div');bar.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#2A1B12;color:#fff;padding:12px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:14px/1.4 system-ui';bar.innerHTML='<span style="flex:1">New update <b>'+build+'</b></span><button id="uNow" style="border:0;background:#B7792A;color:#fff;padding:8px 12px;border-radius:8px;font-weight:700">Update</button>';document.body.appendChild(bar);bar.querySelector('#uNow').onclick=function(){var u=new URL(location.href);u.searchParams.set('v',build);location.replace(u.toString())};}
 function checkUpdate(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD)showUpdateBanner(j.build)}).catch(function(){})}
 setTimeout(checkUpdate,5000);setInterval(checkUpdate,60000);
