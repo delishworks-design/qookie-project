@@ -469,7 +469,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-1625';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-1640';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -903,7 +903,7 @@
 <div class="overlay" id="orderDetailOverlay" hidden><div class="sheet wide">
   <div class="sheet-head"><h2 id="detailTitle">Order</h2><button class="close-x" data-close="orderDetailOverlay" type="button">×</button></div>
   <div id="detailBody"></div>
-  <div class="btn-row" style="margin-top:12px"><button class="btn" id="detailPrint" type="button">Print receipt</button><button class="btn danger" id="detailVoid" type="button" data-perm="void">Void</button><button class="btn danger" id="detailRefund" type="button" data-perm="refund">Refund</button></div>
+  <div class="btn-row" style="margin-top:12px"><button class="btn" id="detailPrint" type="button">Print receipt</button><button class="btn danger" id="detailDismiss" type="button" hidden>Dismiss</button><button class="btn danger" id="detailVoid" type="button" data-perm="void">Void</button><button class="btn danger" id="detailRefund" type="button" data-perm="refund">Refund</button></div>
 </div></div>
 
 <div class="overlay" id="orderPayOverlay" hidden><div class="sheet">
@@ -1591,6 +1591,7 @@ function saveTicket(silent){
   save();renderPOS();
   if(!silent)toast('Order held');
 }
+function orderPaid(o){return !!(o&&(o.paidAt||o.paymentStatus==='paid'||((o.payments||[]).length>0)))}
 function orderStatus(o){
   if(o&&o.status)return o.status;
   if(o&&o.paidAt)return 'preparing';
@@ -1640,7 +1641,7 @@ function renderOrders(){
     var cashLine=cashAmt?'<div class="tiny">Cash '+money(cashAmt)+' · Change '+money(changeAmt)+'</div>':'';
     var primary=(unpaid?'<button class="btn primary" data-pay="'+esc(o.uid)+'" type="button">Payment</button>':'')+
         (st==='pending'?'<button class="btn dark" data-print-order="'+esc(o.uid)+'" type="button">Kitchen Ticket</button><button class="btn sm danger" data-dismiss-order="'+esc(o.uid)+'" type="button">Dismiss</button>':'')+
-        (st==='preparing'?'<button class="btn" data-status="ready" type="button">Mark ready</button>':'');
+        (st==='preparing'?'<button class="btn" data-status="ready" type="button">Mark ready</button><button class="btn sm danger" data-dismiss-order="'+esc(o.uid)+'" type="button">Dismiss</button>':'');
     return '<div class="queue-row order-card'+(['void','refunded'].includes(st)?' voided':'')+'" data-uid="'+esc(o.uid)+'">'+
       '<div class="order-top"><b class="oid">'+pad(o.id)+'</b>'+tags+'<span class="elapsed">'+age+' min</span></div>'+
       '<div class="order-items">'+itemLines+'</div>'+
@@ -2185,8 +2186,21 @@ function confirmOrderPay(){
   sbUpsertOrder(o).catch(function(){});
   if(payMethod==='cash')openDrawer();
 }
+function dismissOrder(o){
+  if(!o)return;
+  if(orderPaid(o)){toast('Paid order — use Void or Refund');return}
+  if(['void','refunded'].indexOf(orderStatus(o))>-1){toast('Already closed');return}
+  if(!confirm('Dismiss '+pad(o.id)+'? It will be removed from the queue.'))return;
+  o.status='void';o.statusAt=new Date().toISOString();o.dismissedAt=o.statusAt;o.dismissReason='dismissed';
+  audit('dismiss',pad(o.id));save();
+  sbBroadcast('status',{uid:o.uid,status:'void',statusAt:o.statusAt,order:o});
+  sbUpsertOrder(o).catch(function(){return sbSetStatus(o.uid,o.statusAt,'void')});
+  if(detailOrder&&String(detailOrder.uid)===String(o.uid))closeModal('orderDetailOverlay');
+  renderAll();toast(pad(o.id)+' dismissed');
+}
 async function voidOrRefund(o,type){
   if(!o)return;
+  if(!orderPaid(o)){toast('Unpaid order — use Dismiss');return}
   if(o.status==='void'||o.status==='refunded'){toast('Already '+o.status);return}
   if(!can(type==='refunded'?'refund':'void')){toast('No permission');return}
   var ok=await requireVoidAuth('Enter void password/code to '+(type==='refunded'?'refund':'void')+' '+pad(o.id)+'.');
@@ -2201,6 +2215,8 @@ async function voidOrRefund(o,type){
 }
 function openOrderDetail(o){
   detailOrder=o;
+  var paid=orderPaid(o),closed=['void','refunded'].indexOf(orderStatus(o))>-1;
+  $('detailDismiss').hidden=paid||closed;$('detailVoid').hidden=!paid||closed;$('detailRefund').hidden=!paid||closed;
   $('detailTitle').textContent=pad(o.id)+' · '+orderStatus(o);
   $('detailBody').innerHTML=receiptHtml(o)+'<p class="tiny" style="margin-top:10px">UID '+esc(o.uid)+(o.cashierId?' · Cashier '+esc(o.cashierId):'')+'</p>';
   openModal('orderDetailOverlay');
@@ -2485,14 +2501,7 @@ on('orderList','click',function(e){
   if(pay&&o){openOrderPay(o);return}
   if(vd&&o){voidOrRefund(o,'void');return}
   if(rf&&o){voidOrRefund(o,'refunded');return}
-  if(dis&&o){
-    if(!confirm('Dismiss '+pad(o.id)+'? This marks it as voided and removes it from incoming.'))return;
-    o.status='void';o.statusAt=new Date().toISOString();o.dismissedAt=o.statusAt;o.dismissReason='dismissed';
-    audit('dismiss',pad(o.id));save();
-    sbBroadcast('status',{uid:o.uid,status:'void',statusAt:o.statusAt,order:o});
-    sbUpsertOrder(o).catch(function(){return sbSetStatus(o.uid,o.statusAt,'void')});
-    renderAll();toast(pad(o.id)+' dismissed');return;
-  }
+  if(dis&&o){dismissOrder(o);return}
   if(st&&o)setOrderStatus(o,st.dataset.status);
   else if(pr&&o){o.priority=!o.priority;save();renderOrders()}
   else if(det&&o)openOrderDetail(o);
@@ -2508,6 +2517,7 @@ on('orderList','click',function(e){
   }
 });
 on('detailPrint','click',function(){if(detailOrder)printReceiptDevice(detailOrder)});
+on('detailDismiss','click',function(){if(detailOrder)dismissOrder(detailOrder)});
 on('detailVoid','click',function(){if(detailOrder)voidOrRefund(detailOrder,'void')});
 on('detailRefund','click',function(){if(detailOrder)voidOrRefund(detailOrder,'refunded')});
 on('newProductBtn','click',function(){openProductForm(null)});
