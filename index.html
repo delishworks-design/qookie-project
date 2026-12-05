@@ -469,7 +469,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-1520';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-1545';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1036,7 +1036,7 @@ var CAT_NAMES={coffee:'Coffee',noncoffee:'Non-Coffee',bestseller:'Best Seller',f
 var DEFAULTS={
   products:[],orders:[],deleted:[],photos:[],seq:1,updatedAt:0,
   categories:Object.keys(CAT_NAMES).map(function(k){return {id:k,name:CAT_NAMES[k]}}),
-  customers:[],tickets:[],cashSessions:[],stockLogs:[],audit:[],inventory:{},shopping:{},shoppingQty:{},inventoryUpdatedAt:0,productsUpdatedAt:0,
+  customers:[],tickets:[],cashSessions:[],stockLogs:[],audit:[],inventory:{},shopping:{},shoppingQty:{},inventoryUpdatedAt:0,productsUpdatedAt:0,authUpdatedAt:0,session:null,
   users:[{id:'u-admin',name:'Owner',login:'Kapetidadmin',pass:'Kapetidadmin123',role:'admin',active:true}],
   shop:{name:'KAPEtid',header:'Coffee • Good Vibes • More',footer:'',thanks:'Thank you!',logo:'assets/kapetid-logo.png',taxOn:false,taxRate:0,lowStock:5},
   settings:{voidCode:'Kapetidadmin123'}
@@ -1084,6 +1084,32 @@ function ensureSessionUser(){
   u=state.users.find(function(x){return x.login===LOGIN_EMAIL})||state.users.find(function(x){return x.active!==false})||null;
   if(!u){u={id:'u-admin',name:'Owner',login:LOGIN_EMAIL,pass:LOGIN_PASS,role:'admin',active:true};state.users.unshift(u)}
   currentUserId=u.id;try{localStorage.setItem(USER_KEY,u.id)}catch(e){}
+}
+function setAuthed(u){
+  authed=true;currentUserId=u.id;
+  try{localStorage.setItem(AUTH_KEY,'1');localStorage.setItem(USER_KEY,u.id)}catch(e){}
+}
+function applySessionAuth(){
+  var s=state.session;
+  if(!s||!s.at){
+    var u=state.users.find(function(x){return x.login===LOGIN_EMAIL})||state.users[0];
+    if(!u)return;
+    state.session={userId:u.id,active:true,at:Date.now()};
+    state.authUpdatedAt=Date.now();
+    setAuthed(u);ensureSessionUser();return;
+  }
+  if(s.active){
+    var u=state.users.find(function(x){return x.id===s.userId&&x.active!==false})||state.users[0];
+    if(!u)return;
+    setAuthed(u);ensureSessionUser();
+    if($('app')&&$('app').hidden)showApp();
+  }else{
+    authed=false;currentUserId='';
+    try{localStorage.setItem(AUTH_KEY,'0');localStorage.removeItem(USER_KEY)}catch(e){}
+    try{closeCart();var mcb=$('mobileCartBtn');if(mcb)mcb.hidden=true}catch(e){}
+    if($('app'))$('app').hidden=true;
+    if($('loginOverlay'))$('loginOverlay').hidden=false;
+  }
 }
 function can(p){var u=currentUser();if(!u)return false;var list=PERMS[u.role]||[];return list.indexOf('*')>-1||list.indexOf(p)>-1}
 function audit(action,meta){state.audit.unshift({ts:new Date().toISOString(),userId:currentUserId,action:action,meta:meta||''});if(state.audit.length>800)state.audit.length=800}
@@ -1252,7 +1278,7 @@ try{syncToken=localStorage.getItem(SYNC_TOKEN_KEY)||''}catch(e){}
 try{syncRepo=localStorage.getItem(SYNC_REPO_KEY)||REPO_DEFAULT}catch(e){}
 function setSyncStatus(msg,isError){var el=$('syncStatus');var off=!navigator.onLine;el.textContent=off?'Offline · saved on device':msg;el.classList.toggle('error',!!isError&&!off);el.classList.toggle('offline',off)}
 window.addEventListener('offline',function(){setSyncStatus('Offline · saved on device',true)});
-window.addEventListener('online',function(){setSyncStatus('Back online · syncing…');if(authed&&syncToken)pullSync(false);try{sbHeartbeat&&sbHeartbeat().catch(function(){})}catch(e){}});
+window.addEventListener('online',function(){setSyncStatus('Back online · syncing…');if(syncToken)pullSync(false);try{sbHeartbeat&&sbHeartbeat().catch(function(){})}catch(e){}});
 function syncUrl(){return 'https://api.github.com/repos/'+syncRepo+'/contents/data.json'}
 function syncHeaders(){return {Authorization:'Bearer '+syncToken,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}}
 function encodeB64(str){var bytes=new TextEncoder().encode(str),bin='';bytes.forEach(function(b){bin+=String.fromCharCode(b)});return btoa(bin)}
@@ -1295,11 +1321,16 @@ function applyRemote(remote,render){
     if(remoteState&&remoteInvAt>localInvAt){state.inventory=remoteState.inventory||state.inventory;state.inventoryUpdatedAt=remoteInvAt}
     if(remoteState&&remoteProdAt>localProdAt){var rp=normalize(Object.assign({},state,{products:remoteState.products||[]}));state.products=rp.products;state.productsUpdatedAt=remoteProdAt}
   }
+  var remoteAuthAt=Number(remoteState&&remoteState.authUpdatedAt)||0;
+  var localAuthAt=Number(state.authUpdatedAt)||0;
+  if(remoteState&&remoteAuthAt>localAuthAt){
+    state.session=remoteState.session||null;state.authUpdatedAt=remoteAuthAt;
+  }
   state.seq=Math.max(state.seq,state.orders.reduce(function(m,o){return Math.max(m,Number(o.id)||0)},0)+1);
   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
   if(render)renderAll();
 
-  ensureSessionUser();
+  applySessionAuth();
 }
 function scheduleSync(){if(!syncToken)return;clearTimeout(syncTimer);if(!navigator.onLine){setSyncStatus('Offline · saved on device',true);return}setSyncStatus('Waiting to sync…');syncTimer=setTimeout(doSync,400)}
 async function doSync(){
@@ -2244,12 +2275,13 @@ function doLogin(){
   if(!u&&login===LOGIN_EMAIL&&pass===LOGIN_PASS)u=state.users[0];
   if(u&&u.login===LOGIN_EMAIL&&u.role!=='admin'){u.role='admin';u.active=true;save()}
   if(!u){$('loginError').hidden=false;return}
-  authed=true;currentUserId=u.id;
-  try{localStorage.setItem(AUTH_KEY,'1');localStorage.setItem(USER_KEY,u.id)}catch(e){}
+  setAuthed(u);
+  state.session={userId:u.id,active:true,at:Date.now()};state.authUpdatedAt=Date.now();save();
   $('loginError').hidden=true;showApp();afterAuth();renderAll();toast('Welcome, '+u.name);
 }
 function doLogout(){
   authed=false;currentUserId='';
+  state.session={userId:'',active:false,at:Date.now()};state.authUpdatedAt=Date.now();save();
   try{localStorage.setItem(AUTH_KEY,'0');localStorage.removeItem(USER_KEY)}catch(e){}
   closeCart();var mcb=$('mobileCartBtn');if(mcb)mcb.hidden=true;$('app').hidden=true;$('loginOverlay').hidden=false;
 }
@@ -2771,19 +2803,19 @@ try{
 function updateNetBadge(){var b=$('netBadge');if(!b)return;b.hidden=navigator.onLine; if(!navigator.onLine)setSyncStatus('Offline · saved on device',true)}
 window.addEventListener('online',updateNetBadge);window.addEventListener('offline',updateNetBadge);updateNetBadge();
 try{renderAll()}catch(e){console.error('renderAll',e)}
-var authedNow=authed||(function(){try{return localStorage.getItem(AUTH_KEY)==='1'}catch(e){return false}})();
-if(authedNow){
-  authed=true;ensureSessionUser();showApp();
+applySessionAuth();
+if(authed){
+  showApp();
   try{afterAuth()}catch(e){console.error('afterAuth',e)}
-}else{$('app').hidden=true;$('loginOverlay').hidden=false;setSyncStatus('Sign in to sync')}
-setInterval(function(){if(authed&&syncToken&&!syncBusy)pullSync(false)},5000);
+}else{setSyncStatus('Sign in to sync');if(syncToken)pullSync(false)}
+setInterval(function(){if(syncToken&&!syncBusy)pullSync(false)},5000);
 setInterval(pollQueuedOrders,3000);
 setInterval(function(){if(authed)sbHeartbeat()},30000);
 
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}
 window.addEventListener('load',function(){if(nativePlugin()&&savedPrinterAddress()){setTimeout(function(){if(!window.__kapetidNativePrinterConnected)ensureNativePrinter()},1200)}});
 setInterval(function(){var c=$('clock');if(c)c.textContent=new Date().toLocaleString('en-PH',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})},1000);
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&authed){sbHeartbeat();if(syncToken)pullSync(false)}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){if(authed)sbHeartbeat();if(syncToken)pullSync(false)}});
 })();
 </script>
 </body>
