@@ -1,4 +1,4 @@
-const CACHE = 'kapetid-pos-v2026-12-05-1845';
+const CACHE = 'kapetid-pos-v2026-12-05-1855';
 const CORE = [
   './',
   './index.html',

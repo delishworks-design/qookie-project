@@ -469,7 +469,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-1845';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-1855';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1198,12 +1198,29 @@ async function sbSetStatus(uid,statusAt,status,n){
   if(!r.ok)return sbSetStatus(uid,statusAt,status,n+1);
   var a=await r.json();if(!a.length)return sbSetStatus(uid,statusAt,status,n+1);return true;
 }
+function adoptDocShop(doc){
+  var ds=doc&&doc.shop;if(!ds)return false;
+  var dat=Number(ds.shopUpdatedAt)||0,lat=Number(state.shopUpdatedAt)||0;
+  if(dat<=lat)return false;
+  var nu=Object.assign({},ds);delete nu.shopUpdatedAt;
+  state.shop=Object.assign({},state.shop,nu);state.shopUpdatedAt=dat;
+  try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+  if(activeView==='settings')setTimeout(function(){renderSettings()},0);
+  return true;
+}
 async function sbHeartbeat(n){
   n=n||0;if(n>3)return;
   try{
     var at=await sbToken(),row=await sbRow(),doc=Object.assign({},row.doc||{});
     doc.openAt=Date.now();
-    doc.shop={name:state.shop.name||'KAPEtid',header:state.shop.header||'',footer:state.shop.footer||'',thanks:state.shop.thanks||'',partnerShops:(state.shop.partnerShops||[]).slice(),establishment:state.shop.establishment||''};
+    var docShopAt=Number(doc.shop&&doc.shop.shopUpdatedAt)||0;
+    var localShopAt=Number(state.shopUpdatedAt)||0;
+    if(doc.shop&&docShopAt>localShopAt){
+      adoptDocShop(doc);
+    }else{
+      if(!localShopAt){localShopAt=Date.now();state.shopUpdatedAt=localShopAt;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+      doc.shop={name:state.shop.name||'KAPEtid',header:state.shop.header||'',footer:state.shop.footer||'',thanks:state.shop.thanks||'',partnerShops:(state.shop.partnerShops||[]).slice(),establishment:state.shop.establishment||'',shopUpdatedAt:localShopAt};
+    }
     var r=await fetch('https://vggaswbjsmyvfheofnnj.supabase.co/rest/v1/bloom_data?user_id=eq.'+SB_QKU+'&rev=eq.'+row.rev,{method:'PATCH',headers:{apikey:SB_KEY,Authorization:'Bearer '+at,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({doc:doc,rev:row.rev+1})});
     if(!r.ok)throw new Error('heartbeat');var a=await r.json();if(!a.length)throw new Error('heartbeat');
   }catch(e){setTimeout(function(){sbHeartbeat(n+1)},1200)}
@@ -1403,6 +1420,7 @@ async function pollQueuedOrders(){
   if(!authed||queueBusy)return;queueBusy=true;
   try{
     var q=await sbQueue();
+    if(adoptDocShop(q.doc))save();
     if(q.orders.length){
       var added=0,lastAdded=null;
       q.orders.forEach(function(o){try{var c=rtOnOrder(o,true);if(c){added++;lastAdded=c}}catch(e){}});
