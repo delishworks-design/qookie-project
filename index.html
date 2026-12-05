@@ -469,7 +469,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-1755';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-1845';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1039,7 +1039,7 @@ var CAT_NAMES={coffee:'Coffee',noncoffee:'Non-Coffee',bestseller:'Best Seller',f
 var DEFAULTS={
   products:[],orders:[],deleted:[],photos:[],seq:1,updatedAt:0,
   categories:Object.keys(CAT_NAMES).map(function(k){return {id:k,name:CAT_NAMES[k]}}),
-  customers:[],tickets:[],cashSessions:[],stockLogs:[],audit:[],inventory:{},shopping:{},shoppingQty:{},inventoryUpdatedAt:0,productsUpdatedAt:0,authUpdatedAt:0,session:null,cashUpdatedAt:0,
+  customers:[],tickets:[],cashSessions:[],stockLogs:[],audit:[],inventory:{},shopping:{},shoppingQty:{},inventoryUpdatedAt:0,productsUpdatedAt:0,shopUpdatedAt:0,authUpdatedAt:0,session:null,cashUpdatedAt:0,
   users:[{id:'u-admin',name:'Owner',login:'Kapetidadmin',pass:'Kapetidadmin123',role:'admin',active:true}],
   shop:{name:'KAPEtid',header:'Coffee • Good Vibes • More',footer:'',thanks:'Thank you!',logo:'assets/kapetid-logo.png',taxOn:false,taxRate:0,lowStock:5},
   settings:{voidCode:'Kapetidadmin123'}
@@ -1324,6 +1324,12 @@ function applyRemote(remote,render){
     state.orders=merged.orders;state.deleted=merged.deleted;state.seq=Math.max(localSeq,(remoteState&&Number(remoteState.seq))||0);
     if(remoteState&&remoteInvAt>localInvAt){state.inventory=remoteState.inventory||state.inventory;state.inventoryUpdatedAt=remoteInvAt}
     if(remoteState&&remoteProdAt>localProdAt){var rp=normalize(Object.assign({},state,{products:remoteState.products||[]}));state.products=rp.products;state.productsUpdatedAt=remoteProdAt}
+  }
+  var remoteShopAt=Number(remoteState&&remoteState.shopUpdatedAt)||0;
+  var localShopAt=Number(state.shopUpdatedAt)||0;
+  if(remoteState&&remoteState.shop&&remoteShopAt>localShopAt){
+    state.shop=remoteState.shop;state.shopUpdatedAt=remoteShopAt;
+    if(activeView==='settings')setTimeout(function(){renderSettings()},0);
   }
   var remoteCashAt=Number(remoteState&&remoteState.cashUpdatedAt)||0;
   var localCashAt=Number(state.cashUpdatedAt)||0;
@@ -2589,26 +2595,28 @@ on('cashSessionCard','click',function(e){
 on('saveShopBtn','click',function(){
   Object.assign(state.shop,{name:$('setShopName').value.trim()||'KAPEtid',header:$('setHeader').value.trim(),footer:$('setFooter').value.trim(),thanks:$('setThanks').value.trim(),logo:$('setLogo').value.trim(),lowStock:Number($('setLowStock').value)||5,});
   state.settings.voidCode=($('setVoidCode').value||'').trim()||state.settings.voidCode||'Kapetidadmin123';
-  save();renderSettings();renderPOS();toast('Store settings saved');
+  state.shopUpdatedAt=Date.now();
+  save();renderSettings();renderPOS();try{sbHeartbeat()}catch(e){};toast('Store settings saved');
 });
 on('addPartnerBtn','click',function(){
   var n=($('newPartnerName').value||'').trim().slice(0,60);if(!n)return;
   state.shop.partnerShops=state.shop.partnerShops||[];
   if(state.shop.partnerShops.indexOf(n)>-1){toast('Partner already exists');return}
-  state.shop.partnerShops.push(n);$('newPartnerName').value='';save();renderSettings();try{sbHeartbeat()}catch(e){};toast('Partner added');
+  state.shop.partnerShops.push(n);$('newPartnerName').value='';state.shopUpdatedAt=Date.now();save();renderSettings();try{sbHeartbeat()}catch(e){};toast('Partner added');
 });
 on('savePartnerBtn','click',function(){
   state.shop.partnerShops=(state.shop.partnerShops||[]).filter(Boolean);
   state.shop.establishment=state.shop.partnerShops[0]||'';
+  state.shopUpdatedAt=Date.now();
   save();renderSettings();try{sbHeartbeat()}catch(e){};toast('Partner shops saved');
 });
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-remove-partner]');if(!b)return;
   var i=Number(b.dataset.removePartner);
   state.shop.partnerShops=(state.shop.partnerShops||[]).filter(function(_,j){return j!==i});
-  state.shop.establishment=(state.shop.partnerShops[0]||'');save();renderSettings();try{sbHeartbeat()}catch(e){}
+  state.shop.establishment=(state.shop.partnerShops[0]||'');state.shopUpdatedAt=Date.now();save();renderSettings();try{sbHeartbeat()}catch(e){}
 });
-on('saveTaxBtn','click',function(){state.shop.taxOn=$('setTaxOn').checked;state.shop.taxRate=num($('setTaxRate').value);save();renderPOS();toast('Tax settings saved')});
+on('saveTaxBtn','click',function(){state.shop.taxOn=$('setTaxOn').checked;state.shop.taxRate=num($('setTaxRate').value);state.shopUpdatedAt=Date.now();save();renderPOS();toast('Tax settings saved')});
 on('addUserBtn','click',function(){
   var name=$('newUserName').value.trim(),login=$('newUserLogin').value.trim(),pass=$('newUserPass').value;
   if(!name||!login||!pass){toast('Name, login and password required');return}
