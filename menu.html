@@ -273,7 +273,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-04-1535';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-0910';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -409,6 +409,7 @@
 
     <div id="stepDetails" hidden>
       <div class="field"><label for="custName">Name (optional)</label><input id="custName" type="text" maxlength="40" autocomplete="off" placeholder="Guest"></div>
+      <div class="field" id="addressField" style="margin-top:12px" hidden><label for="custAddress">Delivery address</label><input id="custAddress" type="text" maxlength="120" autocomplete="off" placeholder="Shop / parlor name, street, landmark"></div>
       <div class="field" style="margin-top:12px"><label for="custNotes">Notes (optional)</label><textarea id="custNotes" maxlength="140" rows="3" placeholder="Less ice, no sugar…"></textarea></div>
       <div class="sheet-actions"><button id="detailsBack" class="btn" type="button">Back</button><button id="detailsNext" class="btn primary" type="button">Continue</button></div>
     </div>
@@ -429,6 +430,12 @@
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 13H7L6 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
           <span>Take out</span>
         </button>
+      </div>
+      <div id="deliveryBox" class="mode-opts" hidden>
+        <div class="mode-opt on" style="cursor:default;align-items:flex-start;text-align:left">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v8H3zM14 10h4l3 3v2h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>
+          <span><b>Free delivery</b><br><span id="deliveryTo" class="tiny"></span></span>
+        </div>
       </div>
       <p class="section-label" style="margin:14px 0 8px">Payment</p>
       <div class="mode-opts" id="payOpts">
@@ -661,7 +668,13 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
 
   var products=[],photos=[],inventory={},activeCat='coffee',searchTerm='',cart=[],checkoutStep=1,orderMode=null,payMethod='counter';
   var tableNo='', TABLE_TTL=10*60*1000, tableTs=0;
-  try{var tq=parseInt(new URLSearchParams(location.search).get('table'),10);if(tq>=1&&tq<=5)tableNo=String(tq)}catch(e){}
+  var establishment='', establishmentAddress='';
+  try{
+    var qp=new URLSearchParams(location.search);
+    var tq=parseInt(qp.get('table'),10);if(tq>=1&&tq<=5)tableNo=String(tq);
+    establishment=(qp.get('establishment')||qp.get('partner')||'').trim().slice(0,60);
+    establishmentAddress=(qp.get('address')||'').trim().slice(0,120);
+  }catch(e){}
   if(tableNo){
     try{tableTs=Number(sessionStorage.getItem('qookie.table.ts.'+tableNo))||0}catch(e){}
     if(!tableTs){tableTs=Date.now();try{sessionStorage.setItem('qookie.table.ts.'+tableNo,String(tableTs))}catch(e){}}
@@ -675,6 +688,11 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     if(exp){$('cartbar').hidden=true;$('nav').style.display='';}
   }
   function applyTable(){
+    if(establishment){
+      var eb=$('tableBadge');if(eb){eb.textContent=establishment;eb.hidden=false}
+      var eo=$('onboardTable');if(eo){eo.textContent=establishment;eo.hidden=false}
+      return;
+    }
     if(!tableNo)return;
     var b=$('tableBadge');if(b){b.textContent='Table '+tableNo;b.hidden=false}
     var ot=$('onboardTable');if(ot){ot.textContent='Table '+tableNo;ot.hidden=false}
@@ -1012,6 +1030,12 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     }).join('')||'<p class="empty" style="grid-column:1/-1;padding:18px 6px">All set.</p>';
   }
   function renderModes(){
+    if(establishment){
+      orderMode='Delivery';
+      var mo=$('modeOpts');if(mo)mo.hidden=true;
+      var db=$('deliveryBox');if(db)db.hidden=false;
+      var dt=$('deliveryTo');if(dt)dt.textContent='Deliver to '+establishment+(establishmentAddress?' · '+establishmentAddress:'');
+    }
     var opts=$('modeOpts').querySelectorAll('[data-mode]');
     for(var i=0;i<opts.length;i++)opts[i].classList.toggle('on',opts[i].dataset.mode===orderMode);
     var pops=$('payOpts').querySelectorAll('[data-pay]');
@@ -1025,7 +1049,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     $('stepDetails').hidden=n!==2;
     $('stepUpsell').hidden=n!==3;
     $('stepMode').hidden=n!==4;
-    $('checkoutTitle').textContent=['','Review order','Your details','Try our pastries','Dine in or take out'][n]||'Review order';
+    $('checkoutTitle').textContent=['','Review order','Your details','Try our pastries',establishment?'Delivery':'Dine in or take out'][n]||'Review order';
     var dots=$('stepDots').children;
     for(var i=0;i<dots.length;i++)dots[i].className=i<n?'on':'';
     if(n===1)renderShopState();
@@ -1033,7 +1057,8 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     if(n===4)renderModes();
   }
   function openCheckout(){
-    checkoutStep=1;orderMode=tableNo?'Dine in':null;payMethod='counter';$('sendErr2').hidden=true;
+    checkoutStep=1;orderMode=establishment?'Delivery':(tableNo?'Dine in':null);
+    if(establishment){var af=$('addressField');if(af)af.hidden=false;var ca=$('custAddress');if(ca&&!ca.value)ca.value=establishmentAddress;}payMethod='counter';$('sendErr2').hidden=true;
     renderCartSheet();showCheckoutStep(1);$('cartSheet').hidden=false;
   }
   $('reviewBtn').addEventListener('click',openCheckout);
@@ -1070,7 +1095,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   function createPaymongoCheckout(order){
     return fetch(SB_FN,{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY},body:JSON.stringify({
       uid:order.uid,orderId:order.id,amount:order.total,
-      description:'KAPEtid Order #'+order.id+' - Table '+(order.table||order.mode||'Counter'),
+      description:'KAPEtid Order #'+order.id+' - '+(establishment?('Delivery · '+establishment):('Table '+(order.table||order.mode||'Counter'))),
       paymentMethodTypes:['gcash','qrph'],
       successUrl:location.origin+location.pathname+'?paid=1&uid='+encodeURIComponent(order.uid),
       cancelUrl:location.origin+location.pathname+'?cancelled=1&uid='+encodeURIComponent(order.uid)
@@ -1079,7 +1104,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   function sendOrder(uid,items,total,customer,mode,notes,table,online){
     var ts=new Date().toISOString();
     var localId=1000+(Date.now()%9000);
-    var order={id:localId,uid:uid,items:items,total:num(total),profit:num(total),ts:ts,status:'pending',statusAt:ts,customer:customer,mode:mode||null,notes:notes||null,table:table||null,source:'menu',paymentMethod:online?'paymongo':'counter',paymentStatus:online?'awaiting_online':'unpaid'};
+    var order={id:localId,uid:uid,items:items,total:num(total),profit:num(total),ts:ts,status:'pending',statusAt:ts,customer:customer,mode:mode||null,notes:notes||null,table:table||null,establishment:establishment||null,address:establishmentAddress||null,source:'menu',paymentMethod:online?'paymongo':'counter',paymentStatus:online?'awaiting_online':'unpaid'};
     knownOrders=knownOrders.filter(function(o){return String(o.uid)!==String(order.uid)}).concat([order]);
     if(!navigator.onLine){
       if(online)return Promise.reject(new Error('Online payment requires internet connection.'));
@@ -1118,6 +1143,10 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     sending=true;$('placeBtn').disabled=true;$('sendErr2').hidden=true;
     var items=cart.map(function(it){return {name:it.name,cat:it.cat,price:it.price,unit:lineUnit(it),variant:it.variant||null,size:null,qty:it.qty}});
     var total=cartTotal(),customer=($('custName').value||'').trim()||'Guest',notes=($('custNotes').value||'').trim().slice(0,140),tbl=orderMode==='Dine in'?tableNo:'',online=payMethod==='online';
+    if(establishment){
+      var addr=($('custAddress').value||'').trim()||establishmentAddress;
+      notes=((notes?notes+' · ':'')+'Deliver to '+establishment+(addr?', '+addr:'')).slice(0,180);
+    }
     var sig=JSON.stringify({items:items,total:total,customer:customer,mode:orderMode,notes:notes,table:tbl,online:online});
     if(!submit||submit.sig!==sig){submit={uid:newUid(),sig:sig};try{sessionStorage.setItem('qookie.submit',JSON.stringify(submit))}catch(e){}}
     var uid=submit.uid;
@@ -1127,7 +1156,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       currentOrder=order;statusMap[uid]='pending';saveMy();markRate();
       try{sessionStorage.setItem('qookie.justPlaced',JSON.stringify(order))}catch(e){}
       cart=[];renderCartBar();
-      $('cartSheet').hidden=true;$('custName').value='';$('custNotes').value='';orderMode=null;checkoutStep=1;payMethod='counter';
+      $('cartSheet').hidden=true;$('custName').value='';$('custNotes').value='';if($('custAddress'))$('custAddress').value='';orderMode=null;checkoutStep=1;payMethod='counter';
       if(order.checkoutUrl){toast('Redirecting to secure payment...');setTimeout(function(){location.href=order.checkoutUrl},350);return}
       showView('ticket');
       if(order.payError)toast(order.payError,4200);
