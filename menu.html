@@ -278,7 +278,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-1600';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-1610';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -413,7 +413,7 @@
     <div id="stepReview">
       <div id="cartLines"></div>
       <div class="sheet-foot"><span>TOTAL<b class="foot-total">₱0</b></span></div>
-      <p id="shopClosed" class="formerr" hidden>Ordering is open 10:00 AM – 12:00 PM only.</p>
+      <p id="shopClosed" class="formerr" hidden>Ordering is open 10:00 AM – 12:00 MN only.</p>
       <div class="sheet-actions"><button id="checkoutBtn" class="btn primary" type="button">Checkout</button></div>
     </div>
 
@@ -725,8 +725,8 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     try{localStorage.removeItem(MY_KEY);localStorage.removeItem(LAST_KEY)}catch(e){}
   }
   function saveMy(){}
-  // Order window: 10:00 AM – 12:00 PM daily
-  var ORDER_OPEN_MIN=10*60, ORDER_CLOSE_MIN=12*60;
+  // Order window: 10:00 AM – 12:00 MN (midnight) daily
+  var ORDER_OPEN_MIN=10*60, ORDER_CLOSE_MIN=24*60;
   function shopOpen(){var n=new Date(),m=n.getHours()*60+n.getMinutes();return m>=ORDER_OPEN_MIN&&m<ORDER_CLOSE_MIN}
   function renderShopState(){
     var expired=tableExpired();
@@ -1171,7 +1171,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
 
   function placeOrder(){
     if(sending||!cart.length||!orderMode)return;
-    var block=tableExpired()?'This table session has expired. Please tap or scan the table QR again.':(!shopOpen()?'Ordering is open 10:00 AM – 12:00 PM only.':(cartQty()>40?'Too many items in one order.':rateBlock()));
+    var block=tableExpired()?'This table session has expired. Please tap or scan the table QR again.':(!shopOpen()?'Ordering is open 10:00 AM – 12:00 MN only.':(cartQty()>40?'Too many items in one order.':rateBlock()));
     if(block){$('sendErr2').textContent=block;$('sendErr2').hidden=false;return}
     if('Notification' in window&&Notification.permission==='default'){
       try{Notification.requestPermission()}catch(e){}
