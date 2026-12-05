@@ -469,7 +469,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-1545';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-1600';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1036,7 +1036,7 @@ var CAT_NAMES={coffee:'Coffee',noncoffee:'Non-Coffee',bestseller:'Best Seller',f
 var DEFAULTS={
   products:[],orders:[],deleted:[],photos:[],seq:1,updatedAt:0,
   categories:Object.keys(CAT_NAMES).map(function(k){return {id:k,name:CAT_NAMES[k]}}),
-  customers:[],tickets:[],cashSessions:[],stockLogs:[],audit:[],inventory:{},shopping:{},shoppingQty:{},inventoryUpdatedAt:0,productsUpdatedAt:0,authUpdatedAt:0,session:null,
+  customers:[],tickets:[],cashSessions:[],stockLogs:[],audit:[],inventory:{},shopping:{},shoppingQty:{},inventoryUpdatedAt:0,productsUpdatedAt:0,authUpdatedAt:0,session:null,cashUpdatedAt:0,
   users:[{id:'u-admin',name:'Owner',login:'Kapetidadmin',pass:'Kapetidadmin123',role:'admin',active:true}],
   shop:{name:'KAPEtid',header:'Coffee • Good Vibes • More',footer:'',thanks:'Thank you!',logo:'assets/kapetid-logo.png',taxOn:false,taxRate:0,lowStock:5},
   settings:{voidCode:'Kapetidadmin123'}
@@ -1320,6 +1320,14 @@ function applyRemote(remote,render){
     state.orders=merged.orders;state.deleted=merged.deleted;state.seq=Math.max(localSeq,(remoteState&&Number(remoteState.seq))||0);
     if(remoteState&&remoteInvAt>localInvAt){state.inventory=remoteState.inventory||state.inventory;state.inventoryUpdatedAt=remoteInvAt}
     if(remoteState&&remoteProdAt>localProdAt){var rp=normalize(Object.assign({},state,{products:remoteState.products||[]}));state.products=rp.products;state.productsUpdatedAt=remoteProdAt}
+  }
+  var remoteCashAt=Number(remoteState&&remoteState.cashUpdatedAt)||0;
+  var localCashAt=Number(state.cashUpdatedAt)||0;
+  if(remoteState&&remoteCashAt>localCashAt&&Array.isArray(remoteState.cashSessions)){
+    var prevOpen=activeSession();var prevId=prevOpen&&prevOpen.id;
+    state.cashSessions=remoteState.cashSessions;state.cashUpdatedAt=remoteCashAt;
+    var nowOpen=activeSession();
+    if(prevId&&(!nowOpen||nowOpen.id!==prevId))setTimeout(function(){toast('Cash shift was closed or changed on another device')},600);
   }
   var remoteAuthAt=Number(remoteState&&remoteState.authUpdatedAt)||0;
   var localAuthAt=Number(state.authUpdatedAt)||0;
@@ -1802,6 +1810,8 @@ function renderReports(){
   var byCust={};list.forEach(function(o){var c=o.customer||'Walk-in';byCust[c]=(byCust[c]||0)+num(o.total)});
   $('customerReport').innerHTML=Object.keys(byCust).sort(function(a,b){return byCust[b]-byCust[a]}).slice(0,8).map(function(c){return '<div class="tot-row"><span>'+esc(c)+'</span><span>'+money(byCust[c])+'</span></div>'}).join('');
 }
+function deviceId(){var k='qookie.device.id',v='';try{v=localStorage.getItem(k)||''}catch(e){}if(!v){v='dev-'+Math.random().toString(36).slice(2,8);try{localStorage.setItem(k,v)}catch(e){}}return v}
+function deviceLabel(){var s='';try{s=localStorage.getItem('qookie.device.label')||''}catch(e){}if(!s){var u=navigator.userAgent||'';s=/iPad/i.test(u)||(/Macintosh/i.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone|iPod/i.test(u)?'iPhone':/Android/i.test(u)?'Android device':'Browser';try{localStorage.setItem('qookie.device.label',s)}catch(e){}}return s}
 function activeSession(){return (state.cashSessions||[]).find(function(s){return !s.closedAt})||null}
 function expectedCash(s){
   var opened=new Date(s.openedAt||0).getTime();
@@ -1837,14 +1847,19 @@ function cashMove(type){
   var s=activeSession();if(!s)return;
   var amt=num($('cashAmt').value);if(!amt){toast('Enter amount');return}
   var arr=type==='in'?s.cashIn:s.cashOut;arr.push({ts:new Date().toISOString(),amount:amt,reason:$('cashReason').value.trim(),by:currentUserId});
-  audit('cash '+type,amt);save();renderCash();toast('Cash '+type+' '+money(amt));
+  state.cashUpdatedAt=Date.now();audit('cash '+type,amt);save();renderCash();toast('Cash '+type+' '+money(amt));
 }
-function closeSession(){
+async function closeSession(){
   var s=activeSession();if(!s)return;
-  var counted=num($('countedCash').value);
-  s.closedAt=new Date().toISOString();s.closedBy=currentUserId;s.countedCash=counted;s.expectedCash=expectedCash(s);s.variance=num(counted-s.expectedCash);
+  var sid=s.id,counted=num($('countedCash').value);
+  if(syncToken&&navigator.onLine){await pullSync(false);}
+  var now=activeSession();
+  if(!now||now.id!==sid){toast('This shift was already closed on another device');renderCash();return}
+  s=now;
+  s.closedAt=new Date().toISOString();s.closedBy=currentUserId;s.closedDevice=deviceLabel();s.countedCash=counted;s.expectedCash=expectedCash(s);s.variance=num(counted-s.expectedCash);
+  state.cashUpdatedAt=Date.now();
   audit('cash close',s.id);save();renderCash();
-  printReport('CLOSING REPORT · '+state.shop.name,'<p>Closing: '+s.closedAt+'</p><p>Opening cash: '+money(s.startingCash)+'</p><p>Expected: '+money(s.expectedCash)+'</p><p>Counted: '+money(counted)+'</p><p><b>Variance: '+money(s.variance)+'</b></p>');
+  printReport('CLOSING REPORT · '+state.shop.name,'<p>Closing: '+s.closedAt+'</p><p>Closed on: '+esc(s.closedDevice)+'</p><p>Opening cash: '+money(s.startingCash)+'</p><p>Expected: '+money(s.expectedCash)+'</p><p>Counted: '+money(counted)+'</p><p><b>Variance: '+money(s.variance)+'</b></p>');
   toast('Shift closed');
 }
 function printArea(html,thermal){
@@ -2548,7 +2563,9 @@ on('customerLedger','click',function(e){if(e.target.closest('#ledgerAdd'))ledger
 on('reportRange','change',renderReports);
 on('cashSessionCard','click',function(e){
   if(e.target.closest('#startSessionBtn')){
-    state.cashSessions.unshift({id:'s-'+newUid(),openedAt:new Date().toISOString(),openedBy:currentUserId,startingCash:num($('startCash').value),cashIn:[],cashOut:[]});
+    if(activeSession()){toast('A shift is already open on '+esc(activeSession().device||'another device'));renderCash();return}
+    state.cashSessions.unshift({id:'s-'+newUid(),openedAt:new Date().toISOString(),openedBy:currentUserId,device:deviceLabel(),startingCash:num($('startCash').value),cashIn:[],cashOut:[]});
+    state.cashUpdatedAt=Date.now();
     audit('cash open','');save();renderCash();toast('Cash session opened');return;
   }
   if(e.target.closest('#cashInBtn')){cashMove('in');return}
