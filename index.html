@@ -469,7 +469,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-1855';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-1915';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -682,8 +682,7 @@
           <div class="panel"><h3>Partner shops</h3>
             <div id="partnerList"></div>
             <div class="form-row" style="margin-top:10px"><div><label>Add partner shop</label><input id="newPartnerName" placeholder="e.g. Glow Parlor" maxlength="60"></div></div>
-            <div class="btn-row"><button class="btn primary" id="addPartnerBtn" type="button">Add shop</button></div>
-            <button class="btn dark" id="savePartnerBtn" type="button">Save partner shops</button>
+            <div class="btn-row"><button class="btn primary" id="addPartnerBtn" type="button">Add shop</button><button class="btn dark" id="savePartnerBtn" type="button">Save partner shops</button></div>
           </div>
           <div class="panel"><h3>Tax</h3>
             <div class="check"><input type="checkbox" id="setTaxOn"><label for="setTaxOn">Charge tax</label></div>
@@ -803,6 +802,7 @@
   <div id="payAmountBlock" hidden><div class="form-row"><div><label>Amount tendered</label><input id="payAmount" type="number" min="0" step="0.25" inputmode="decimal"></div></div></div>
   <div id="payCreditBlock" hidden><p class="tiny" id="payCreditInfo"></p></div>
   <div class="check"><input type="checkbox" id="orderDiscount"><label for="orderDiscount">20% discount</label></div>
+  <div class="check"><input type="checkbox" id="partnerDiscount"><label for="partnerDiscount">Partner 10% discount</label></div>
   <div class="check"><input type="checkbox" id="taxOverride"><label for="taxOverride" id="taxOverrideLabel">Override tax for this order</label></div>
   <div class="form-row" style="margin-top:8px"><div><label>Tax %</label><input id="payTaxRate" type="number" min="0" step="0.25"></div></div>
   <div id="paymentsList" style="margin:10px 0"></div>
@@ -2108,13 +2108,15 @@ function startCharge(){
   payMethod='cash';payments=[];
   $('payTaxRate').value=ticket.taxRate!=null?ticket.taxRate:state.shop.taxRate;
   $('taxOverride').checked=!!ticket.taxOverride;
-  $('orderDiscount').checked=num(ticket.discount)>0;
+  $('orderDiscount').checked=ticket.discountType==='pct'&&num(ticket.discount)===20;
+  $('partnerDiscount').checked=ticket.discountType==='pct'&&num(ticket.discount)===10;
   renderPayment();openModal('paymentOverlay');
 }
 function renderPayment(){
   var total=cartTotal();
   $('payTotal').textContent=money(total);
-  if($('orderDiscount'))$('orderDiscount').checked=num(ticket.discount)>0;
+  if($('orderDiscount'))$('orderDiscount').checked=ticket.discountType==='pct'&&num(ticket.discount)===20;
+  if($('partnerDiscount'))$('partnerDiscount').checked=ticket.discountType==='pct'&&num(ticket.discount)===10;
   var taxRate=ticket.taxOverride&&ticket.taxRate!=null?num(ticket.taxRate):num(state.shop.taxRate);
   if($('taxOverrideLabel'))$('taxOverrideLabel').textContent='Override tax for this order ('+taxRate+'%)';
   if($('payBreakdown'))$('payBreakdown').textContent='Subtotal '+money(cartSubtotal())+' · Discount −'+money(cartItemDiscount()+cartOrderDiscount())+' · Tax ('+taxRate+'%) '+money(cartTax())+' · Total '+money(total);
@@ -2477,7 +2479,8 @@ on('quickCash','click',function(e){var b=e.target.closest('[data-quick]');if(!b)
 on('payTendered','input',renderPayment);
 on('payAmount','input',renderPayment);
 on('taxOverride','change',function(){ticket.taxOverride=$('taxOverride').checked;save();renderPOS();renderPayment()});
-on('orderDiscount','change',function(){ticket.discountType='pct';ticket.discount=$('orderDiscount').checked?20:0;save();renderPOS();renderPayment()});
+on('orderDiscount','change',function(){ticket.discountType='pct';if(this.checked){$('partnerDiscount').checked=false;ticket.discount=20}else if(!$('partnerDiscount').checked){ticket.discount=0}save();renderPOS();renderPayment()});
+on('partnerDiscount','change',function(){ticket.discountType='pct';if(this.checked){$('orderDiscount').checked=false;ticket.discount=10}else if(!$('orderDiscount').checked){ticket.discount=0}save();renderPOS();renderPayment()});
 on('payTaxRate','input',function(){ticket.taxRate=num($('payTaxRate').value);ticket.taxOverride=true;$('taxOverride').checked=true;save();renderPOS();renderPayment()});
 on('paymentsList','click',function(e){var b=e.target.closest('[data-del-pay]');if(!b)return;payments.splice(Number(b.dataset.delPay),1);renderPayment()});
 on('confirmPayment','click',addPayment);
