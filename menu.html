@@ -278,7 +278,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-0950';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-1000';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -756,6 +756,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     if(!o)return;
     if(p.status)o.status=p.status;
     if(p.statusAt)o.statusAt=p.statusAt;
+    if(p.order&&p.order.id!=null&&String(p.order.uid)===uid)o.id=p.order.id;
     if(currentOrder&&String(currentOrder.uid)===uid){currentOrder=o;saveMy();if(!$('ticket').hidden)renderTicket()}
     if(o.status==='preparing')onPreparing(o);
     if(o.status==='done')onReady(o);
