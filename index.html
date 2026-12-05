@@ -469,7 +469,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-1745';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-1755';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1029,10 +1029,13 @@ var CATALOG=[
   {id:"mini-matcha",name:"Mini Matcha",cat:"minicookies",price:25,img:"assets/photos/products/matcha-cookie.jpg",unit:"1 pc",desc:"Small bite cookie — Matcha."},
   {id:"mini-red-velvet",name:"Mini Red Velvet",cat:"minicookies",price:25,img:"assets/photos/products/red-velvet-cookie.jpg",unit:"1 pc",desc:"Small bite cookie — Red Velvet."},
   {id:"mini-chocolate-madness",name:"Mini Chocolate Madness",cat:"minicookies",price:25,img:"assets/photos/products/choc-madness-cookie.jpg",unit:"1 pc",desc:"Small bite cookie — Chocolate Madness."},
+  {id:"barkada-starter",name:"Barkada Starter",cat:"barkada",price:299,img:"assets/photos/products/barkada-starter.jpg",unit:"Good for 2",desc:"2 Milk Tea + 1 French Fries + 1 Nachos."},
+  {id:"coffee-tambay",name:"Coffee Tambay",cat:"barkada",price:399,img:"assets/photos/products/coffee-tambay.jpg",unit:"Good for 2",desc:"2 Iced Spanish Latte + 1 French Fries + 1 Nachos."},
+  {id:"barkada-of-four",name:"Barkada of Four",cat:"barkada",price:499,img:"assets/photos/products/barkada-of-four.jpg",unit:"Good for 4",desc:"4 Milk Tea + 1 French Fries + 1 Nachos."},
   {id:"mini-biscoff",name:"Mini Biscoff",cat:"minicookies",price:25,img:"assets/photos/products/biscoff-cookie.jpg",unit:"1 pc",desc:"Small bite cookie — Biscoff."},
 ];
 var PASTRY_CATS=['cookies','cheesecake','cakes','cinnamon','minicookies'];
-var CAT_NAMES={coffee:'Coffee',noncoffee:'Non-Coffee',bestseller:'Best Seller',frappe:'Frappe',refresher:'Refresher',milktea:'Milktea',cookies:'Cookies',minicookies:'Small Bite Cookie',cheesecake:'Cheesecake',cakes:'Cakes',cinnamon:'Cinnamon Roll',snacks:'Snacks'};
+var CAT_NAMES={coffee:'Coffee',noncoffee:'Non-Coffee',bestseller:'Best Seller',frappe:'Frappe',refresher:'Refresher',milktea:'Milktea',barkada:'Barkada Meals',cookies:'Cookies',minicookies:'Small Bite Cookie',cheesecake:'Cheesecake',cakes:'Cakes',cinnamon:'Cinnamon Roll',snacks:'Snacks'};
 var DEFAULTS={
   products:[],orders:[],deleted:[],photos:[],seq:1,updatedAt:0,
   categories:Object.keys(CAT_NAMES).map(function(k){return {id:k,name:CAT_NAMES[k]}}),
@@ -2806,6 +2809,9 @@ try{
   }
   if(!localStorage.getItem('qookie.catalog.v5')){
     syncCatalog();localStorage.setItem('qookie.catalog.v5','1');save();
+  }
+  if(!localStorage.getItem('qookie.catalog.v6')){
+    syncCatalog();localStorage.setItem('qookie.catalog.v6','1');save();
   }
   if(!localStorage.getItem('qookie.brand.kapetid')){
     if(state.shop.name==='The Qookie Project'||!state.shop.name)state.shop.name='KAPEtid';

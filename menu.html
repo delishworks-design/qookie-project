@@ -281,7 +281,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-1745';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-1755';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -339,6 +339,7 @@
       <button class="chip" type="button" data-cat="refresher" aria-pressed="false">Refresher</button>
       <button class="chip" type="button" data-cat="milktea" aria-pressed="false">Milktea</button>
       <button class="chip" type="button" data-cat="snacks" aria-pressed="false">Snacks</button>
+      <button class="chip" type="button" data-cat="barkada" aria-pressed="false">Barkada Meals</button>
       <button class="chip" type="button" data-cat="minicookies" aria-pressed="false">Small Bite</button>
       <button class="chip" type="button" data-cat="pastry" aria-pressed="false">Pastries</button>
     </div>
@@ -658,12 +659,15 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     {id:"mini-red-velvet",name:"Mini Red Velvet",cat:"minicookies",price:25,img:"assets/photos/products/red-velvet-cookie.jpg",unitLabel:"1 pc",desc:"Small bite cookie — Red Velvet."},
     {id:"mini-chocolate-madness",name:"Mini Chocolate Madness",cat:"minicookies",price:25,img:"assets/photos/products/choc-madness-cookie.jpg",unitLabel:"1 pc",desc:"Small bite cookie — Chocolate Madness."},
     {id:"mini-biscoff",name:"Mini Biscoff",cat:"minicookies",price:25,img:"assets/photos/products/biscoff-cookie.jpg",unitLabel:"1 pc",desc:"Small bite cookie — Biscoff."},
+    {id:"barkada-starter",name:"Barkada Starter",cat:"barkada",price:299,img:"assets/photos/products/barkada-starter.jpg",unitLabel:"Good for 2",desc:"2 Milk Tea + 1 French Fries + 1 Nachos."},
+    {id:"coffee-tambay",name:"Coffee Tambay",cat:"barkada",price:399,img:"assets/photos/products/coffee-tambay.jpg",unitLabel:"Good for 2",desc:"2 Iced Spanish Latte + 1 French Fries + 1 Nachos."},
+    {id:"barkada-of-four",name:"Barkada of Four",cat:"barkada",price:499,img:"assets/photos/products/barkada-of-four.jpg",unitLabel:"Good for 4",desc:"4 Milk Tea + 1 French Fries + 1 Nachos."},
   ];
   var GROUPS={snacks:'Snacks',
     coffee:'Coffee',noncoffee:'Non-Coffee',bestseller:'Best Seller',frappe:'Frappe',refresher:'Refresher',milktea:'Milktea',
-    cookies:'Cookies',snacks:'Snacks',minicookies:'Small Bite Cookie',cheesecake:'Cheesecake',cakes:'Cakes',cinnamon:'Cinnamon Roll'
+    cookies:'Cookies',snacks:'Snacks',minicookies:'Small Bite Cookie',cheesecake:'Cheesecake',cakes:'Cakes',cinnamon:'Cinnamon Roll',barkada:'Barkada Meals'
   };
-  var GROUP_ORDER=['coffee','noncoffee','bestseller','frappe','refresher','milktea','snacks','cookies','minicookies','cheesecake','cakes','cinnamon'];
+  var GROUP_ORDER=['coffee','noncoffee','bestseller','frappe','refresher','milktea','snacks','barkada','cookies','minicookies','cheesecake','cakes','cinnamon'];
   var PASTRY_CATS=['cookies','minicookies','cheesecake','cakes','cinnamon'];
 
   function $(id){return document.getElementById(id)}
