@@ -273,7 +273,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-0925';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-0935';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -435,6 +435,10 @@
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v8H3zM14 10h4l3 3v2h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>
           <span><b>Free delivery</b><br><span id="deliveryTo" class="tiny"></span></span>
         </div>
+      </div>
+      <div class="field" id="partnerField" style="margin-top:14px" hidden>
+        <label for="partnerSelect">Ordering for a partner shop?</label>
+        <select id="partnerSelect"><option value="">No — dine in / take out</option></select>
       </div>
       <p class="section-label" style="margin:14px 0 8px">Payment</p>
       <div class="mode-opts" id="payOpts">
@@ -667,7 +671,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
 
   var products=[],photos=[],inventory={},activeCat='coffee',searchTerm='',cart=[],checkoutStep=1,orderMode=null,payMethod='counter';
   var tableNo='', TABLE_TTL=10*60*1000, tableTs=0;
-  var establishment='', shopInfo=null;
+  var establishment='', shopInfo=null, partnerShops=[];
   try{
     var qp=new URLSearchParams(location.search);
     var tq=parseInt(qp.get('table'),10);if(tq>=1&&tq<=5)tableNo=String(tq);
@@ -691,7 +695,11 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       var eo=$('onboardTable');if(eo){eo.textContent=establishment;eo.hidden=false}
       return;
     }
-    if(!tableNo)return;
+    if(!tableNo){
+      var nb=$('tableBadge');if(nb)nb.hidden=true;
+      var no=$('onboardTable');if(no)no.hidden=true;
+      return;
+    }
     var b=$('tableBadge');if(b){b.textContent='Table '+tableNo;b.hidden=false}
     var ot=$('onboardTable');if(ot){ot.textContent='Table '+tableNo;ot.hidden=false}
     var dl=$('dineLabel');if(dl)dl.textContent='Dine in · Table '+tableNo;
@@ -816,6 +824,12 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   function applyMenuPayload(payload){
     if(!payload)return;
     shopInfo=(payload.state&&payload.state.shop)||payload.shop||shopInfo;
+    if(shopInfo&&!tableNo){
+      partnerShops=(shopInfo.partnerShops&&shopInfo.partnerShops.length)?shopInfo.partnerShops.slice():(shopInfo.establishment?[shopInfo.establishment]:[]);
+      partnerShops=partnerShops.map(function(x){return String(x).trim()}).filter(Boolean);
+      if(establishment&&partnerShops.indexOf(establishment)===-1)partnerShops.unshift(establishment);
+      renderPartnerSelect();
+    }
     if(!establishment&&!tableNo&&shopInfo&&shopInfo.establishment){establishment=String(shopInfo.establishment).trim().slice(0,60);try{applyTable()}catch(e){}}
     var src=(payload.state&&payload.state.photos)||payload.photos;
     inventory=(payload.state&&payload.state.inventory)||payload.inventory||{};
@@ -1029,18 +1043,32 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
         '</div></div></div>';
     }).join('')||'<p class="empty" style="grid-column:1/-1;padding:18px 6px">All set.</p>';
   }
+  function renderPartnerSelect(){
+    var sel=$('partnerSelect'),wrap=$('partnerField');
+    if(!sel||!wrap)return;
+    if(tableNo||!partnerShops.length){wrap.hidden=true;return}
+    wrap.hidden=false;
+    sel.innerHTML='<option value="">No — dine in / take out</option>'+partnerShops.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join('');
+    sel.value=establishment||'';
+  }
   function renderModes(){
+    var mo=$('modeOpts'),db=$('deliveryBox');
+    var po=$('payOpts');
+    var onBtn=po&&po.querySelector('[data-pay="online"]');
+    var coBtn=po&&po.querySelector('[data-pay="counter"] span');
     if(establishment){
       orderMode='Delivery';
-      var mo=$('modeOpts');if(mo)mo.hidden=true;
-      var db=$('deliveryBox');if(db)db.hidden=false;
+      if(mo)mo.hidden=true;
+      if(db)db.hidden=false;
       var dt=$('deliveryTo');if(dt)dt.textContent='Free delivery to '+establishment;
-      var po=$('payOpts');
-      if(po){
-        var onBtn=po.querySelector('[data-pay="online"]');if(onBtn)onBtn.hidden=true;
-        var coBtn=po.querySelector('[data-pay="counter"] span');if(coBtn)coBtn.textContent='Cash on delivery (COD)';
-      }
+      if(onBtn)onBtn.hidden=true;
+      if(coBtn)coBtn.textContent='Cash on delivery (COD)';
       if(payMethod==='online')payMethod='counter';
+    }else{
+      if(mo)mo.hidden=false;
+      if(db)db.hidden=true;
+      if(onBtn)onBtn.hidden=false;
+      if(coBtn)coBtn.textContent='Pay at counter';
     }
     var opts=$('modeOpts').querySelectorAll('[data-mode]');
     for(var i=0;i<opts.length;i++)opts[i].classList.toggle('on',opts[i].dataset.mode===orderMode);
@@ -1168,6 +1196,13 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       $('sendErr2').hidden=false;
     }).then(function(){sending=false;renderModes()});
   }
+  var ps=$('partnerSelect');
+  if(ps)ps.addEventListener('change',function(){
+    establishment=this.value;
+    if(establishment){orderMode='Delivery';applyTable()}
+    else{orderMode=tableNo?'Dine in':null;var pd=$('deliveryBox');if(pd)pd.hidden=true}
+    renderModes();
+  });
   $('placeBtn').addEventListener('click',placeOrder);
 
   function renderTicket(){
