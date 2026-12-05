@@ -273,7 +273,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-0920';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-0925';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -1035,6 +1035,12 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       var mo=$('modeOpts');if(mo)mo.hidden=true;
       var db=$('deliveryBox');if(db)db.hidden=false;
       var dt=$('deliveryTo');if(dt)dt.textContent='Free delivery to '+establishment;
+      var po=$('payOpts');
+      if(po){
+        var onBtn=po.querySelector('[data-pay="online"]');if(onBtn)onBtn.hidden=true;
+        var coBtn=po.querySelector('[data-pay="counter"] span');if(coBtn)coBtn.textContent='Cash on delivery (COD)';
+      }
+      if(payMethod==='online')payMethod='counter';
     }
     var opts=$('modeOpts').querySelectorAll('[data-mode]');
     for(var i=0;i<opts.length;i++)opts[i].classList.toggle('on',opts[i].dataset.mode===orderMode);
@@ -1074,7 +1080,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     orderMode=b.dataset.mode;renderModes();
   });
   $('payOpts').addEventListener('click',function(e){
-    var b=e.target.closest('[data-pay]');if(!b)return;
+    var b=e.target.closest('[data-pay]');if(!b)return;if(establishment&&b.dataset.pay==='online')return;
     payMethod=b.dataset.pay;renderModes();
   });
   $('upsellGrid').addEventListener('click',function(e){
