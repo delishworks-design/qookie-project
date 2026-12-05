@@ -281,7 +281,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-1700';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-1710';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -454,7 +454,7 @@
       </div>
       <div class="cod-note" id="codNote" hidden>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg>
-        <div><b>Cash on delivery</b>Pay the rider when your order arrives.</div>
+        <div><b>Cash on delivery</b>Pay in cash when your order is delivered.</div>
       </div>
       <div class="sheet-foot"><span>TOTAL<b class="foot-total">₱0</b></span></div>
       <p id="sendErr2" class="formerr" hidden></p>
@@ -783,7 +783,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     if(establishment||order.mode==='Delivery'){
       title='PREPARING FOR DELIVERY';
       msg='Order '+pad(order.id)+(name?' for '+name:'')+' is being prepared';
-      sub='We will update you here once it is ready for the rider.';
+      sub='We will update you here once it is ready to be delivered.';
     }else if(order.mode==='Dine in'||orderMode==='Dine in'||tableNo){
       title='PREPARING YOUR ORDER';
       msg='Order '+pad(order.id)+(name?', '+name:'')+' — brewing now';
@@ -1302,7 +1302,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     try{
       var rt=$('readyPopTitle'),rp=$('readyPopText');
       if(rt)rt.textContent=isDel?'READY FOR DELIVERY':'YOUR ORDER IS READY';
-      if(rp)rp.textContent=testMsg?msg:(isDel?msg+' — the rider will pick it up shortly.':msg+' — pick it up at the counter.');
+      if(rp)rp.textContent=testMsg?msg:(isDel?msg+' — we will deliver it shortly.':msg+' — pick it up at the counter.');
       $('readyPop').hidden=false;
     }catch(e){}
     ringReady();
