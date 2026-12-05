@@ -7,6 +7,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(KapetidPrinterPlugin.class);
+        registerPlugin(KapetidUpdaterPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

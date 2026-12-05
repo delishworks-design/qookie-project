@@ -469,12 +469,23 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-1200';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-1300';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
+  function nativeUpdater(){
+    var cap=window.Capacitor;
+    return window.KapetidUpdater||(cap&&cap.Plugins&&cap.Plugins.KapetidUpdater)||(cap&&cap.registerPlugin&&cap.registerPlugin('KapetidUpdater'));
+  }
   function openUpdate(build,url){
     if(isNative()){
+      var apk=window.__latestApk||'';
+      var upd=nativeUpdater();
+      if(apk&&upd&&upd.installApk){
+        toast('Downloading update…');
+        upd.installApk({url:apk}).then(function(){toast('Update downloaded — install prompt opened')}).catch(function(e){toast('Update failed: '+((e&&e.message)||e))});
+        return;
+      }
       var dl=url||('https://delishworks-design.github.io/qookie-project/');
       try{window.open(dl,'_blank')}catch(e){location.href=dl}
       return;
@@ -486,6 +497,7 @@
     fetch(remote,{cache:'no-store',mode:'cors'}).then(function(r){if(!r.ok)throw new Error('http');return r.json()}).then(function(j){
       if(!j||!j.build)return force&&toast('Could not check for updates');
       if(j.build===BUILD){ if(force)toast('You are on the latest version ('+BUILD+')'); return; }
+      window.__latestApk=j.apk||'';
       if(force){toast('Update found: '+j.build); setTimeout(function(){openUpdate(j.build,j.url)},400); return;}
       showUpdateBanner(j.build,j.url);
     }).catch(function(){ if(force)toast('Could not check for updates'); });
