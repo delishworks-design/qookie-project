@@ -469,7 +469,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-1000';window.__BUILD=BUILD;
+  var BUILD='v2026-12-05-1115';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -664,8 +664,14 @@
             <div class="form-row"><div><label>Store name</label><input id="setShopName"></div><div><label>Logo URL</label><input id="setLogo" placeholder="Image URL or data URL"></div></div>
             <div class="form-row"><div><label>Receipt header</label><input id="setHeader"></div><div><label>Receipt footer</label><input id="setFooter"></div></div>
             <div class="form-row"><div><label>Thank-you message</label><input id="setThanks"></div><div><label>Low-stock threshold</label><input id="setLowStock" type="number" min="0"></div></div>
-            <div class="form-row"><div><label>Partner shops (comma separated)</label><input id="setEstablishment" placeholder="Glow Parlor, Bloom Cafe" maxlength="200"></div><div><label>Void / refund code</label><input id="setVoidCode" type="password" placeholder="Code" autocomplete="off"></div></div>
+            <div class="form-row"><div><label>Void / refund code</label><input id="setVoidCode" type="password" placeholder="Code" autocomplete="off"></div></div>
             <button class="btn dark" id="saveShopBtn" type="button">Save</button>
+          </div>
+          <div class="panel"><h3>Partner shops</h3>
+            <div id="partnerList"></div>
+            <div class="form-row" style="margin-top:10px"><div><label>Add partner shop</label><input id="newPartnerName" placeholder="e.g. Glow Parlor" maxlength="60"></div></div>
+            <div class="btn-row"><button class="btn primary" id="addPartnerBtn" type="button">Add shop</button></div>
+            <button class="btn dark" id="savePartnerBtn" type="button">Save partner shops</button>
           </div>
           <div class="panel"><h3>Tax</h3>
             <div class="check"><input type="checkbox" id="setTaxOn"><label for="setTaxOn">Charge tax</label></div>
@@ -2196,7 +2202,8 @@ function renderSettings(){
   var sb=$('settingsBuildTag'); if(sb) sb.textContent=window.__BUILD||'';
   var hdr2=(sh.header==='cookies & coffee'||!sh.header)?'Coffee • Good Vibes • More':sh.header;
   setVal('setShopName',sh.name||'');setVal('setHeader',hdr2);setVal('setFooter',sh.footer||'');setVal('setThanks',sh.thanks||'');setVal('setLogo',sh.logo||'');setVal('setLowStock',sh.lowStock||5);
-  setVal('setVoidCode',(state.settings&&state.settings.voidCode)||'Kapetidadmin123');setVal('setEstablishment',(sh.partnerShops&&sh.partnerShops.length?sh.partnerShops.join(', '):(sh.establishment||'')));
+  setVal('setVoidCode',(state.settings&&state.settings.voidCode)||'Kapetidadmin123');
+  var plEl=$('partnerList');if(plEl)plEl.innerHTML=(sh.partnerShops||[]).length?sh.partnerShops.map(function(n,i){return '<div class="tot-row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>'+esc(n)+'</span><button class="btn sm danger" type="button" data-remove-partner="'+i+'">Remove</button></div>'}).join(''):'<p class="muted">No partner shops yet.</p>';
   $('setTaxOn').checked=!!sh.taxOn;setVal('setTaxRate',sh.taxRate||0);
   setVal('syncRepo',syncRepo);setVal('syncToken',syncToken);
   $('drawerOnSale').checked=!!(state.settings&&state.settings.drawerOnSale);
@@ -2504,9 +2511,26 @@ on('cashSessionCard','click',function(e){
   if(e.target.closest('#closeSessionBtn')){closeSession();return}
 });
 on('saveShopBtn','click',function(){
-  Object.assign(state.shop,{name:$('setShopName').value.trim()||'KAPEtid',header:$('setHeader').value.trim(),footer:$('setFooter').value.trim(),thanks:$('setThanks').value.trim(),logo:$('setLogo').value.trim(),lowStock:Number($('setLowStock').value)||5,partnerShops:($('setEstablishment').value||'').split(',').map(function(x){return x.trim().slice(0,60)}).filter(Boolean),establishment:(($('setEstablishment').value||'').split(',')[0]||'').trim().slice(0,60)});
+  Object.assign(state.shop,{name:$('setShopName').value.trim()||'KAPEtid',header:$('setHeader').value.trim(),footer:$('setFooter').value.trim(),thanks:$('setThanks').value.trim(),logo:$('setLogo').value.trim(),lowStock:Number($('setLowStock').value)||5,});
   state.settings.voidCode=($('setVoidCode').value||'').trim()||state.settings.voidCode||'Kapetidadmin123';
   save();renderSettings();renderPOS();toast('Store settings saved');
+});
+on('addPartnerBtn','click',function(){
+  var n=($('newPartnerName').value||'').trim().slice(0,60);if(!n)return;
+  state.shop.partnerShops=state.shop.partnerShops||[];
+  if(state.shop.partnerShops.indexOf(n)>-1){toast('Partner already exists');return}
+  state.shop.partnerShops.push(n);$('newPartnerName').value='';save();renderSettings();toast('Partner added');
+});
+on('savePartnerBtn','click',function(){
+  state.shop.partnerShops=(state.shop.partnerShops||[]).filter(Boolean);
+  state.shop.establishment=state.shop.partnerShops[0]||'';
+  save();renderSettings();toast('Partner shops saved');
+});
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-remove-partner]');if(!b)return;
+  var i=Number(b.dataset.removePartner);
+  state.shop.partnerShops=(state.shop.partnerShops||[]).filter(function(_,j){return j!==i});
+  state.shop.establishment=(state.shop.partnerShops[0]||'');save();renderSettings();
 });
 on('saveTaxBtn','click',function(){state.shop.taxOn=$('setTaxOn').checked;state.shop.taxRate=num($('setTaxRate').value);save();renderPOS();toast('Tax settings saved')});
 on('addUserBtn','click',function(){
