@@ -472,7 +472,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-07-0740';window.__BUILD=BUILD;
+  var BUILD='v2026-12-07-0750';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1855,9 +1855,11 @@ function renderOrders(){
     var cashAmt=(o.payments||[]).filter(function(p){return p.type==='cash'}).reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0);
     var changeAmt=(o.payments||[]).reduce(function(a,p){return a+num(p.change||0)},0);
     var cashLine=cashAmt?'<div class="tiny">Cash '+money(cashAmt)+' · Change '+money(changeAmt)+'</div>':'';
+    var paidNow=orderPaid(o);
+    var closeBtns=paidNow?'<button class="btn sm danger" data-void="'+esc(o.uid)+'" data-perm="void" type="button">Void</button><button class="btn sm danger" data-refund="'+esc(o.uid)+'" data-perm="refund" type="button">Refund</button>':'<button class="btn sm danger" data-dismiss-order="'+esc(o.uid)+'" type="button">Dismiss</button>';
     var primary=(unpaid?'<button class="btn primary" data-pay="'+esc(o.uid)+'" type="button">Payment</button>':'')+
-        (st==='pending'?'<button class="btn dark" data-print-order="'+esc(o.uid)+'" type="button">Kitchen Ticket</button><button class="btn sm danger" data-dismiss-order="'+esc(o.uid)+'" type="button">Dismiss</button>':'')+
-        (st==='preparing'?'<button class="btn" data-status="ready" type="button">Mark ready</button><button class="btn sm danger" data-dismiss-order="'+esc(o.uid)+'" type="button">Dismiss</button>':'');
+        (st==='pending'?'<button class="btn dark" data-print-order="'+esc(o.uid)+'" type="button">Kitchen Ticket</button>'+closeBtns:'')+
+        (st==='preparing'?'<button class="btn" data-status="ready" type="button">Mark ready</button>'+closeBtns:'');
     return '<div class="queue-row order-card'+(['void','refunded'].includes(st)?' voided':'')+'" data-uid="'+esc(o.uid)+'">'+
       '<div class="order-top"><b class="oid">'+orderNo(o)+'</b>'+tags+'<span class="elapsed">'+age+' min</span></div>'+
       '<div class="order-items">'+itemLines+'</div>'+
