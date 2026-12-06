@@ -469,25 +469,33 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-06-1640';window.__BUILD=BUILD;
+  var BUILD='v2026-12-06-1710';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
   function nativeUpdater(){
-    var cap=window.Capacitor;
-    return window.KapetidUpdater||(cap&&cap.Plugins&&cap.Plugins.KapetidUpdater)||(cap&&cap.registerPlugin&&cap.registerPlugin('KapetidUpdater'));
+    var cap=window.Capacitor;if(!cap)return null;
+    try{var p=cap.Plugins&&cap.Plugins.KapetidUpdater;if(p)return p}catch(e){}
+    try{if(cap.registerPlugin){var q=cap.registerPlugin('KapetidUpdater');if(q)return q}}catch(e){}
+    return null;
   }
+  function openExternal(u){try{window.open(u,'_system')}catch(e){try{window.open(u,'_blank')}catch(e2){location.href=u}}}
   function openUpdate(build,url){
     if(isNative()){
       var apk=window.__latestApk||'';
       var upd=nativeUpdater();
       if(apk&&upd&&upd.installApk){
         toast('Downloading update…');
-        upd.installApk({url:apk}).then(function(){toast('Update downloaded — install prompt opened')}).catch(function(e){toast('Update failed: '+((e&&e.message)||e))});
+        upd.installApk({url:apk}).then(function(){toast('Update downloaded — install prompt opened')}).catch(function(e){
+          var msg=String((e&&e.message)||e||'unknown error');
+          toast('Update failed: '+msg,5000);
+          if(apk&&!/Allow installs/i.test(msg))setTimeout(function(){try{openExternal(apk);toast('Opened the download in your browser')}catch(x){}},1400);
+        });
         return;
       }
+      if(apk){toast('Opening download in browser…');openExternal(apk);return}
       var dl=url||('https://delishworks-design.github.io/qookie-project/');
-      try{window.open(dl,'_blank')}catch(e){location.href=dl}
+      openExternal(dl);
       return;
     }
     var u=new URL(location.href);u.searchParams.set('v',build||Date.now());location.replace(u.toString());
@@ -723,7 +731,7 @@
           </div>
           <div class="panel"><h3>App updates</h3>
             <p class="tiny" style="margin:0 0 10px">Build: <b id="settingsBuildTag">—</b></p>
-            <div class="btn-row"><button class="btn" id="checkUpdateBtn" type="button">Check for updates</button></div>
+            <div class="btn-row"><button class="btn" id="checkUpdateBtn" type="button">Check for updates</button><a class="btn" href="https://github.com/delishworks-design/qookie-project/releases/download/latest-apk/KAPEtid-POS.apk" target="_system" rel="noopener">Download APK</a></div>
             
           </div>
           <details class="panel" id="advancedDetails" style="grid-column:1/-1"><summary class="tiny" style="cursor:pointer" id="advancedSummary">Advanced — cloud sync &amp; data 🔒</summary>

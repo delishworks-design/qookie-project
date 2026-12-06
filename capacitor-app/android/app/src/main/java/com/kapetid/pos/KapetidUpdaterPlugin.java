@@ -46,15 +46,23 @@ public class KapetidUpdaterPlugin extends Plugin {
                 File out = new File(dir, "KAPEtid-update.apk");
                 HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
                 c.setInstanceFollowRedirects(true);
-                c.setConnectTimeout(15000);
-                c.setReadTimeout(30000);
+                c.setRequestProperty("User-Agent", "KAPEtidUpdater/1.0 (Android)");
+                c.setRequestProperty("Accept", "application/octet-stream");
+                c.setConnectTimeout(20000);
+                c.setReadTimeout(60000);
                 c.connect();
                 int code = c.getResponseCode();
                 if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
+                long total = 0;
                 try (InputStream in = c.getInputStream(); FileOutputStream fo = new FileOutputStream(out)) {
                     byte[] buf = new byte[8192];
                     int n;
-                    while ((n = in.read(buf)) > 0) fo.write(buf, 0, n);
+                    while ((n = in.read(buf)) > 0) { fo.write(buf, 0, n); total += n; }
+                }
+                if (total < 500000) throw new Exception("Download too small (" + total + " bytes)");
+                try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(out, "r")) {
+                    int b1 = raf.read(); int b2 = raf.read();
+                    if (b1 != 'P' || b2 != 'K') throw new Exception("Downloaded file is not an APK");
                 }
                 Uri apkUri = FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".fileprovider", out);
                 Intent intent = new Intent(Intent.ACTION_VIEW);
@@ -65,7 +73,7 @@ public class KapetidUpdaterPlugin extends Plugin {
                 ret.put("ok", true);
                 call.resolve(ret);
             } catch (Exception e) {
-                call.reject("Download failed: " + e.getMessage());
+                call.reject("Update failed: " + e.getMessage());
             }
         }).start();
     }
