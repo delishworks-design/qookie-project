@@ -219,7 +219,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-06-2000';var updatePrompted=false;
+var BUILD='v2026-12-06-2020';var updatePrompted=false;
 function showUpdateBanner(build){if(updatePrompted)return;updatePrompted=true;var bar=document.createElement('div');bar.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#2A1B12;color:#fff;padding:12px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:14px/1.4 system-ui';bar.innerHTML='<span style="flex:1">New update <b>'+build+'</b></span><button id="uNow" style="border:0;background:#B7792A;color:#fff;padding:8px 12px;border-radius:8px;font-weight:700">Update</button>';document.body.appendChild(bar);bar.querySelector('#uNow').onclick=function(){var u=new URL(location.href);u.searchParams.set('v',build);location.replace(u.toString())};}
 function checkUpdate(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD)showUpdateBanner(j.build)}).catch(function(){})}
 setTimeout(checkUpdate,5000);setInterval(checkUpdate,60000);
@@ -912,10 +912,24 @@ function recipeTemp(b){
   if(/hot|steamed|warm/.test(n))return 'HOT';
   return 'RECIPE';
 }
-function recipeBlocksHtml(id){
+function itemTemp(it){
+  var t=((it&&it.variant)||'')+' '+((it&&it.temp)||'');
+  if(/iced|cold|frappe|refresher/i.test(t))return 'ICED';
+  if(/hot|warm/i.test(t))return 'HOT';
+  return '';
+}
+function recipeBlocksHtml(id,temp){
   var blocks=PROCEDURES[id]||[];
   var pn=(CATALOG.find(function(x){return x.id===id})||{}).name||'Recipe';
-  if(!blocks.length)return '<div class="recipe-hint">No published procedure. Follow the counter standard.</div>';
+  var miss='';
+  if(temp&&blocks.length){
+    var m=blocks.filter(function(b){return recipeTemp(b)===temp});
+    var n=blocks.filter(function(b){return recipeTemp(b)==='RECIPE'});
+    if(m.length)blocks=m.concat(n);
+    else if(n.length)blocks=n;
+    else{blocks=[];miss='No '+temp+' procedure for this drink. Follow the counter standard.'}
+  }
+  if(!blocks.length)return '<div class="recipe-hint">'+esc(miss||'No published procedure. Follow the counter standard.')+'</div>';
   return '<div class="tag '+(drinkAvail(id)?'ok':'danger')+'" style="display:inline-block;margin-bottom:10px">'+(drinkAvail(id)?'AVAILABLE':'NOT AVAILABLE')+' \u00b7 '+esc(pn)+'</div>'+blocks.map(function(b){
     var t=recipeTemp(b),cls=t==='HOT'?'warn':(t==='ICED'?'ok':'');
     return '<div class="recipe-block"><div class="recipe-head"><span class="tag '+cls+'">'+t+'</span><h3>'+esc(b.name)+'</h3></div><b>Ratio / Ingredients</b><ul>'+b.ratio.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+
@@ -935,15 +949,15 @@ function showRecipe(id){
 function showOrderRecipes(o){
   var groups=[];
   (o.items||[]).forEach(function(it){
-    var qty=Number(it.qty)||1,r=findRecipe(it.name);
+    var qty=Number(it.qty)||1,r=findRecipe(it.name),temp=itemTemp(it);
     if(!r){groups.push({missing:it.name,qty:qty});return}
-    var g=null;
-    for(var i=0;i<groups.length;i++){if(groups[i].id===r.id){g=groups[i];break}}
-    if(g)g.qty+=qty;else groups.push({id:r.id,name:r.name,qty:qty});
+    var key=r.id+'|'+temp,g=null;
+    for(var i=0;i<groups.length;i++){if(groups[i].key===key){g=groups[i];break}}
+    if(g)g.qty+=qty;else groups.push({key:key,id:r.id,name:r.name,temp:temp,qty:qty});
   });
   var html=groups.map(function(g){
     if(g.missing)return '<div class="recipe-order-item"><div class="recipe-order-head"><h3>'+esc(g.missing)+'</h3><span class="tag danger">No recipe</span></div><div class="recipe-hint">No published procedure. Follow the counter standard.</div></div>';
-    return '<div class="recipe-order-item"><div class="recipe-order-head"><h3>'+esc(g.name)+'</h3><span class="tag">\u00d7 '+g.qty+'</span></div>'+recipeBlocksHtml(g.id)+'</div>';
+    return '<div class="recipe-order-item"><div class="recipe-order-head"><h3>'+esc(g.name)+'</h3>'+(g.temp?'<span class="tag '+(g.temp==='HOT'?'warn':'ok')+'">'+g.temp+'</span>':'')+'<span class="tag">\u00d7 '+g.qty+'</span></div>'+recipeBlocksHtml(g.id,g.temp)+'</div>';
   }).join('')||'<div class="recipe-hint">No items in this order.</div>';
   var title=orderNo(o)+' \u00b7 '+groups.filter(function(g){return !g.missing}).length+' drink'+(groups.filter(function(g){return !g.missing}).length===1?'':'s');
   var inline=$('recipe');if(inline)inline.innerHTML=html;
