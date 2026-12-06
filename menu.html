@@ -281,7 +281,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-06-2245';window.__BUILD=BUILD;
+  var BUILD='v2026-12-07-0010';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -422,7 +422,7 @@
     </div>
 
     <div id="stepDetails" hidden>
-      <div class="field"><label for="custName">Name (optional)</label><input id="custName" type="text" maxlength="40" autocomplete="off" placeholder="Guest"></div>
+      <div class="field"><label for="custName">Name</label><input id="custName" type="text" maxlength="40" autocomplete="off" placeholder="Your name" required></div>
       <div class="field" style="margin-top:12px"><label for="custNotes">Notes (optional)</label><textarea id="custNotes" maxlength="140" rows="3" placeholder="Less ice, no sugar…"></textarea></div>
       <div class="sheet-actions"><button id="detailsBack" class="btn" type="button">Back</button><button id="detailsNext" class="btn primary" type="button">Continue</button></div>
     </div>
@@ -1174,7 +1174,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   $('cartSheet').addEventListener('click',function(e){if(e.target===$('cartSheet'))$('cartSheet').hidden=true});
   $('checkoutBtn').addEventListener('click',function(){if(!cart.length||!shopOpen())return;showCheckoutStep(2)});
   $('detailsBack').addEventListener('click',function(){showCheckoutStep(1)});
-  $('detailsNext').addEventListener('click',function(){showCheckoutStep(3)});
+  $('detailsNext').addEventListener('click',function(){if(!($('custName').value||'').trim()){toast('Please enter your name',3000);$('custName').focus();return}showCheckoutStep(3)});
   $('upsellBack').addEventListener('click',function(){showCheckoutStep(2)});
   $('upsellNext').addEventListener('click',function(){showCheckoutStep(4)});
   $('modeBack').addEventListener('click',function(){showCheckoutStep(3)});
@@ -1243,6 +1243,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
 
   function placeOrder(){
     if(sending||!cart.length||!orderMode)return;
+    if(!($('custName').value||'').trim()){toast('Please enter your name',3000);showCheckoutStep(2);$('custName').focus();return}
     var addonRef=null;
     if(payMethod!=='online'&&!tableExpired()&&shopOpen()&&canAddon()&&orderMode===currentOrder.mode&&(establishment||null)===(currentOrder.establishment||null)&&(orderMode!=='Dine in'||String(tableNo||'')===String(currentOrder.table||''))){
       addonRef={uid:String(currentOrder.uid),id:currentOrder.id};
@@ -1254,7 +1255,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     }
     sending=true;$('placeBtn').disabled=true;$('sendErr2').hidden=true;
     var items=cart.map(function(it){return {name:it.name,cat:it.cat,price:it.price,unit:lineUnit(it),variant:it.variant||null,size:null,qty:it.qty}});
-    var total=cartTotal(),customer=($('custName').value||'').trim()||'Guest',notes=($('custNotes').value||'').trim().slice(0,140),tbl=orderMode==='Dine in'?tableNo:'',online=payMethod==='online';
+    var total=cartTotal(),customer=($('custName').value||'').trim(),notes=($('custNotes').value||'').trim().slice(0,140),tbl=orderMode==='Dine in'?tableNo:'',online=payMethod==='online';
     if(establishment)notes=((notes?notes+' · ':'')+'Deliver to '+establishment).slice(0,180);
     var sig=JSON.stringify({items:items,total:total,customer:customer,mode:orderMode,notes:notes,table:tbl,online:online,addon:addonRef?addonRef.uid:null});
     if(!submit||submit.sig!==sig){submit={uid:newUid(),sig:sig};try{sessionStorage.setItem('qookie.submit',JSON.stringify(submit))}catch(e){}}
@@ -1277,7 +1278,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       }
       markRate();
       cart=[];renderCartBar();
-      $('cartSheet').hidden=true;$('custName').value='';$('custNotes').value='';orderMode=null;checkoutStep=1;payMethod='counter';
+      $('cartSheet').hidden=true;if(!merged)$('custName').value='';$('custNotes').value='';orderMode=null;checkoutStep=1;payMethod='counter';
       if(merged){showView('ticket');toast('Added to order '+pad(currentOrder.id),3000);return}
       if(order.checkoutUrl){toast('Redirecting to secure payment...');setTimeout(function(){location.href=order.checkoutUrl},350);return}
       showView('ticket');
@@ -1454,6 +1455,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   });
   $('againBtn').addEventListener('click',function(){
     if(canAddon()){
+      if(!($('custName').value||'').trim())$('custName').value=currentOrder.customer||'';
       showView('menu');renderCartBar();
       toast('Add items — they will join order '+pad(currentOrder.id));
       return;
