@@ -281,7 +281,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-06-2115';window.__BUILD=BUILD;
+  var BUILD='v2026-12-06-2145';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -691,7 +691,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   function rawUrl(){return 'https://raw.githubusercontent.com/'+repoName()+'/main/data.json?t='+Date.now()}
 
   var products=[],photos=[],inventory={},activeCat='coffee',searchTerm='',cart=[],checkoutStep=1,orderMode=null,payMethod='counter';
-  var tableNo='', TABLE_TTL=10*60*1000, tableTs=0;
+  var tableNo='', TABLE_TTL=2*60*60*1000, tableTs=0, tableRenewOn=false;
   var establishment='', urlEstablishment='', shopInfo=null, partnerShops=[], lastShopSig='';
   try{
     var qp=new URLSearchParams(location.search);
@@ -702,6 +702,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   if(tableNo){
     try{tableTs=Number(sessionStorage.getItem('qookie.table.ts.'+tableNo))||0}catch(e){}
     if(!tableTs){tableTs=Date.now();try{sessionStorage.setItem('qookie.table.ts.'+tableNo,String(tableTs))}catch(e){}}
+    if(!tableRenewOn){tableRenewOn=true;setInterval(function(){if(tableNo&&!document.hidden){tableTs=Date.now();try{sessionStorage.setItem('qookie.table.ts.'+tableNo,String(tableTs))}catch(e){}}},60000)}
   }
   function tableExpired(){return !!tableNo && (Date.now()-tableTs)>TABLE_TTL}
   function renderTableSession(){
@@ -1136,7 +1137,8 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       if(cn)cn.hidden=false;
       if(payMethod!=='counter')payMethod='counter';
     }else{
-      if(mo)mo.hidden=false;
+      if(tableNo)orderMode='Dine in';
+      if(mo)mo.hidden=!!tableNo;
       if(po)po.hidden=false;
       if(pl)pl.hidden=false;
       if(cn)cn.hidden=true;
