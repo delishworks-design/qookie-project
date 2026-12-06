@@ -281,7 +281,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-05-1915';window.__BUILD=BUILD;
+  var BUILD='v2026-12-06-1640';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -861,14 +861,13 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     partnerShops=list;
     if(urlEstablishment&&partnerShops.indexOf(urlEstablishment)===-1)partnerShops.unshift(urlEstablishment);
     if(urlEstablishment)establishment=urlEstablishment;
-    else if(!establishment||partnerShops.indexOf(establishment)===-1)establishment=partnerShops[0]||'';
+    else if(establishment&&partnerShops.indexOf(establishment)===-1)establishment='';
     renderPartnerSelect();
   }
   function applyMenuPayload(payload){
     if(!payload)return;
     shopInfo=(payload.state&&payload.state.shop)||payload.shop||shopInfo;
     if(shopInfo)applyShopInfo(shopInfo);
-    if(!establishment&&!tableNo&&shopInfo&&shopInfo.establishment){establishment=String(shopInfo.establishment).trim().slice(0,60);try{applyTable()}catch(e){}}
     var src=(payload.state&&payload.state.photos)||payload.photos;
     inventory=(payload.state&&payload.state.inventory)||payload.inventory||{};
     photos=Array.isArray(src)?src.filter(function(x){return x&&x.id&&typeof x.data==='string'&&x.data.indexOf('data:image/')===0}):[];
