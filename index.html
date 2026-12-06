@@ -469,7 +469,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-06-1740';window.__BUILD=BUILD;
+  var BUILD='v2026-12-06-1800';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1959,10 +1959,18 @@ function receiptHtml(o){
     (num(o.discount)?'<div class="rr"><span>Discount</span><span>-'+money(o.discount)+'</span></div>':'')+
     (num(o.tax)?'<div class="rr"><span>Tax</span><span>'+money(o.tax)+'</span></div>':'')+
     '<div class="rt rr"><span>TOTAL</span><span>'+money(o.total)+'</span></div>'+
-    (o.payments||[]).map(function(p){
-      var label=p.type==='cash'?'Cash':p.type==='card'?'Card':p.type==='digital'?'Digital':p.type==='credit'?'Credit':(p.type||'Payment');
-      return '<div class="rr"><span>'+esc(label)+'</span><span>'+money(p.tendered!=null?num(p.tendered):num(p.amount))+'</span></div>'+(num(p.change)>0?'<div class="rr"><span>Change</span><span>'+money(p.change)+'</span></div>':'');
-    }).join('')+
+    (function(){
+      var pays=(o.payments&&o.payments.length?o.payments:(o.payment?[o.payment]:[]));
+      var cash=pays.filter(function(p){return p.type==='cash'}),others=pays.filter(function(p){return p.type!=='cash'});
+      var got=cash.reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0);
+      var chg=cash.reduce(function(a,p){return a+num(p.change||0)},0);
+      var out=cash.length?'<div class="rr"><span>Cash received</span><span>'+money(got)+'</span></div><div class="rr"><span>Change</span><span>'+money(chg)+'</span></div>':'';
+      out+=others.map(function(p){
+        var label=p.type==='card'?'Card':p.type==='digital'?'Digital':p.type==='credit'?'Credit':(p.type||'Payment');
+        return '<div class="rr"><span>'+esc(label)+'</span><span>'+money(p.amount)+'</span></div>';
+      }).join('');
+      return out;
+    })()+
     (o.notes?'<div style="margin-top:6px">Note: '+esc(o.notes)+'</div>':'')+
     '<div class="rf">'+esc(sh.footer||'')+'<br>'+esc(sh.thanks||'Thank you!')+'</div></div>';
 }
@@ -1994,7 +2002,13 @@ function drawerBytes(){return new Uint8Array([27,112,0,25,250])}
 function receiptBytes(o){
   var parts=[new Uint8Array([27,64]),devEnc(state.shop.name+'\n'+(state.shop.header||'')+'\n------------------------------\n')];
   (o.items||[]).forEach(function(i){parts.push(devEnc(num(i.qty)+'x '+i.name+(i.variant?' ('+i.variant+')':'')+'\n   '+money((i.unit!=null?i.unit:num(i.price))*num(i.qty))+'\n'))});
-  parts.push(devEnc('------------------------------\nTOTAL: '+money(o.total)+'\n'+(o.customer?'Customer: '+o.customer+'\n':'')+(o.mode?'Mode: '+o.mode+(o.table?' / Table '+o.table:'')+'\n':'')+(o.notes?'Note: '+o.notes+'\n':'')+'\n'+(state.shop.footer||'')+'\n'+(state.shop.thanks||'Thank you!')+'\n\n\n'));
+  var pays=(o.payments&&o.payments.length?o.payments:(o.payment?[o.payment]:[]));
+  var cash=pays.filter(function(p){return p.type==='cash'}),others=pays.filter(function(p){return p.type!=='cash'});
+  var got=cash.reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0);
+  var chg=cash.reduce(function(a,p){return a+num(p.change||0)},0);
+  var payTxt=cash.length?('Cash received: '+money(got)+'\nChange: '+money(chg)+'\n'):'';
+  others.forEach(function(p){payTxt+=((p.type==='card'?'Card':p.type==='digital'?'Digital':p.type==='credit'?'Credit':(p.type||'Payment'))+': '+money(p.amount)+'\n')});
+  parts.push(devEnc('------------------------------\nTOTAL: '+money(o.total)+'\n'+payTxt+(o.customer?'Customer: '+o.customer+'\n':'')+(o.mode?'Mode: '+o.mode+(o.table?' / Table '+o.table:'')+'\n':'')+(o.notes?'Note: '+o.notes+'\n':'')+'\n'+(state.shop.footer||'')+'\n'+(state.shop.thanks||'Thank you!')+'\n\n\n'));
   parts.push(new Uint8Array([29,86,66,0]));
   return concatBytes(parts);
 }
