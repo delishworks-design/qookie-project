@@ -219,7 +219,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-07-0040';var updatePrompted=false;
+var BUILD='v2026-12-07-0740';var updatePrompted=false;
 function showUpdateBanner(build){if(updatePrompted)return;updatePrompted=true;var bar=document.createElement('div');bar.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#2A1B12;color:#fff;padding:12px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:14px/1.4 system-ui';bar.innerHTML='<span style="flex:1">New update <b>'+build+'</b></span><button id="uNow" style="border:0;background:#B7792A;color:#fff;padding:8px 12px;border-radius:8px;font-weight:700">Update</button>';document.body.appendChild(bar);bar.querySelector('#uNow').onclick=function(){var u=new URL(location.href);u.searchParams.set('v',build);location.replace(u.toString())};}
 function checkUpdate(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD)showUpdateBanner(j.build)}).catch(function(){})}
 setTimeout(checkUpdate,5000);setInterval(checkUpdate,60000);
@@ -293,18 +293,6 @@ var RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-dat
 var PROCEDURES={
  "americano": [
   {
-   "name": "HOT 12 OZ",
-   "ratio": [
-    "200 ML water",
-    "Double shot Espresso",
-    "12 OZ cup"
-   ],
-   "steps": [
-    "Pour the 40 ML of Espresso in a cup of hot water and stir.",
-    "For sweetness, add sugar sachet"
-   ]
-  },
-  {
    "name": "HOT 16 OZ LUNGO",
    "ratio": [
     "250 ML water",
@@ -328,34 +316,9 @@ var PROCEDURES={
     "1 full cup of ice, water and last is the 40 ML espresso shot.",
     "For sugar, add sugar sachet"
    ]
-  },
-  {
-   "name": "ICED 22 OZ LUNGO",
-   "ratio": [
-    "Full Cup Ice",
-    "200 ML water",
-    "60 ML Lungo Shot",
-    "22 OZ cup"
-   ],
-   "steps": [
-    "1 full cup of ice, water and last is the 60 ML Lungo Shot.",
-    "For sugar, add sugar sachet"
-   ]
   }
  ],
  "cappuccino": [
-  {
-   "name": "HOT 12 OZ",
-   "ratio": [
-    "200 ML Steamed Milk",
-    "40 ML Double shot Espresso",
-    "12 OZ cup"
-   ],
-   "steps": [
-    "Put the espresso shot in a cup and pour the steamed milk with foam.",
-    "For sweetness, add sugar sachet"
-   ]
-  },
   {
    "name": "HOT 16 OZ LUNGO",
    "ratio": [
@@ -370,18 +333,6 @@ var PROCEDURES={
   }
  ],
  "cafe-mocha": [
-  {
-   "name": "HOT 12 OZ",
-   "ratio": [
-    "180-200 ML steamed milk",
-    "Double shot Espresso",
-    "30 ML Chocolate Sauce (2 pumps)",
-    "12 OZ cup"
-   ],
-   "steps": [
-    "Put the espresso with 30 ML Chocolate Sauce in a shot glass, stir well. Then pour it into a cup and top it with steamed milk and foam."
-   ]
-  },
   {
    "name": "HOT 16 OZ LUNGO",
    "ratio": [
@@ -406,33 +357,20 @@ var PROCEDURES={
    "steps": [
     "1 full cup of ice, milk in cup, and pour the Espresso Shot with 30 ML Chocolate Sauce in a shot glass, last stir well."
    ]
-  },
-  {
-   "name": "ICED 22 OZ LUNGO",
-   "ratio": [
-    "150 ML Full Cream Milk",
-    "60 ML Lungo Shot",
-    "30 ML Chocolate Sauce (2 pumps)",
-    "Full Cup Ice",
-    "22 OZ cup"
-   ],
-   "steps": [
-    "1 full cup of ice, milk in cup, and pour the Lungo Shot with 30 ML Chocolate Sauce in a shot glass, last stir well."
-   ]
   }
  ],
  "hazelnut-mocha": [
   {
-   "name": "HOT 12 OZ",
+   "name": "HOT 16 OZ LUNGO",
    "ratio": [
     "180-200 ML steamed milk",
-    "Double shot Espresso",
+    "60 ML Lungo Shot",
     "30 ML Chocolate Sauce (2 pumps)",
     "7.5 ML Hazelnut Syrup (1 pump)",
-    "12 OZ cup"
+    "16 OZ cup"
    ],
    "steps": [
-    "Put the espresso with 30 ML Chocolate Sauce and 7.5 ML Hazelnut Syrup in a shot glass, stir well. Then pour it into a cup and top it with steamed milk and foam."
+    "Put the Lungo Shot with 30 ML Chocolate Sauce and 7.5 ML Hazelnut Syrup in a shot glass, stir well. Then pour it into a cup and top it with steamed milk and foam."
    ]
   },
   {
@@ -448,35 +386,9 @@ var PROCEDURES={
    "steps": [
     "Put the Espresso Shot with 30 ML Chocolate Sauce and 7.5 ML Hazelnut Syrup in a shot glass, stir well. Then pour it into a cup with milk and ice, and drizzle chocolate on top."
    ]
-  },
-  {
-   "name": "ICED 22 OZ LUNGO",
-   "ratio": [
-    "150 ML Full Cream Milk",
-    "60 ML Lungo Shot",
-    "30 ML Chocolate Sauce (1 pump)",
-    "7.5 ML Hazelnut Syrup (1 pump)",
-    "Full Cup Ice",
-    "22 OZ cup"
-   ],
-   "steps": [
-    "Put the Lungo Shot with 30 ML Chocolate Sauce and 7.5 ML Hazelnut Syrup in a shot glass, stir well. Then pour it into a cup with milk and ice, and drizzle chocolate on top."
-   ]
   }
  ],
  "salted-caramel-latte": [
-  {
-   "name": "HOT 12 OZ",
-   "ratio": [
-    "180-200 ML steamed milk",
-    "Double shot Espresso",
-    "30 ML Salted Caramel Sauce (2 pumps)",
-    "12 OZ cup"
-   ],
-   "steps": [
-    "Put the espresso with 30 ML Salted Caramel Sauce in a shot glass, stir well. Put it in a cup and pour the steamed milk with foam."
-   ]
-  },
   {
    "name": "HOT 16 OZ LUNGO",
    "ratio": [
@@ -501,35 +413,9 @@ var PROCEDURES={
    "steps": [
     "1 full cup of ice, milk in cup, and pour the Espresso Shot with 30 ML Salted Caramel Sauce in a shot glass, last stir well."
    ]
-  },
-  {
-   "name": "ICED 22 OZ LUNGO",
-   "ratio": [
-    "150 ML Full Cream Milk",
-    "Lungo Shot",
-    "30 ML Salted Caramel Sauce (2 pumps)",
-    "Full Cup Ice",
-    "22 OZ cup"
-   ],
-   "steps": [
-    "1 full cup of ice, milk in cup, and pour the Lungo Shot with 30 ML Salted Caramel Sauce in a shot glass, last stir well."
-   ]
   }
  ],
  "caramel-macchiato": [
-  {
-   "name": "HOT 12 OZ",
-   "ratio": [
-    "180-200 ML steamed milk",
-    "Double shot Espresso",
-    "15 ML Caramel Sauce (1 pump)",
-    "7.5 ML Vanilla Syrup (1 pump)",
-    "12 OZ cup"
-   ],
-   "steps": [
-    "Put the Espresso Shot with 15 ML Caramel Sauce and 7.5 ML Vanilla Syrup in a shot glass, stir well. Then pour it into a cup with steamed milk and foam, and drizzle caramel on top."
-   ]
-  },
   {
    "name": "HOT 16 OZ LUNGO",
    "ratio": [
@@ -545,18 +431,6 @@ var PROCEDURES={
   }
  ],
  "spanish-latte": [
-  {
-   "name": "HOT 12 OZ",
-   "ratio": [
-    "180-200 ML steamed milk",
-    "Double shot Espresso",
-    "30 ML Condensed Milk",
-    "12 OZ cup"
-   ],
-   "steps": [
-    "Put the espresso with 30 ML Condensed Milk in a shot glass, stir well. Put it in a cup and pour the steamed milk with foam."
-   ]
-  },
   {
    "name": "HOT 16 OZ LUNGO",
    "ratio": [
@@ -581,19 +455,6 @@ var PROCEDURES={
    "steps": [
     "1 full cup of ice, milk in cup, and pour the Espresso Shot with 30 ML Creamy Vanilla in a shot glass, last stir well."
    ]
-  },
-  {
-   "name": "ICED 22 OZ LUNGO",
-   "ratio": [
-    "150 ML Full Cream Milk",
-    "Lungo Shot",
-    "30 ML Creamy Vanilla (2 pumps)",
-    "Full Cup Ice",
-    "22 OZ cup"
-   ],
-   "steps": [
-    "1 full cup of ice, milk in cup, and pour the Lungo Shot with 30 ML Creamy Vanilla in a shot glass, last stir well."
-   ]
   }
  ],
  "dirty-matcha-latte": [
@@ -610,21 +471,6 @@ var PROCEDURES={
    ],
    "steps": [
     "Mix 45 ML Hot Water and 15 g Matcha (DAVINCI) or 4 g Matcha (CEREMONIAL) in a shot glass. In a full cup of ice, pour the matcha and the milk, finish with espresso on top, then stir well."
-   ]
-  },
-  {
-   "name": "ICED 22 OZ",
-   "ratio": [
-    "150 ML Milk",
-    "30 g Matcha (DAVINCI) or 4 g Matcha (CEREMONIAL)",
-    "45 ML Hot Water",
-    "Double shot Espresso or Single shot",
-    "20 ML White Chocolate or Condensed",
-    "Full Cup Ice",
-    "22 OZ cup"
-   ],
-   "steps": [
-    "Mix 45 ML Hot Water and 30 g Matcha (DAVINCI) or 4 g Matcha (CEREMONIAL) in a shot glass. In a full cup of ice, pour the matcha and the milk, finish with espresso on top, then stir well."
    ]
   }
  ],
@@ -646,17 +492,6 @@ var PROCEDURES={
  ],
  "signature-hot-chocolate": [
   {
-   "name": "HOT 12 OZ",
-   "ratio": [
-    "220 ML steamed milk",
-    "45 ML Chocolate Sauce (3 pumps)",
-    "12 OZ cup"
-   ],
-   "steps": [
-    "Mix 45 ML Hot Milk and 45 ML Chocolate Sauce, steam the milk, pour the chocolate sauce and pour the steamed milk."
-   ]
-  },
-  {
    "name": "HOT 16 OZ",
    "ratio": [
     "250 ML steamed milk",
@@ -670,26 +505,13 @@ var PROCEDURES={
  ],
  "green-tea-matcha-latte": [
   {
-   "name": "HOT 12 OZ",
-   "ratio": [
-    "220 ML steamed milk",
-    "15 g Matcha Powder (DAVINCI) or 7 g Matcha (CEREMONIAL)",
-    "45 ML Hot Water",
-    "20 ML White Chocolate or Condensed",
-    "12 OZ cup"
-   ],
-   "steps": [
-    "Mix 45 ML Hot Water, 15 g Matcha (DAVINCI) or 7 g Matcha (CEREMONIAL), steam the milk, pour the flavor sauce and pour the steamed milk."
-   ]
-  },
-  {
-   "name": "HOT 22 OZ",
+   "name": "HOT 16 OZ",
    "ratio": [
     "250 ML steamed milk",
     "30 g Matcha Powder (DAVINCI) or 7 g Matcha (CEREMONIAL)",
     "45 ML Hot Water",
     "20 ML White Chocolate or Condensed",
-    "22 OZ cup"
+    "16 OZ cup"
    ],
    "steps": [
     "Mix 45 ML Hot Water, 30 g Matcha (DAVINCI) or 7 g Matcha (CEREMONIAL), steam the milk, pour the flavor sauce and pour the steamed milk."
