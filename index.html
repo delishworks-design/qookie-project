@@ -469,7 +469,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-06-1720';window.__BUILD=BUILD;
+  var BUILD='v2026-12-06-1740';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -776,7 +776,7 @@
 </div>
 
 <div id="kitchenAlert" class="kitchen-alert" role="alert" hidden>
-  <div class="ka-top"><b>NEW ORDER</b><span id="kaNum">#000</span></div>
+  <div class="ka-top"><b id="kaTitle">NEW ORDER</b><span id="kaNum">#000</span></div>
   <div class="ka-items" id="kaItems"></div>
   <div class="ka-meta" id="kaMeta"></div>
   <div class="btn-row"><button class="btn" id="kaView" type="button">View in orders</button><button class="btn" id="kaDismiss" type="button">Dismiss</button></div>
@@ -1140,9 +1140,10 @@ function kitchenBeep(){
   try{if(navigator.vibrate)navigator.vibrate([250,120,250])}catch(e){}
 }
 var kitchenAlertOrder=null;
-function showKitchenAlert(o){
+function showKitchenAlert(o,title){
   if(!o)return;
   kitchenAlertOrder=o;
+  var kt=$('kaTitle');if(kt)kt.textContent=title||'NEW ORDER';
   $('kaNum').textContent=pad(o.id);
   $('kaItems').innerHTML=(o.items||[]).map(function(i){return esc(i.name)+' × '+num(i.qty)}).join(', ')||'—';
   $('kaMeta').textContent=(o.customer?o.customer+' · ':'')+(o.mode||'')+(o.table?' · Table '+o.table:'')+(o.notes?' · '+o.notes:'');
@@ -1432,15 +1433,45 @@ async function pollQueuedOrders(){
     if(q.orders.length){
       var added=0,lastAdded=null;
       q.orders.forEach(function(o){try{var c=rtOnOrder(o,true);if(c){added++;lastAdded=c}}catch(e){}});
-      if(added){renderOrders();showKitchenAlert(lastAdded);toast(added===1?('New order #'+String(lastAdded.id).padStart(3,'0')):(added+' new orders'));}
+      if(added){renderOrders();showKitchenAlert(lastAdded,lastAdded&&lastAdded.__addon?'ADD-ON':'NEW ORDER');var nm=lastAdded?String(lastAdded.id).padStart(3,'0'):'';toast(added===1?((lastAdded&&lastAdded.__addon?'Add-on to #':'New order #')+nm):(added+' new orders'));}
       await sbClear(q.rev,q.statuses,q.doc);
     }
   }catch(e){}finally{queueBusy=false}
 }
+function addonEligible(t){
+  return !!t&&!t.paidAt&&(!t.paymentStatus||t.paymentStatus==='unpaid')&&!(Array.isArray(t.payments)&&t.payments.length)&&['void','refunded','cancelled'].indexOf(String(t.status))===-1;
+}
+function mergeAddon(t,o){
+  var items=Array.isArray(t.items)?t.items:[];
+  (o.items||[]).forEach(function(ni){
+    var k=String(ni.name)+'|'+String(ni.variant||'')+'|'+num(ni.unit!=null?ni.unit:ni.price),ex=null;
+    for(var i=0;i<items.length;i++){var xi=items[i];if(String(xi.name)+'|'+String(xi.variant||'')+'|'+num(xi.unit!=null?xi.unit:xi.price)===k){ex=xi;break}}
+    if(ex)ex.qty=num(ex.qty)+num(ni.qty);else items.push(ni);
+  });
+  t.items=items;
+  t.total=num(t.total)+num(o.total);
+  t.profit=num(t.profit||0)+num(o.profit!=null?o.profit:o.total);
+  t.addons=(Array.isArray(t.addons)?t.addons:[]).concat([{uid:String(o.uid),id:o.id,ts:o.ts,total:num(o.total),items:o.items,by:'customer'}]);
+  if(o.notes)t.notes=((t.notes?t.notes+' · ':'')+o.notes).slice(0,200);
+  t.status='pending';t.statusAt=new Date().toISOString();t.updatedAt=t.statusAt;
+  return t;
+}
 function rtOnOrder(o,silent){
   if(!authed||!o||!o.uid)return false;
   var uid=String(o.uid);
-  if(state.deleted.includes(uid)||state.orders.some(function(x){return String(x.uid)===uid}))return false;
+  if(state.deleted.includes(uid)||state.orders.some(function(x){return String(x.uid)===uid||(Array.isArray(x.addons)&&x.addons.some(function(a){return String(a&&a.uid)===uid}))}))return false;
+  if(o.addonOf){
+    var t=state.orders.find(function(x){return String(x.uid)===String(o.addonOf)});
+    if(addonEligible(t)){
+      try{
+        mergeAddon(t,o);save();t.__addon=true;
+        sbBroadcast('order',t);
+        sbBroadcast('status',{uid:t.uid,status:'pending',statusAt:t.statusAt});
+        if(!silent){renderOrders();renderProducts();showKitchenAlert(t,'ADD-ON');toast('Add-on to #'+String(t.id).padStart(3,'0'));}
+        return t;
+      }catch(e){}
+    }
+  }
   var c=clone(o);ensureUid(c);c.uid=uid;
   var maxId=state.orders.reduce(function(m,x){return Math.max(m,num(x.id)||0)},0);
   state.seq=Math.max(state.seq||1,maxId+1);
@@ -1448,7 +1479,8 @@ function rtOnOrder(o,silent){
   else state.seq=Math.max(state.seq,num(c.id)+1);
   state.orders.unshift(c);
   save();
-  if(!silent){renderOrders();renderProducts();showKitchenAlert(c);toast('New order #'+String(c.id).padStart(3,'0'));}
+  if(c.addonOf)sbBroadcast('order',c);
+  if(!silent){renderOrders();renderProducts();showKitchenAlert(c,c.addonOf?'NEW BILL':'NEW ORDER');toast((c.addonOf?'New bill #':'New order #')+String(c.id).padStart(3,'0'));}
   return c;
 }
 function lineBase(it){return num(it.unit)*num(it.qty)}
@@ -1670,6 +1702,7 @@ function renderOrders(){
     var items=(o.items||[]).map(itemTag).join(', ');
     var tags='<span class="tag '+(st==='pending'?'warn':st==='done'?'ok':st==='preparing'?'info':'')+'">'+esc(st)+'</span>';
     if(o.mode)tags+=' <span class="tag">'+esc(o.mode)+(o.table?' · Table '+esc(o.table):'')+(o.establishment?' · '+esc(o.establishment):'')+'</span>';
+    if(o.addons&&o.addons.length)tags+=' <span class="tag info">Add-on ×'+o.addons.length+'</span>';
     if(o.priority)tags+=' <span class="tag danger">Priority</span>';
     var unpaid=o.source!=='counter'&&!o.paidAt && o.paymentStatus!=='paid';
     if(o.paymentMethod==='paymongo' && o.paymentStatus!=='paid')tags+=' <span class="tag" style="background:#EFF6FF;color:#1D4ED8">Online</span>';

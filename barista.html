@@ -215,7 +215,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-06-1720';var updatePrompted=false;
+var BUILD='v2026-12-06-1740';var updatePrompted=false;
 function showUpdateBanner(build){if(updatePrompted)return;updatePrompted=true;var bar=document.createElement('div');bar.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#2A1B12;color:#fff;padding:12px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:14px/1.4 system-ui';bar.innerHTML='<span style="flex:1">New update <b>'+build+'</b></span><button id="uNow" style="border:0;background:#B7792A;color:#fff;padding:8px 12px;border-radius:8px;font-weight:700">Update</button>';document.body.appendChild(bar);bar.querySelector('#uNow').onclick=function(){var u=new URL(location.href);u.searchParams.set('v',build);location.replace(u.toString())};}
 function checkUpdate(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD)showUpdateBanner(j.build)}).catch(function(){})}
 setTimeout(checkUpdate,5000);setInterval(checkUpdate,60000);
@@ -237,11 +237,13 @@ function showBaristaAlert(o){
 function upsertOrder(o){
   if(!o||!o.uid)return;
   var i=orders.findIndex(function(x){return String(x.uid)===String(o.uid)});
+  var prevAddons=i>-1?(orders[i].addons||[]).length:0;
   var prev=i>-1?statusOf(orders[i]):null,next=o.status||statuses[String(o.uid)]||'pending';
   var cur=statuses[String(o.uid)];
   if(o.status&&(!cur||new Date(o.statusAt||o.ts||0)>=new Date(cur.statusAt||0)))statuses[String(o.uid)]={status:o.status,statusAt:o.statusAt};
   if(i>-1)orders[i]=o;else orders.unshift(o);
   orders.sort(function(a,b){return new Date(b.ts||0)-new Date(a.ts||0)});
+  if((o.addons||[]).length>prevAddons){showBaristaAlert(o)}
   if(next==='preparing'&&prev!=='preparing'&&next!=='pending'){
     tab='preparing';
     [].forEach.call(document.querySelectorAll('#tabs .tab'),function(b){b.classList.toggle('on',b.dataset.tab==='preparing')});
