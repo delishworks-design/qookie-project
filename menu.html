@@ -281,7 +281,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-06-2225';window.__BUILD=BUILD;
+  var BUILD='v2026-12-06-2245';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -1137,8 +1137,8 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       if(cn)cn.hidden=false;
       if(payMethod!=='counter')payMethod='counter';
     }else{
-      if(tableNo)orderMode='Dine in';
-      if(mo)mo.hidden=!!tableNo;
+      orderMode=tableNo?'Dine in':'Take out';
+      if(mo)mo.hidden=true;
       if(po)po.hidden=false;
       if(pl)pl.hidden=false;
       if(cn)cn.hidden=true;
@@ -1309,7 +1309,8 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     if(o.table)who.push('Table '+o.table);
     $('tWho').innerHTML=who.map(function(x){return '<span class="t-chip">'+esc(x)+'</span>'}).join('');
     var payMsg=(o.paymentMethod==='paymongo' && o.paymentStatus!=='paid') ? ' · PAY ONLINE / WAITING CONFIRMATION' : (o.paymentStatus==='paid'?' · PAID':'');
-    $('tStatus').textContent=(o.status==='preparing'?'PREPARING':(o.status==='ready'?'READY FOR PICKUP':(done?'DONE':'IN THE QUEUE'))) + payMsg;
+    var isDel=!!(o.establishment||o.mode==='Delivery');
+    $('tStatus').textContent=(o.status==='preparing'?'PREPARING':(o.status==='ready'?(isDel?'READY FOR DELIVERY':(o.table?'READY TO SERVE':'READY FOR PICKUP')):(done?'DONE':'IN THE QUEUE'))) + payMsg;
     $('tStatus').classList.toggle('is-ready',o.status==='ready'||done);
     $('readyStamp').hidden=!done;
     var ab=$('againBtn');if(ab)ab.textContent=canAddon()?'Add more items':'Order again';
