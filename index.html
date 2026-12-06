@@ -469,7 +469,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-06-1700';window.__BUILD=BUILD;
+  var BUILD='v2026-12-06-1720';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1107,12 +1107,12 @@ function applySessionAuth(){
     if(!u)return;
     state.session={userId:u.id,active:true,at:Date.now()};
     state.authUpdatedAt=Date.now();
-    setAuthed(u);ensureSessionUser();return;
+    setAuthed(u);ensureSessionUser();applyPerms();return;
   }
   if(s.active){
     var u=state.users.find(function(x){return x.id===s.userId&&x.active!==false})||state.users[0];
     if(!u)return;
-    setAuthed(u);ensureSessionUser();
+    setAuthed(u);ensureSessionUser();applyPerms();
     if($('app')&&$('app').hidden)showApp();
   }else{
     authed=false;currentUserId='';
@@ -1465,7 +1465,7 @@ function cartQty(){return cart.reduce(function(s,it){return s+num(it.qty)},0)}
 function openCart(){document.body.classList.add('cart-open');var b=document.getElementById('cartBackdrop');if(b)b.hidden=false}
 function closeCart(){document.body.classList.remove('cart-open');var b=document.getElementById('cartBackdrop');if(b)b.hidden=true}
 function renderAll(){renderPOS();renderOrders();renderProducts();renderStock();renderCustomers();renderReports();renderCash();renderSettings();applyPerms()}
-function applyPerms(){$$('[data-perm]').forEach(function(el){var ok=can(el.dataset.perm);el.disabled=!ok;if(el.tagName==='BUTTON'&&el.classList.contains('nav-btn'))el.hidden=!ok})}
+function applyPerms(){if(authed&&!currentUser())ensureSessionUser();$$('[data-perm]').forEach(function(el){var ok=can(el.dataset.perm);el.disabled=!ok;if(el.tagName==='BUTTON'&&el.classList.contains('nav-btn'))el.hidden=!ok})}
 function setView(v){
   activeView=v;
   $$('.view').forEach(function(s){s.hidden=s.id!=='view-'+v});
