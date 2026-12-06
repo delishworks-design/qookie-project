@@ -472,7 +472,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-06-2020';window.__BUILD=BUILD;
+  var BUILD='v2026-12-06-2040';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1724,7 +1724,7 @@ function orderChannel(o){
   return {key:'counter',label:'Over the counter',prefix:'C'};
 }
 function orderNo(o){var ch=orderChannel(o);return ch.prefix+String(Number(o&&o.id)||0).padStart(3,'0')}
-function orderPaid(o){return !!(o&&(o.paidAt||o.paymentStatus==='paid'||((o.payments||[]).length>0)))}
+function orderPaid(o){return !!(o&&!['void','refunded'].includes(String(o.status))&&(o.paidAt||o.paymentStatus==='paid'||((o.payments||[]).length>0)))}
 function orderStatus(o){
   if(o&&o.status)return o.status;
   if(o&&o.paidAt)return 'preparing';
@@ -1740,7 +1740,7 @@ function orderTabList(){
   if(orderTab==='incoming')list=list.filter(function(o){return orderStatus(o)==='pending'});
   else if(orderTab==='preparing')list=list.filter(function(o){return orderStatus(o)==='preparing'});
   else if(orderTab==='ready')list=list.filter(function(o){return orderStatus(o)==='ready'});
-  else if(orderTab==='done'||orderTab==='transactions')list=list.filter(function(o){return ['done','refunded'].indexOf(orderStatus(o))>-1&&inActiveShift(o)});
+  else if(orderTab==='done'||orderTab==='transactions')list=list.filter(function(o){return orderStatus(o)==='done'&&inActiveShift(o)});
   else if(orderTab==='void')list=list.filter(function(o){return orderStatus(o)==='void'||orderStatus(o)==='refunded'});
   else if(orderTab==='held')return state.tickets;
   if(channelFilter!=='all')list=list.filter(function(o){return orderChannel(o).key===channelFilter});
@@ -1773,10 +1773,14 @@ function renderOrders(){
     if(o.mode)tags+=' <span class="tag">'+esc(o.mode)+(o.table?' · Table '+esc(o.table):'')+(o.establishment?' · '+esc(o.establishment):'')+'</span>';
     if(o.addons&&o.addons.length)tags+=' <span class="tag info">Add-on ×'+o.addons.length+'</span>';
     if(o.priority)tags+=' <span class="tag danger">Priority</span>';
-    var unpaid=o.source!=='counter'&&!o.paidAt && o.paymentStatus!=='paid';
-    if(o.paymentMethod==='paymongo' && o.paymentStatus!=='paid')tags+=' <span class="tag" style="background:#EFF6FF;color:#1D4ED8">Online</span>';
-    if(o.paymentStatus==='paid')tags+=' <span class="tag ok">Paid online</span>';
-    else if(unpaid)tags+=' <span class="tag warn">Unpaid</span>';
+    var closed=['void','refunded'].indexOf(st)>-1;
+    var unpaid=!closed&&o.source!=='counter'&&!o.paidAt && o.paymentStatus!=='paid';
+    if(closed)tags+=' <span class="tag danger">'+esc(st)+'</span>';
+    else{
+      if(o.paymentMethod==='paymongo' && o.paymentStatus!=='paid')tags+=' <span class="tag" style="background:#EFF6FF;color:#1D4ED8">Online</span>';
+      if(o.paymentStatus==='paid')tags+=' <span class="tag ok">Paid online</span>';
+      else if(unpaid)tags+=' <span class="tag warn">Unpaid</span>';
+    }
     var itemLines=(o.items||[]).map(function(i){return '<div class="oline"><b>'+num(i.qty)+'×</b> '+esc(i.name)+(i.variant?' <span class="tiny">'+esc(i.variant)+'</span>':'')+(i.note?' <span class="tiny">'+esc(i.note)+'</span>':'')+'</div>'}).join('');
     var cashAmt=(o.payments||[]).filter(function(p){return p.type==='cash'}).reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0);
     var changeAmt=(o.payments||[]).reduce(function(a,p){return a+num(p.change||0)},0);
@@ -2028,6 +2032,7 @@ function receiptHtml(o){
     '<div class="rr"><span>Date</span><span>'+esc(dateStr+' '+timeStr)+'</span></div>'+
     '<div class="rr"><span>Ticket</span><span>'+orderNo(o)+'</span></div>'+
     '<div class="rr"><span>Channel</span><span>'+esc(orderChannel(o).label)+'</span></div>'+
+    (['void','refunded'].indexOf(String(o.status))>-1?'<div class="rr" style="font-weight:700;justify-content:center"><span>*** '+String(o.status).toUpperCase()+' ***</span></div>':'')+
     '<div class="rr"><span>Customer</span><span>'+esc(cust)+'</span></div>'+
     (cashier?'<div class="rr"><span>Cashier</span><span>'+esc(cashier)+'</span></div>':'')+
     '<div class="rr"><span>Mode</span><span>'+esc(o.mode||'Dine in')+(o.table?' · Table '+esc(o.table):'')+'</span></div>'+
@@ -2084,7 +2089,8 @@ function receiptBytes(o){
   var chg=cash.reduce(function(a,p){return a+num(p.change||0)},0);
   var payTxt=cash.length?('Cash received: '+money(got)+'\nChange: '+money(chg)+'\n'):'';
   others.forEach(function(p){payTxt+=((p.type==='card'?'Card':p.type==='digital'?'Digital':p.type==='credit'?'Credit':(p.type||'Payment'))+': '+money(p.amount)+'\n')});
-  parts.push(devEnc('------------------------------\nTOTAL: '+money(o.total)+'\n'+payTxt+(o.customer?'Customer: '+o.customer+'\n':'')+(o.mode?'Mode: '+o.mode+(o.table?' / Table '+o.table:'')+'\n':'')+(o.notes?'Note: '+o.notes+'\n':'')+'\n'+(state.shop.footer||'')+'\n'+(state.shop.thanks||'Thank you!')+'\n\n\n'));
+  var stamp=(['void','refunded'].indexOf(String(o.status))>-1?'*** '+String(o.status).toUpperCase()+' ***\n':'');
+  parts.push(devEnc('------------------------------\n'+stamp+'TOTAL: '+money(o.total)+'\n'+payTxt+(o.customer?'Customer: '+o.customer+'\n':'')+(o.mode?'Mode: '+o.mode+(o.table?' / Table '+o.table:'')+'\n':'')+(o.notes?'Note: '+o.notes+'\n':'')+'\n'+(state.shop.footer||'')+'\n'+(state.shop.thanks||'Thank you!')+'\n\n\n'));
   parts.push(new Uint8Array([29,86,66,0]));
   return concatBytes(parts);
 }
@@ -2303,7 +2309,7 @@ function completePayment(){
   consumeIngredients(order);
   var cust=state.customers.find(function(c){return c.id===ticket.customerId});
   if(cust){
-    cust.points=num(cust.points)+Math.floor(total/100);
+    cust.points=num(cust.points)+Math.floor(total/100);o.pointsGiven=Math.floor(total/100);
     var credit=payments.find(function(p){return p.type==='credit'});
     if(credit)cust.ledger=(cust.ledger||[]).concat([{ts:nowTs,type:'credit',amount:credit.amount,note:'Order '+pad(order.id)}]);
   }
@@ -2353,8 +2359,8 @@ function confirmOrderPay(){
 }
 function dismissOrder(o){
   if(!o)return;
-  if(orderPaid(o)){toast('Paid order — use Void or Refund');return}
   if(['void','refunded'].indexOf(orderStatus(o))>-1){toast('Already closed');return}
+  if(orderPaid(o)){toast('Paid order — use Void or Refund');return}
   if(!confirm('Dismiss '+orderNo(o)+'? It will be removed from the queue.'))return;
   o.status='void';o.statusAt=new Date().toISOString();o.dismissedAt=o.statusAt;o.dismissReason='dismissed';
   audit('dismiss',pad(o.id));save();
@@ -2363,14 +2369,40 @@ function dismissOrder(o){
   if(detailOrder&&String(detailOrder.uid)===String(o.uid))closeModal('orderDetailOverlay');
   renderAll();toast(orderNo(o)+' dismissed');
 }
+function reversePayments(o,type){
+  if(!o)return;
+  var pays=(o.payments&&o.payments.length?o.payments:(o.payment?[o.payment]:[]));
+  if(!pays.length)return;
+  var now=new Date().toISOString(),total=pays.reduce(function(s,p){return s+num(p.amount)},0);
+  o.reversedPayments=(o.reversedPayments||[]).concat([{type:type,at:now,by:currentUserId,total:total,payments:clone(pays)}]);
+  var cust=o.customerId?state.customers.find(function(c){return String(c.id)===String(o.customerId)}):null;
+  if(cust){
+    pays.forEach(function(p){
+      if(p.type==='credit'){
+        cust.ledger=cust.ledger||[];
+        cust.ledger.unshift({ts:now,type:type,amount:num(p.amount),note:(type==='refunded'?'Refund ':'Void ')+orderNo(o)});
+      }
+    });
+    if(o.pointsGiven!=null)cust.points=Math.max(0,num(cust.points)-num(o.pointsGiven));
+  }
+  var cash=pays.filter(function(p){return p.type==='cash'}).reduce(function(s,p){return s+num(p.amount)},0);
+  var sess=activeSession();
+  if(cash>0&&sess){
+    sess.cashOut=sess.cashOut||[];
+    sess.cashOut.push({ts:now,amount:cash,reason:(type==='refunded'?'Refund ':'Void ')+orderNo(o),by:currentUserId});
+    state.cashUpdatedAt=Date.now();
+  }
+  o.payments=[];o.payment=null;o.paidAt=null;o.paymentStatus=(type==='refunded'?'refunded':'voided');
+}
 async function voidOrRefund(o,type){
   if(!o)return;
-  if(!orderPaid(o)){toast('Unpaid order — use Dismiss');return}
   if(o.status==='void'||o.status==='refunded'){toast('Already '+o.status);return}
+  if(!orderPaid(o)){toast('Unpaid order — use Dismiss');return}
   if(!can(type==='refunded'?'refund':'void')){toast('No permission');return}
   var ok=await requireVoidAuth('Enter void password/code to '+(type==='refunded'?'refund':'void')+' '+orderNo(o)+'.');
   if(!ok)return;
   if(!confirm((type==='refunded'?'Refund ':'Void ')+orderNo(o)+'?'))return;
+  reversePayments(o,type);
   o.status=type;o.statusAt=new Date().toISOString();
   audit(type,pad(o.id));save();
   sbBroadcast('status',{uid:o.uid,status:type,statusAt:o.statusAt,order:o});
