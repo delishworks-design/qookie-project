@@ -472,7 +472,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-06-2145';window.__BUILD=BUILD;
+  var BUILD='v2026-12-06-2205';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1307,6 +1307,9 @@ function normalize(p){
 }
 function load(){try{var raw=localStorage.getItem(KEY);return normalize(raw?JSON.parse(raw):clone(DEFAULTS))}catch(e){return normalize(clone(DEFAULTS))}}
 var sectionSnap={};
+var DIRTY_KEY='qookie.dirty.sections',dirtySections={};
+try{dirtySections=JSON.parse(localStorage.getItem(DIRTY_KEY)||'{}')||{}}catch(e){dirtySections={}}
+function saveDirty(){try{localStorage.setItem(DIRTY_KEY,JSON.stringify(dirtySections))}catch(e){}}
 var SECTION_GROUPS={
   productsUpdatedAt:['products','categories','photos'],
   inventoryUpdatedAt:['inventory','shopping','shoppingQty'],
@@ -1324,7 +1327,7 @@ function stampSections(){
   Object.keys(SECTION_GROUPS).forEach(function(st){
     var keys=SECTION_GROUPS[st],changed=false;
     keys.forEach(function(k){if(JSON.stringify(state[k])!==sectionSnap[k])changed=true});
-    if(changed){state[st]=now;keys.forEach(function(k){sectionSnap[k]=JSON.stringify(state[k])})}
+    if(changed){state[st]=now;dirtySections[st]=now;saveDirty();keys.forEach(function(k){sectionSnap[k]=JSON.stringify(state[k])})}
   });
 }
 function save(){
@@ -1393,8 +1396,13 @@ function applyRemote(remote,render){
     state.orders=state.orders.filter(function(o){return new Date(o.ts||0).getTime()>=cut});
     remoteOrders=remoteOrders.filter(function(o){return new Date(o.ts||0).getTime()>=cut});
   }
-  var merged=mergeOrders(state.orders,remoteOrders,state.deleted,remoteDeleted);
-  state.orders=merged.orders;state.deleted=merged.deleted;
+  if(!syncToken){
+    var cloudOnly=mergeOrders([],remoteOrders,[],remoteDeleted);
+    state.orders=cloudOnly.orders;state.deleted=cloudOnly.deleted;
+  }else{
+    var merged=mergeOrders(state.orders,remoteOrders,state.deleted,remoteDeleted);
+    state.orders=merged.orders;state.deleted=merged.deleted;
+  }
   state.seq=Math.max(localSeq,(remoteState&&Number(remoteState.seq))||0);
   if(remoteState){
     REMOTE_SECTIONS.forEach(function(sec){
@@ -1404,7 +1412,11 @@ function applyRemote(remote,render){
       else has=sec.keys.some(function(k){return remoteState[k]!==undefined});
       if(!has)return;
       var rAt=Number(remoteState[sec.stamp])||0,lAt=Number(state[sec.stamp])||0;
-      var take=rAt?(rAt>lAt):(remoteTime>(state.updatedAt||0)&&!lAt);
+      var dirtyAt=Number(dirtySections[sec.stamp])||0;
+      var keepDirty=!!syncToken&&dirtyAt>0&&lAt>=rAt;
+      var take;
+      if(!syncToken)take=true;
+      else take=rAt?(!keepDirty&&rAt>lAt):(!dirtyAt&&remoteTime>(state.updatedAt||0)&&!lAt);
       if(!take)return;
       var prevOpen=null,prevId=null;
       if(sec.after==='cash'&&typeof activeSession==='function'){prevOpen=activeSession();prevId=prevOpen&&prevOpen.id}
@@ -1419,6 +1431,7 @@ function applyRemote(remote,render){
         sec.keys.forEach(function(k){if(remoteState[k]!==undefined)state[k]=clone(remoteState[k])});
       }
       state[sec.stamp]=rAt||remoteTime;
+      if(dirtySections[sec.stamp]){delete dirtySections[sec.stamp];saveDirty()}
       if(sec.after==='shop'&&activeView==='settings')setTimeout(function(){try{renderSettings()}catch(e){}},0);
       if(sec.after==='cash'){
         var nowOpen=activeSession();
@@ -1451,6 +1464,7 @@ async function doSync(){
     if(res.status===409){syncSha=null;syncBusy=false;return doSync()}
     if(!res.ok)throw new Error('GitHub HTTP '+res.status);
     syncSha=(await res.json()).content.sha;
+    dirtySections={};saveDirty();
     lastSyncedSignature=stateSignature();
     setSyncStatus('Live · '+new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'}));
   }catch(e){setSyncStatus(navigator.onLine?'Sync failed: '+e.message:'Offline · using cached data',true)}finally{syncBusy=false}
