@@ -78,6 +78,10 @@
   .recipe-hint{font-size:12px;color:var(--muted);background:var(--bg);border-radius:10px;padding:12px}
   .recipe-block{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:10px}
   .recipe-block:first-child{margin-top:0}
+.recipe-order-item{margin-top:22px;padding-top:18px;border-top:1px dashed var(--line)}
+.recipe-order-item:first-child{margin-top:0;padding-top:0;border-top:0}
+.recipe-order-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.recipe-order-head h3{font-size:16px;margin:0;font-weight:700}
   .recipe-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
   .recipe h3{font-size:15px;margin:0;font-weight:700}
   .recipe b{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:10px}
@@ -215,7 +219,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-06-1935';var updatePrompted=false;
+var BUILD='v2026-12-06-2000';var updatePrompted=false;
 function showUpdateBanner(build){if(updatePrompted)return;updatePrompted=true;var bar=document.createElement('div');bar.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#2A1B12;color:#fff;padding:12px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:14px/1.4 system-ui';bar.innerHTML='<span style="flex:1">New update <b>'+build+'</b></span><button id="uNow" style="border:0;background:#B7792A;color:#fff;padding:8px 12px;border-radius:8px;font-weight:700">Update</button>';document.body.appendChild(bar);bar.querySelector('#uNow').onclick=function(){var u=new URL(location.href);u.searchParams.set('v',build);location.replace(u.toString())};}
 function checkUpdate(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD)showUpdateBanner(j.build)}).catch(function(){})}
 setTimeout(checkUpdate,5000);setInterval(checkUpdate,60000);
@@ -908,24 +912,44 @@ function recipeTemp(b){
   if(/hot|steamed|warm/.test(n))return 'HOT';
   return 'RECIPE';
 }
-function showRecipe(id){
-  selected=id;renderRecipes();
+function recipeBlocksHtml(id){
   var blocks=PROCEDURES[id]||[];
   var pn=(CATALOG.find(function(x){return x.id===id})||{}).name||'Recipe';
-  var html;
-  if(!blocks.length){
-    html='<div class="recipe-hint">No published procedure. Follow the counter standard.</div>';
-  }else{
-    html='<div class="tag '+(drinkAvail(id)?'ok':'danger')+'" style="display:inline-block;margin-bottom:10px">'+(drinkAvail(id)?'AVAILABLE':'NOT AVAILABLE')+' \u00b7 '+esc(pn)+'</div>'+blocks.map(function(b){
-      var t=recipeTemp(b),cls=t==='HOT'?'warn':(t==='ICED'?'ok':'');
-      return '<div class="recipe-block"><div class="recipe-head"><span class="tag '+cls+'">'+t+'</span><h3>'+esc(b.name)+'</h3></div><b>Ratio / Ingredients</b><ul>'+b.ratio.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+
-        '</ul><b>Procedure</b><ol>'+b.steps.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol></div>';
-    }).join('');
-  }
+  if(!blocks.length)return '<div class="recipe-hint">No published procedure. Follow the counter standard.</div>';
+  return '<div class="tag '+(drinkAvail(id)?'ok':'danger')+'" style="display:inline-block;margin-bottom:10px">'+(drinkAvail(id)?'AVAILABLE':'NOT AVAILABLE')+' \u00b7 '+esc(pn)+'</div>'+blocks.map(function(b){
+    var t=recipeTemp(b),cls=t==='HOT'?'warn':(t==='ICED'?'ok':'');
+    return '<div class="recipe-block"><div class="recipe-head"><span class="tag '+cls+'">'+t+'</span><h3>'+esc(b.name)+'</h3></div><b>Ratio / Ingredients</b><ul>'+b.ratio.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+
+      '</ul><b>Procedure</b><ol>'+b.steps.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol></div>';
+  }).join('');
+}
+function showRecipe(id){
+  selected=id;renderRecipes();
+  var pn=(CATALOG.find(function(x){return x.id===id})||{}).name||'Recipe';
+  var html=recipeBlocksHtml(id);
   var inline=$('recipe');if(inline)inline.innerHTML=html;
   var sb=$('recipeSheetBody'),st=$('recipeSheetTitle');
   if(sb)sb.innerHTML=html;
   if(st)st.textContent=pn;
+  document.body.classList.add('recipe-open');
+}
+function showOrderRecipes(o){
+  var groups=[];
+  (o.items||[]).forEach(function(it){
+    var qty=Number(it.qty)||1,r=findRecipe(it.name);
+    if(!r){groups.push({missing:it.name,qty:qty});return}
+    var g=null;
+    for(var i=0;i<groups.length;i++){if(groups[i].id===r.id){g=groups[i];break}}
+    if(g)g.qty+=qty;else groups.push({id:r.id,name:r.name,qty:qty});
+  });
+  var html=groups.map(function(g){
+    if(g.missing)return '<div class="recipe-order-item"><div class="recipe-order-head"><h3>'+esc(g.missing)+'</h3><span class="tag danger">No recipe</span></div><div class="recipe-hint">No published procedure. Follow the counter standard.</div></div>';
+    return '<div class="recipe-order-item"><div class="recipe-order-head"><h3>'+esc(g.name)+'</h3><span class="tag">\u00d7 '+g.qty+'</span></div>'+recipeBlocksHtml(g.id)+'</div>';
+  }).join('')||'<div class="recipe-hint">No items in this order.</div>';
+  var title=orderNo(o)+' \u00b7 '+groups.filter(function(g){return !g.missing}).length+' drink'+(groups.filter(function(g){return !g.missing}).length===1?'':'s');
+  var inline=$('recipe');if(inline)inline.innerHTML=html;
+  var sb=$('recipeSheetBody'),st=$('recipeSheetTitle');
+  if(sb)sb.innerHTML=html;
+  if(st)st.textContent=title;
   document.body.classList.add('recipe-open');
 }
 function closeRecipe(){document.body.classList.remove('recipe-open')}
@@ -942,10 +966,8 @@ $('orders').addEventListener('click',function(e){
   var b=e.target.closest('[data-act]');if(!b)return;
   var card=b.closest('.order'),uid=card&&card.dataset.uid,o=orders.find(function(x){return String(x.uid)===String(uid)});if(!o)return;
   if(b.dataset.act==='recipe'){
-    var names=(o.items||[]).map(function(i){return i.name});
-    var found=null;names.forEach(function(n){if(!found)found=findRecipe(n)});
-    if(found){showRecipe(found.id);if(window.matchMedia('(min-width:600px)').matches){var pn=document.querySelector('.panel');if(pn&&pn.scrollIntoView)pn.scrollIntoView({behavior:'smooth'})}}
-    else{var miss='<div class="recipe-hint">No published procedure for: '+esc(names.join(', '))+'</div>';var inl=$('recipe');if(inl)inl.innerHTML=miss;if($('recipeSheetBody'))$('recipeSheetBody').innerHTML=miss;if($('recipeSheetTitle'))$('recipeSheetTitle').textContent='Recipe';document.body.classList.add('recipe-open')}
+    showOrderRecipes(o);
+    if(window.matchMedia('(min-width:600px)').matches){var pn=document.querySelector('.panel');if(pn&&pn.scrollIntoView)pn.scrollIntoView({behavior:'smooth'})}
     return;
   }
   sbSetStatus(o.uid,b.dataset.act).then(function(){o.status=b.dataset.act;render();toast('Order '+pad(o.id)+' → '+b.dataset.act)}).catch(function(e){toast(e.message)});
