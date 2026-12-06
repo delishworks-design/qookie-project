@@ -469,7 +469,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-06-1800';window.__BUILD=BUILD;
+  var BUILD='v2026-12-06-1855';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -769,6 +769,7 @@
     <div class="group-h">Quick links</div>
     <div class="more-grid">
       <a class="btn" href="barista.html" target="_blank" rel="noopener">Barista screen</a>
+      <button class="btn" id="moreRefresh" type="button">Refresh data</button>
     </div>
     <button class="btn danger" id="moreLogout" type="button" style="width:100%;margin-top:14px">Log out</button>
     <p class="tiny" style="text-align:center;margin-top:12px">Build <span id="moreBuild"></span></p>
@@ -2738,6 +2739,17 @@ on('savePaymentBtn','click',function(){
 on('drawerOnSale','change',function(){state.settings.drawerOnSale=$('drawerOnSale').checked;save();toast('Drawer setting saved')});
 on('syncConnect','click',function(){connectSync(true)});
 on('syncNow','click',function(){connectSync(true)});
+on('moreRefresh','click',function(){
+  closeModal('moreOverlay');
+  if(!syncToken){toast('Connect cloud sync in Settings');setView('settings');return}
+  toast('Refreshing cloud data…');
+  Promise.all([pullSync(false),pollQueuedOrders()]).then(function(){
+    try{sbHeartbeat()}catch(e){}
+    try{renderAll()}catch(e){}
+    var st=$('syncStatus');
+    toast(st&&st.classList.contains('error')?'Refresh failed — check connection':'Up to date',st&&st.classList.contains('error')?4000:2200);
+  });
+});
 on('backupBtn','click',function(){
   var payload={version:2,exportedAt:new Date().toISOString(),updatedAt:state.updatedAt,state:state,orders:state.orders,deleted:state.deleted};
   downloadBlob(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),'qookie-backup-'+new Date().toISOString().slice(0,10)+'.json');
