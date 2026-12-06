@@ -472,7 +472,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-06-2055';window.__BUILD=BUILD;
+  var BUILD='v2026-12-06-2115';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1572,7 +1572,7 @@ function rtOnOrder(o,silent){
   else state.seq=Math.max(state.seq,num(c.id)+1);
   state.orders.unshift(c);
   save();
-  if(c.addonOf)sbBroadcast('order',c);
+  if(c.source==='menu'||c.addonOf)sbBroadcast('order',c);
   if(!silent){renderOrders();renderProducts();showKitchenAlert(c,c.addonOf?'NEW BILL':'NEW ORDER');toast((c.addonOf?'New bill ':'New order ')+orderNo(c));}
   return c;
 }
