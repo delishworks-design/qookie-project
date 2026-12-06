@@ -472,7 +472,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-06-2205';window.__BUILD=BUILD;
+  var BUILD='v2026-12-06-2225';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -749,7 +749,7 @@
               <div class="panel"><h3>Cloud sync</h3>
                 <div class="form-row"><div><label>Repository</label><input id="syncRepo" value="delishworks-design/qookie-project-data"></div></div>
                 <div class="form-row"><div><label>GitHub token</label><input id="syncToken" type="password" placeholder="PAT"></div></div>
-                <div class="btn-row"><button class="btn" id="syncConnect" type="button">Connect</button><button class="btn" id="syncNow" type="button">Sync now</button></div>
+                <div class="btn-row"><button class="btn" id="syncConnect" type="button">Connect</button><button class="btn" id="syncNow" type="button">Sync now</button><button class="btn danger" id="syncResync" type="button">Resync cloud</button></div>
                 <p id="syncNote" class="tiny" style="margin-top:10px">Orders sync to GitHub data.json; customer orders arrive through Supabase.</p>
               </div>
               <div class="panel"><h3>Data</h3>
@@ -1501,6 +1501,28 @@ async function pullPublic(announce){
     if(announce)toast('Cloud data fetched (read-only)');
   }catch(e){setSyncStatus(navigator.onLine?'Sync failed: '+e.message:'Offline · using cached data',true)}
   finally{publicBusy=false}
+}
+async function hardResync(){
+  if(!confirm('Discard this device\'s cached POS data and load the cloud copy? Unsynced local changes will be lost.'))return;
+  if(!navigator.onLine){toast('Needs internet');return}
+  try{
+    var res=await fetch(syncUrl(),{headers:syncToken?syncHeaders():{Accept:'application/vnd.github+json'}});
+    if(!res.ok)throw new Error('GitHub HTTP '+res.status);
+    var j=await res.json();syncSha=j.sha;
+    var remote=JSON.parse(decodeB64(j.content)),rs=remote.state||{};
+    var next=normalize(clone(rs));
+    var ords=Array.isArray(remote.orders)?remote.orders:(Array.isArray(rs.orders)?rs.orders:[]);
+    var dels=Array.isArray(remote.deleted)?remote.deleted:(Array.isArray(rs.deleted)?rs.deleted:[]);
+    var cut=Number(rs.clearedAt)||0,dset=new Set(dels.map(String));
+    next.orders=ords.filter(function(o){return !dset.has(String(o.uid))&&(!cut||new Date(o.ts||0).getTime()>=cut)}).sort(sortTime);
+    next.deleted=dels;next.clearedAt=cut;
+    next.seq=Math.max(Number(rs.seq)||1,next.orders.reduce(function(m,o){return Math.max(m,num(o.id)+1)},1));
+    state=next;dirtySections={};saveDirty();snapshotSections();
+    try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+    lastSyncedSignature=stateSignature();
+    renderAll();applySessionAuth();
+    toast('Cloud data loaded');
+  }catch(e){toast('Resync failed: '+e.message,4000)}
 }
 async function pullSync(announce){
   if(!syncToken){return pullPublic(announce)}
@@ -2895,6 +2917,7 @@ on('savePaymentBtn','click',function(){
 on('drawerOnSale','change',function(){state.settings.drawerOnSale=$('drawerOnSale').checked;save();toast('Drawer setting saved')});
 on('syncConnect','click',function(){connectSync(true)});
 on('syncNow','click',function(){connectSync(true)});
+on('syncResync','click',hardResync);
 on('moreRefresh','click',function(){
   closeModal('moreOverlay');
   toast('Refreshing cloud data…');
@@ -2947,7 +2970,7 @@ async function pushClearedToGitHub(token,repo){
   var body={message:'Clear sales data '+new Date().toISOString().slice(0,19)+'Z',content:btoa(unescape(encodeURIComponent(JSON.stringify(payload))))};
   if(sha)body.sha=sha;
   var put=await fetch(url,{method:'PUT',headers:headers,body:JSON.stringify(body)});
-  if(put.ok){try{syncSha=(await put.json()).content.sha}catch(e){}}
+  if(put.ok){try{syncSha=(await put.json()).content.sha}catch(e){}dirtySections={};saveDirty();lastSyncedSignature=stateSignature()}
 }
 async function sbClearQueue(){
   try{
@@ -3031,63 +3054,8 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){closeAll();closeCart()}
 });
 try{
-  if(!localStorage.getItem('qookie.seq.reset.2026-12-04')){
-    state.seq=1;localStorage.setItem('qookie.seq.reset.2026-12-04','1');save();
-  }
-  if(!localStorage.getItem('qookie.clearedat.repair.2026-12-05')){
-    state.clearedAt=0;localStorage.setItem('qookie.clearedat.repair.2026-12-05','1');save();
-  }
-  if(!localStorage.getItem('qookie.ticket.renumber.2026-12-04')){
-    state.orders.slice().sort(function(a,b){return new Date(a.ts||0)-new Date(b.ts||0)}).forEach(function(o,i){
-      if(num(o.id)>=100000)o.id=i+1;
-    });
-    state.seq=state.orders.reduce(function(m,o){return Math.max(m,num(o.id)+1)},1);
-    localStorage.setItem('qookie.ticket.renumber.2026-12-04','1');save();
-  }
-  if(!localStorage.getItem('qookie.cash.fix.2026-12-04')){
-    var fix=state.orders.find(function(o){return String(o.uid)==='mx8axk1i-v43zv28q'});
-    if(fix){
-      fix.id=1;fix.tendered=100;
-      (fix.payments||[]).forEach(function(p){if(p.type==='cash'){p.tendered=100;p.change=40}});
-    }
-    state.seq=state.orders.reduce(function(m,o){return Math.max(m,num(o.id)+1)},1);
-    localStorage.setItem('qookie.cash.fix.2026-12-04','1');save();
-  }
-  if(!localStorage.getItem('qookie.catalog.v2')){
-    syncCatalog();localStorage.setItem('qookie.catalog.v2','1');save();
-  }
-  if(!localStorage.getItem('qookie.catalog.v3')){
-    syncCatalog();localStorage.setItem('qookie.catalog.v3','1');save();
-  }
-  if(!localStorage.getItem('qookie.catalog.v4')){
-    syncCatalog();localStorage.setItem('qookie.catalog.v4','1');save();
-  }
-  if(!localStorage.getItem('qookie.catalog.v5')){
-    syncCatalog();localStorage.setItem('qookie.catalog.v5','1');save();
-  }
-  if(!localStorage.getItem('qookie.catalog.v6')){
-    syncCatalog();localStorage.setItem('qookie.catalog.v6','1');save();
-  }
-  if(!localStorage.getItem('qookie.brand.kapetid')){
-    if(state.shop.name==='The Qookie Project'||!state.shop.name)state.shop.name='KAPEtid';
-    localStorage.setItem('qookie.brand.kapetid','1');save();
-  }
-  if(!localStorage.getItem('qookie.catalog.snacks.v1')){
-    syncCatalog();localStorage.setItem('qookie.catalog.snacks.v1','1');save();
-  }
-  if(!localStorage.getItem('qookie.wifi.info')){
-    state.settings.wifiSsid='Cecille Regino';
-    state.settings.wifiPass='CecileRegino';
-    state.settings.wifiQr='data:image/png;base64,'+'iVBORw0KGgoAAAANSUhEUgAAAlgAAAJYAQMAAACEqAqfAAAABlBMVEX///8AAABVwtN+AAAACXBIWXMAAA7EAAAOxAGVKw4bAAACtUlEQVR4nO3bMc7jIBCGYaIULnMEH8VHs4/mo/gIKVNEYdcwwwwm0S+t/sJZ3q9K8PC4HGEghF/MHI9Z9uEpvpqaPJJ+ruHazHthYWFhYZ3aegSX224NMnP0pWu4xHgvhX+tzU+csLCwsLD6siapFyv4ESuu4GRd5O8DCwsLC+sbLdc7Qv6Tpof0OI1gYWFhYWHVVsolLSxS3RyfwQULCwsLC8vXaR9axbI+lPJP37+wsLCwsE5hHVNZ1jv24nrdcQgWFhYWVi/WDxH9OHP9aR4WFhYW1sms2Zek5mDZpHeEYum6Y9q7ySjdRJoNFhYWFlZnVrUJEWSVoZGal7xKdd2jWHQCFhYWFlZXVo7vQ5/vUQxlDZNHZIscCwsLC+vMluQqVpBi04fSHNxIFXmMhYWFhdWLNef/T991tK2Mfqb1oSq+cWFhYWFh9WZp7GbFVu93vD38hIWFhYX1HdaHo62HexTpVXlHwphR9Dm/L2BhYWFh9WRZjguLNLjsvyZ5HF2busgsLCwsLKzTW7NbWOj+9sO2L2IT6yZN78DCwsLC6sWKsu7Y9pl3f/JVIzWaoUzQs7BDnoCFhYWF1YuVuk7e77BHa1mfRFnDtBn3Z/6kLRYWFhbW6a0cKZJWsBfbKuPzSiS9arLegYWFhYXVgyVXqIO/VB3MWsrZqFtzj8IvVLCwsLCw+rDeZbBHCZ7LsVu11vy32XfHwsLCwjqrNcdjltIcNoFT79CvWGK5PQosLCwsrO6sqiHdyieobEnx05+rjYc+tOhkLCwsLKyTW5NMEWuQTqGWfGd6G3/xAgsLCwurc6uqSWn3KHRbYnh7NgoLCwsLqzer+h51Nb3dKUmvwsLCwsL6AsuiViy6Ziq9QzP63uHORmFhYWFh/ffWMZVlfahN2t++V30ICwsLC6sH6xfzB5jMqAdHRIY9AAAAAElFTkSuQmCC';
-    localStorage.setItem('qookie.wifi.info','1');save();
-  }
-
-  if(!localStorage.getItem('qookie.admin.fix')){
-    var au=state.users.find(function(u){return u.login==='Qookie'});
-    if(au){au.role='admin';au.pass='Kapetidadmin123';au.login='Kapetidadmin';au.active=true}
-    else state.users.unshift({id:'u-admin',name:'Owner',login:'Kapetidadmin',pass:'Kapetidadmin123',role:'admin',active:true});
-    localStorage.setItem('qookie.admin.fix','1');save();
-  }
+  ['qookie.seq.reset.2026-12-04','qookie.clearedat.repair.2026-12-05','qookie.ticket.renumber.2026-12-04','qookie.cash.fix.2026-12-04'].forEach(function(k){try{localStorage.setItem(k,'1')}catch(e){}});
+  ['qookie.catalog.v2','qookie.catalog.v3','qookie.catalog.v4','qookie.catalog.v5','qookie.catalog.v6','qookie.brand.kapetid','qookie.catalog.snacks.v1','qookie.wifi.info','qookie.admin.fix'].forEach(function(k){try{localStorage.setItem(k,'1')}catch(e){}});
 }catch(e){}
 function updateNetBadge(){var b=$('netBadge');if(!b)return;b.hidden=navigator.onLine; if(!navigator.onLine)setSyncStatus('Offline · using cached data',true)}
 window.addEventListener('online',updateNetBadge);window.addEventListener('offline',updateNetBadge);updateNetBadge();
