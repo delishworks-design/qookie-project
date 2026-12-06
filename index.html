@@ -472,7 +472,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-06-2040';window.__BUILD=BUILD;
+  var BUILD='v2026-12-06-2055';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -782,7 +782,8 @@
       <button class="btn" id="moreRefresh" type="button">Refresh data</button>
     </div>
     <button class="btn danger" id="moreLogout" type="button" style="width:100%;margin-top:14px">Log out</button>
-    <p class="tiny" style="text-align:center;margin-top:12px">Build <span id="moreBuild"></span></p>
+    <p class="tiny" id="moreCloudState" style="text-align:center;margin-top:12px"></p>
+    <p class="tiny" style="text-align:center;margin-top:6px">Build <span id="moreBuild"></span></p>
   </div>
 </div>
 
@@ -1344,9 +1345,9 @@ try{authed=localStorage.getItem(AUTH_KEY)==='1'}catch(e){}
 var syncToken='',syncRepo=REPO_DEFAULT,syncSha=null,syncBusy=false,syncTimer=null;
 try{syncToken=localStorage.getItem(SYNC_TOKEN_KEY)||''}catch(e){}
 try{syncRepo=localStorage.getItem(SYNC_REPO_KEY)||REPO_DEFAULT}catch(e){}
-function setSyncStatus(msg,isError){var el=$('syncStatus');var off=!navigator.onLine;el.textContent=off?'Offline · using cached data':msg;el.classList.toggle('error',!!isError&&!off);el.classList.toggle('offline',off)}
+function setSyncStatus(msg,isError){var el=$('syncStatus');var off=!navigator.onLine;el.textContent=off?'Offline · using cached data':msg;el.classList.toggle('error',!!isError&&!off);el.classList.toggle('offline',off);var mc=$('moreCloudState');if(mc){mc.textContent=syncToken?'Cloud sync connected':'Read-only · no sync token on this device';mc.style.color=syncToken?'':'#B45309'}}
 window.addEventListener('offline',function(){setSyncStatus('Offline · using cached data',true)});
-window.addEventListener('online',function(){setSyncStatus('Back online · fetching cloud…');if(syncToken)pullSync(false);try{pollQueuedOrders()}catch(e){}try{sbHeartbeat&&sbHeartbeat().catch(function(){})}catch(e){}});
+window.addEventListener('online',function(){setSyncStatus('Back online · fetching cloud…');pullSync(false);try{pollQueuedOrders()}catch(e){}try{sbHeartbeat&&sbHeartbeat().catch(function(){})}catch(e){}});
 function syncUrl(){return 'https://api.github.com/repos/'+syncRepo+'/contents/data.json'}
 function syncHeaders(){return {Authorization:'Bearer '+syncToken,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}}
 function encodeB64(str){var bytes=new TextEncoder().encode(str),bin='';bytes.forEach(function(b){bin+=String.fromCharCode(b)});return btoa(bin)}
@@ -1454,8 +1455,41 @@ async function doSync(){
     setSyncStatus('Live · '+new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'}));
   }catch(e){setSyncStatus(navigator.onLine?'Sync failed: '+e.message:'Offline · using cached data',true)}finally{syncBusy=false}
 }
+var PUBLIC_ETAG_KEY='qookie.cloud.etag',publicEtag='',publicBusy=false,lastPublicPull=0;
+try{publicEtag=localStorage.getItem(PUBLIC_ETAG_KEY)||''}catch(e){}
+function adoptCloud(text){
+  var before=stateSignature();
+  applyRemote(JSON.parse(text),false);
+  if(stateSignature()!==before)renderAll();
+}
+async function pullPublic(announce){
+  if(publicBusy||syncBusy)return;
+  if(!announce&&Date.now()-lastPublicPull<120000)return;
+  if(!navigator.onLine){setSyncStatus('Offline · using cached data',true);return}
+  publicBusy=true;lastPublicPull=Date.now();
+  try{
+    var headers={Accept:'application/vnd.github+json'};
+    if(publicEtag)headers['If-None-Match']=publicEtag;
+    var res=await fetch('https://api.github.com/repos/'+(syncRepo||REPO_DEFAULT)+'/contents/data.json',{headers:headers});
+    var t=new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
+    if(res.status===304){setSyncStatus('Live (read-only) · '+t);return}
+    if(res.status===403||!res.ok){
+      var rr=await fetch('https://raw.githubusercontent.com/'+(syncRepo||REPO_DEFAULT)+'/main/data.json');
+      if(!rr.ok)throw new Error('GitHub HTTP '+res.status);
+      adoptCloud(await rr.text());
+      setSyncStatus('Read-only (delayed) · '+t);return;
+    }
+    publicEtag=res.headers.get('ETag')||'';
+    try{localStorage.setItem(PUBLIC_ETAG_KEY,publicEtag)}catch(e){}
+    var j=await res.json();syncSha=j.sha;
+    adoptCloud(decodeB64(j.content));
+    setSyncStatus('Live (read-only) · '+t);
+    if(announce)toast('Cloud data fetched (read-only)');
+  }catch(e){setSyncStatus(navigator.onLine?'Sync failed: '+e.message:'Offline · using cached data',true)}
+  finally{publicBusy=false}
+}
 async function pullSync(announce){
-  if(!syncToken){setSyncStatus('Enter a token to connect',true);return}
+  if(!syncToken){return pullPublic(announce)}
   if(!navigator.onLine){setSyncStatus('Offline · using cached data',true);return}
   if(syncBusy){setTimeout(function(){pullSync(announce)},400);return}
   syncBusy=true;setSyncStatus('Checking cloud…');
@@ -2495,7 +2529,7 @@ function renderSettings(){
 function showApp(){$('app').hidden=false;$('loginOverlay').hidden=true}
 function afterAuth(){
   rtConnect(rtOnOrder);pollQueuedOrders();sbHeartbeat();
-  if(syncToken)pullSync(false);
+  pullSync(false);
 }
 function doLogin(){
   var login=$('loginEmail').value.trim(),pass=$('loginPassword').value;
@@ -2849,7 +2883,6 @@ on('syncConnect','click',function(){connectSync(true)});
 on('syncNow','click',function(){connectSync(true)});
 on('moreRefresh','click',function(){
   closeModal('moreOverlay');
-  if(!syncToken){toast('Connect cloud sync in Settings');setView('settings');return}
   toast('Refreshing cloud data…');
   Promise.all([pullSync(false),pollQueuedOrders()]).then(function(){
     try{sbHeartbeat()}catch(e){}
@@ -3050,14 +3083,14 @@ if(authed){
   showApp();
   try{afterAuth()}catch(e){console.error('afterAuth',e)}
 }else{setSyncStatus('Sign in to sync');if(syncToken)pullSync(false)}
-setInterval(function(){if(syncToken&&!syncBusy)pullSync(false)},5000);
+setInterval(function(){if(syncBusy)return;if(syncToken)pullSync(false);else if(authed)pullPublic(false)},5000);
 setInterval(pollQueuedOrders,3000);
 setInterval(function(){if(authed)sbHeartbeat()},30000);
 
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}
 window.addEventListener('load',function(){if(nativePlugin()&&savedPrinterAddress()){setTimeout(function(){if(!window.__kapetidNativePrinterConnected)ensureNativePrinter()},1200)}});
 setInterval(function(){var c=$('clock');if(c)c.textContent=new Date().toLocaleString('en-PH',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})},1000);
-document.addEventListener('visibilitychange',function(){if(!document.hidden){if(authed)sbHeartbeat();if(syncToken)pullSync(false)}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){if(authed)sbHeartbeat();pullSync(false)}});
 })();
 </script>
 </body>
