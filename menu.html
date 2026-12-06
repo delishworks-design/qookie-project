@@ -281,7 +281,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-06-1855';window.__BUILD=BUILD;
+  var BUILD='v2026-12-06-1935';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -676,6 +676,12 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   function num(v){var n=Number(v);return isFinite(n)?Math.round(n*100)/100:0}
   function money(n){n=num(n);return '₱'+n.toLocaleString('en-PH',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2})}
   function pad(n){return '#'+String(n).padStart(3,'0')}
+  function orderChannel(o){
+    if(o&&o.establishment&&String(o.establishment).trim())return {key:'partner',label:'Partner shop',prefix:'P'};
+    if(o&&o.table&&String(o.table).trim())return {key:'table',label:'Table',prefix:'T'};
+    return {key:'counter',label:'Over the counter',prefix:'C'};
+  }
+  function orderNo(o){var ch=orderChannel(o);return ch.prefix+String(Number(o&&o.id)||0).padStart(3,'0')}
   function newUid(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)}
   function orderTime(o){return new Date((o&&(o.statusAt||o.ts))||0).getTime()||0}
   function getLs(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -1204,7 +1210,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   function sendOrder(uid,items,total,customer,mode,notes,table,online,addonOf,addonToId){
     var ts=new Date().toISOString();
     var localId=1000+(Date.now()%9000);
-    var order={id:localId,uid:uid,items:items,total:num(total),profit:num(total),ts:ts,status:'pending',statusAt:ts,customer:customer,mode:mode||null,notes:notes||null,table:table||null,establishment:establishment||null,source:'menu',paymentMethod:online?'paymongo':'counter',paymentStatus:online?'awaiting_online':'unpaid',addonOf:addonOf||null,addonToId:addonToId!=null?addonToId:null};
+    var order={id:localId,uid:uid,items:items,total:num(total),profit:num(total),ts:ts,status:'pending',statusAt:ts,customer:customer,mode:mode||null,notes:notes||null,table:table||null,establishment:establishment||null,source:'menu',channel:(table?'table':(establishment?'partner':'counter')),paymentMethod:online?'paymongo':'counter',paymentStatus:online?'awaiting_online':'unpaid',addonOf:addonOf||null,addonToId:addonToId!=null?addonToId:null};
     knownOrders=knownOrders.filter(function(o){return String(o.uid)!==String(order.uid)}).concat([order]);
     if(!navigator.onLine){
       if(online)return Promise.reject(new Error('Online payment requires internet connection.'));
@@ -1295,7 +1301,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     if($('ticketBody'))$('ticketBody').hidden=!has;
     if(!has)return;
     var done=o.status==='done';
-    $('tNum').textContent=pad(o.id);
+    $('tNum').textContent=orderNo(o);
     var who=['For '+(o.customer||'Guest')];
     if(o.mode)who.push(o.mode);
     if(o.table)who.push('Table '+o.table);

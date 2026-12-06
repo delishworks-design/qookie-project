@@ -7,8 +7,8 @@ android {
         applicationId "com.kapetid.pos"
         minSdk rootProject.ext.minSdkVersion
         targetSdk rootProject.ext.targetSdkVersion
-        versionCode 1855
-        versionName "1.0.1855"
+        versionCode 1935
+        versionName "1.0.1935"
     }
     buildTypes {
         release {

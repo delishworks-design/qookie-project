@@ -23,6 +23,9 @@
   .muted{color:var(--muted)}
   .tiny{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
   .tag{display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;background:var(--panel);border:1px solid var(--line)}
+  .tag.chan-counter{background:#F3F4F6;color:#374151;border-color:#E5E7EB}
+  .tag.chan-table{background:#EFF6FF;color:#1D4ED8;border-color:#BFDBFE}
+  .tag.chan-partner{background:#F5F3FF;color:#6D28D9;border-color:#DDD6FE}
   .tag.ok{background:#EAF1E5;border-color:#CBDDC0;color:var(--ok)}
   .tag.warn{background:#FBF0DF;border-color:#EBD3A9;color:var(--warn)}
   .tag.danger{background:#F7E5E5;border-color:#E9C6C6;color:var(--danger)}
@@ -469,7 +472,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-06-1855';window.__BUILD=BUILD;
+  var BUILD='v2026-12-06-1935';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -615,6 +618,12 @@
           <button class="chip" type="button" data-tab="held">Held tickets</button>
           <button class="chip" type="button" data-tab="void">Void / refunded</button>
         </div>
+        <div class="chips" id="channelTabs">
+          <button class="chip on" type="button" data-channel="all">All orders</button>
+          <button class="chip" type="button" data-channel="counter">Over the counter</button>
+          <button class="chip" type="button" data-channel="table">Table</button>
+          <button class="chip" type="button" data-channel="partner">Partner shop</button>
+        </div>
         <div id="orderList"></div>
       </section>
 
@@ -658,6 +667,7 @@
           <div class="panel"><h3>Best sellers</h3><div id="bestSellers"></div></div>
           <div class="panel"><h3>Category sales</h3><div id="categorySales"></div></div>
           <div class="panel"><h3>Discounts &amp; credits</h3><div id="discountReport"></div></div>
+          <div class="panel"><h3>Channel sales</h3><div id="channelReport"></div></div>
           <div class="panel"><h3>Customers</h3><div id="customerReport"></div></div>
         </div>
       </section>
@@ -1048,7 +1058,7 @@ var CAT_NAMES={coffee:'Coffee',noncoffee:'Non-Coffee',bestseller:'Best Seller',f
 var DEFAULTS={
   products:[],orders:[],deleted:[],photos:[],seq:1,updatedAt:0,
   categories:Object.keys(CAT_NAMES).map(function(k){return {id:k,name:CAT_NAMES[k]}}),
-  customers:[],tickets:[],cashSessions:[],stockLogs:[],audit:[],inventory:{},shopping:{},shoppingQty:{},inventoryUpdatedAt:0,productsUpdatedAt:0,shopUpdatedAt:0,authUpdatedAt:0,session:null,cashUpdatedAt:0,
+  customers:[],tickets:[],cashSessions:[],stockLogs:[],audit:[],inventory:{},shopping:{},shoppingQty:{},inventoryUpdatedAt:0,productsUpdatedAt:0,customersUpdatedAt:0,usersUpdatedAt:0,settingsUpdatedAt:0,ticketsUpdatedAt:0,auditUpdatedAt:0,shopUpdatedAt:0,authUpdatedAt:0,session:null,cashUpdatedAt:0,
   users:[{id:'u-admin',name:'Owner',login:'Kapetidadmin',pass:'Kapetidadmin123',role:'admin',active:true}],
   shop:{name:'KAPEtid',header:'Coffee • Good Vibes • More',footer:'',thanks:'Thank you!',logo:'assets/kapetid-logo.png',taxOn:false,taxRate:0,lowStock:5},
   settings:{voidCode:'Kapetidadmin123'}
@@ -1145,9 +1155,9 @@ function showKitchenAlert(o,title){
   if(!o)return;
   kitchenAlertOrder=o;
   var kt=$('kaTitle');if(kt)kt.textContent=title||'NEW ORDER';
-  $('kaNum').textContent=pad(o.id);
+  $('kaNum').textContent=orderNo(o);
   $('kaItems').innerHTML=(o.items||[]).map(function(i){return esc(i.name)+' × '+num(i.qty)}).join(', ')||'—';
-  $('kaMeta').textContent=(o.customer?o.customer+' · ':'')+(o.mode||'')+(o.table?' · Table '+o.table:'')+(o.notes?' · '+o.notes:'');
+  $('kaMeta').textContent=orderChannel(o).label+(o.customer?' · '+o.customer:'')+(o.mode?' · '+o.mode:'')+(o.table?' · Table '+o.table:'')+(o.establishment?' · '+o.establishment:'')+(o.notes?' · '+o.notes:'');
   $('kitchenAlert').hidden=false;
   kitchenBeep();
   clearTimeout(showKitchenAlert.timer);
@@ -1241,7 +1251,7 @@ function sbBroadcast(event,payload){
   if(rtReady){try{rtRaw('broadcast',{event:event,payload:payload},'b'+Date.now());return Promise.resolve(true)}catch(e){}}
   return fetch('https://vggaswbjsmyvfheofnnj.supabase.co/realtime/v1/api/broadcast',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({messages:[{topic:'qookie-orders',event:event,payload:payload}]})}).then(function(r){return r.ok}).catch(function(){return false});
 }
-function sendToBarista(o){if(!o)return;sbBroadcast('order',o).then(function(ok){toast(ok?pad(o.id)+' sent to barista':'Barista unreachable — check connection')})}
+function sendToBarista(o){if(!o)return;sbBroadcast('order',o).then(function(ok){toast(ok?orderNo(o)+' sent to barista':'Barista unreachable — check connection')})}
 function rtConnect(onOrder){
   if(rt)return;
   try{rt=new WebSocket(SB_WS)}catch(e){return}
@@ -1271,7 +1281,7 @@ function normalize(p){
     o.priceLists=Array.isArray(o.priceLists)?o.priceLists:[];o.history=Array.isArray(o.history)?o.history:[];
     return o;
   });
-  s.orders=(Array.isArray(p.orders)?p.orders:[]).map(function(o){var c=clone(o);ensureUid(c);return c}).sort(sortTime);
+  s.orders=(Array.isArray(p.orders)?p.orders:[]).map(function(o){var c=clone(o);ensureUid(c);c.channel=orderChannel(c).key;return c}).sort(sortTime);
   s.deleted=Array.isArray(p.deleted)?p.deleted.map(String):[];
   s.photos=(Array.isArray(p.photos)?p.photos:[]).filter(function(x){return x&&x.id&&typeof x.data==='string'&&x.data.indexOf('data:image/')===0}).map(function(x){return {id:String(x.id),name:String(x.name||'Photo').slice(0,80),data:String(x.data)}});
   ['categories','customers','tickets','cashSessions','stockLogs','audit','users'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=clone(d[k])});
@@ -1284,19 +1294,46 @@ function normalize(p){
   s.shoppingQty=(p.shoppingQty&&typeof p.shoppingQty==='object')?p.shoppingQty:{};
   s.inventoryUpdatedAt=Number(p.inventoryUpdatedAt)||0;
   s.productsUpdatedAt=Number(p.productsUpdatedAt)||0;
+  s.customersUpdatedAt=Number(p.customersUpdatedAt)||0;
+  s.usersUpdatedAt=Number(p.usersUpdatedAt)||0;
+  s.settingsUpdatedAt=Number(p.settingsUpdatedAt)||0;
+  s.ticketsUpdatedAt=Number(p.ticketsUpdatedAt)||0;
+  s.auditUpdatedAt=Number(p.auditUpdatedAt)||0;
   s.seq=Number.isFinite(+p.seq)?+p.seq:1;
   s.updatedAt=Number.isFinite(+p.updatedAt)?+p.updatedAt:0;
   s.seq=Math.max(s.seq,s.orders.reduce(function(m,o){return Math.max(m,Number(o.id)||0)},0)+1);
   return s;
 }
 function load(){try{var raw=localStorage.getItem(KEY);return normalize(raw?JSON.parse(raw):clone(DEFAULTS))}catch(e){return normalize(clone(DEFAULTS))}}
+var sectionSnap={};
+var SECTION_GROUPS={
+  productsUpdatedAt:['products','categories','photos'],
+  inventoryUpdatedAt:['inventory','shopping','shoppingQty'],
+  customersUpdatedAt:['customers'],
+  usersUpdatedAt:['users'],
+  settingsUpdatedAt:['settings'],
+  ticketsUpdatedAt:['tickets'],
+  auditUpdatedAt:['audit','stockLogs']
+};
+function snapshotSections(){
+  Object.keys(SECTION_GROUPS).forEach(function(st){SECTION_GROUPS[st].forEach(function(k){sectionSnap[k]=JSON.stringify(state[k])})});
+}
+function stampSections(){
+  var now=Date.now();
+  Object.keys(SECTION_GROUPS).forEach(function(st){
+    var keys=SECTION_GROUPS[st],changed=false;
+    keys.forEach(function(k){if(JSON.stringify(state[k])!==sectionSnap[k])changed=true});
+    if(changed){state[st]=now;keys.forEach(function(k){sectionSnap[k]=JSON.stringify(state[k])})}
+  });
+}
 function save(){
+  stampSections();
   state.updatedAt=Date.now();
   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast('Storage full — some data may not persist')}
   scheduleSync();
 }
-var state=load();
-var cart=[],activeCat='coffee',activeView='pos',orderTab='incoming';
+var state=load();snapshotSections();
+var cart=[],activeCat='coffee',activeView='pos',orderTab='incoming',channelFilter='all';
 var ticket={id:null,name:'',discount:0,discountType:'pct',customerId:'',customer:'',taxOverride:false,taxRate:null,mode:'Dine in',notes:'',sessionId:''};
 var currentUserId='',authed=false;
 var addTarget=null,addQty=1,addVariant='',addDisc=0,addDiscType='pct',addNote='';
@@ -1307,9 +1344,9 @@ try{authed=localStorage.getItem(AUTH_KEY)==='1'}catch(e){}
 var syncToken='',syncRepo=REPO_DEFAULT,syncSha=null,syncBusy=false,syncTimer=null;
 try{syncToken=localStorage.getItem(SYNC_TOKEN_KEY)||''}catch(e){}
 try{syncRepo=localStorage.getItem(SYNC_REPO_KEY)||REPO_DEFAULT}catch(e){}
-function setSyncStatus(msg,isError){var el=$('syncStatus');var off=!navigator.onLine;el.textContent=off?'Offline · saved on device':msg;el.classList.toggle('error',!!isError&&!off);el.classList.toggle('offline',off)}
-window.addEventListener('offline',function(){setSyncStatus('Offline · saved on device',true)});
-window.addEventListener('online',function(){setSyncStatus('Back online · syncing…');if(syncToken)pullSync(false);try{sbHeartbeat&&sbHeartbeat().catch(function(){})}catch(e){}});
+function setSyncStatus(msg,isError){var el=$('syncStatus');var off=!navigator.onLine;el.textContent=off?'Offline · using cached data':msg;el.classList.toggle('error',!!isError&&!off);el.classList.toggle('offline',off)}
+window.addEventListener('offline',function(){setSyncStatus('Offline · using cached data',true)});
+window.addEventListener('online',function(){setSyncStatus('Back online · fetching cloud…');if(syncToken)pullSync(false);try{pollQueuedOrders()}catch(e){}try{sbHeartbeat&&sbHeartbeat().catch(function(){})}catch(e){}});
 function syncUrl(){return 'https://api.github.com/repos/'+syncRepo+'/contents/data.json'}
 function syncHeaders(){return {Authorization:'Bearer '+syncToken,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}}
 function encodeB64(str){var bytes=new TextEncoder().encode(str),bin='';bytes.forEach(function(b){bin+=String.fromCharCode(b)});return btoa(bin)}
@@ -1323,13 +1360,32 @@ function mergeOrders(localOrders,remoteOrders,localDeleted,remoteDeleted){
   });
   return {orders:[...map.values()].sort(sortTime),deleted:[...deleted]};
 }
-var stateSignature=function(){return JSON.stringify({updatedAt:state.updatedAt,orders:state.orders.map(function(o){return o.uid}).sort(),deleted:state.deleted.slice().sort()})};
+var stateSignature=function(){return JSON.stringify({updatedAt:state.updatedAt,orders:state.orders.map(function(o){return o.uid}).sort(),deleted:state.deleted.slice().sort(),sec:REMOTE_SECTIONS.map(function(x){return state[x.stamp]||0})})};
 var lastSyncedSignature='';
+var REMOTE_SECTIONS=[
+  {stamp:'productsUpdatedAt',kind:'products'},
+  {stamp:'inventoryUpdatedAt',kind:'inventory'},
+  {stamp:'customersUpdatedAt',keys:['customers']},
+  {stamp:'usersUpdatedAt',keys:['users']},
+  {stamp:'settingsUpdatedAt',keys:['settings']},
+  {stamp:'ticketsUpdatedAt',keys:['tickets']},
+  {stamp:'auditUpdatedAt',keys:['audit','stockLogs']},
+  {stamp:'shopUpdatedAt',keys:['shop'],after:'shop'},
+  {stamp:'cashUpdatedAt',keys:['cashSessions'],after:'cash'},
+  {stamp:'authUpdatedAt',keys:['session'],after:'auth'}
+];
+function unionLogs(a,b,cap){
+  var out=[],seen={};
+  (a||[]).concat(b||[]).forEach(function(x){var k=JSON.stringify(x);if(!seen[k]){seen[k]=1;out.push(x)}});
+  out.sort(function(x,y){return String(y.ts||'').localeCompare(String(x.ts||''))});
+  return out.slice(0,cap||500);
+}
 function applyRemote(remote,render){
   if(!remote)return;
-  var remoteOrders=Array.isArray(remote.orders)?remote.orders:((remote.state&&remote.state.orders)||[]);
-  var remoteDeleted=Array.isArray(remote.deleted)?remote.deleted:((remote.state&&remote.state.deleted)||[]);
-  var remoteState=remote.state||null,remoteTime=Number(remote.updatedAt)||0,localSeq=state.seq;
+  var remoteState=remote.state||null;
+  var remoteOrders=Array.isArray(remote.orders)?remote.orders:((remoteState&&remoteState.orders)||[]);
+  var remoteDeleted=Array.isArray(remote.deleted)?remote.deleted:((remoteState&&remoteState.deleted)||[]);
+  var remoteTime=Number(remote.updatedAt)||0,localSeq=state.seq;
   var cut=Math.max(Number(state.clearedAt)||0,Number(remoteState&&remoteState.clearedAt)||0);
   if(cut){
     state.clearedAt=cut;
@@ -1337,50 +1393,51 @@ function applyRemote(remote,render){
     remoteOrders=remoteOrders.filter(function(o){return new Date(o.ts||0).getTime()>=cut});
   }
   var merged=mergeOrders(state.orders,remoteOrders,state.deleted,remoteDeleted);
-  var remoteInvAt=Number(remoteState&&remoteState.inventoryUpdatedAt)||0;
-  var localInvAt=Number(state.inventoryUpdatedAt)||0;
-  var remoteProdAt=Number(remoteState&&remoteState.productsUpdatedAt)||0;
-  var localProdAt=Number(state.productsUpdatedAt)||0;
-  if(remoteState&&remoteTime>(state.updatedAt||0)){
-    var next=normalize(Object.assign({},remoteState,{orders:remoteOrders,deleted:remoteDeleted}));
-    next.orders=merged.orders;next.deleted=merged.deleted;next.seq=Math.max(localSeq,next.seq);
-    if(localInvAt>remoteInvAt){next.inventory=state.inventory;next.inventoryUpdatedAt=localInvAt}
-    if(localProdAt>remoteProdAt){next.products=state.products;next.productsUpdatedAt=localProdAt}
-    state=next;
-  }else{
-    state.orders=merged.orders;state.deleted=merged.deleted;state.seq=Math.max(localSeq,(remoteState&&Number(remoteState.seq))||0);
-    if(remoteState&&remoteInvAt>localInvAt){state.inventory=remoteState.inventory||state.inventory;state.inventoryUpdatedAt=remoteInvAt}
-    if(remoteState&&remoteProdAt>localProdAt){var rp=normalize(Object.assign({},state,{products:remoteState.products||[]}));state.products=rp.products;state.productsUpdatedAt=remoteProdAt}
-  }
-  var remoteShopAt=Number(remoteState&&remoteState.shopUpdatedAt)||0;
-  var localShopAt=Number(state.shopUpdatedAt)||0;
-  if(remoteState&&remoteState.shop&&remoteShopAt>localShopAt){
-    state.shop=remoteState.shop;state.shopUpdatedAt=remoteShopAt;
-    if(activeView==='settings')setTimeout(function(){renderSettings()},0);
-  }
-  var remoteCashAt=Number(remoteState&&remoteState.cashUpdatedAt)||0;
-  var localCashAt=Number(state.cashUpdatedAt)||0;
-  if(remoteState&&remoteCashAt>localCashAt&&Array.isArray(remoteState.cashSessions)){
-    var prevOpen=activeSession();var prevId=prevOpen&&prevOpen.id;
-    state.cashSessions=remoteState.cashSessions;state.cashUpdatedAt=remoteCashAt;
-    var nowOpen=activeSession();
-    if(prevId&&(!nowOpen||nowOpen.id!==prevId))setTimeout(function(){toast('Cash shift was closed or changed on another device')},600);
-  }
-  var remoteAuthAt=Number(remoteState&&remoteState.authUpdatedAt)||0;
-  var localAuthAt=Number(state.authUpdatedAt)||0;
-  if(remoteState&&remoteAuthAt>localAuthAt){
-    state.session=remoteState.session||null;state.authUpdatedAt=remoteAuthAt;
+  state.orders=merged.orders;state.deleted=merged.deleted;
+  state.seq=Math.max(localSeq,(remoteState&&Number(remoteState.seq))||0);
+  if(remoteState){
+    REMOTE_SECTIONS.forEach(function(sec){
+      var has=false;
+      if(sec.kind==='products')has=remoteState.products!==undefined||remoteState.categories!==undefined||remoteState.photos!==undefined;
+      else if(sec.kind==='inventory')has=remoteState.inventory!==undefined;
+      else has=sec.keys.some(function(k){return remoteState[k]!==undefined});
+      if(!has)return;
+      var rAt=Number(remoteState[sec.stamp])||0,lAt=Number(state[sec.stamp])||0;
+      var take=rAt?(rAt>lAt):(remoteTime>(state.updatedAt||0)&&!lAt);
+      if(!take)return;
+      var prevOpen=null,prevId=null;
+      if(sec.after==='cash'&&typeof activeSession==='function'){prevOpen=activeSession();prevId=prevOpen&&prevOpen.id}
+      if(sec.kind==='products'){
+        var pn=normalize(Object.assign({},state,{products:remoteState.products||state.products,categories:remoteState.categories||state.categories,photos:remoteState.photos||state.photos}));
+        state.products=pn.products;state.categories=pn.categories;state.photos=pn.photos;
+      }else if(sec.kind==='inventory'){
+        if(remoteState.inventory&&typeof remoteState.inventory==='object')state.inventory=clone(remoteState.inventory);
+        if(remoteState.shopping&&typeof remoteState.shopping==='object')state.shopping=clone(remoteState.shopping);
+        if(remoteState.shoppingQty&&typeof remoteState.shoppingQty==='object')state.shoppingQty=clone(remoteState.shoppingQty);
+      }else{
+        sec.keys.forEach(function(k){if(remoteState[k]!==undefined)state[k]=clone(remoteState[k])});
+      }
+      state[sec.stamp]=rAt||remoteTime;
+      if(sec.after==='shop'&&activeView==='settings')setTimeout(function(){try{renderSettings()}catch(e){}},0);
+      if(sec.after==='cash'){
+        var nowOpen=activeSession();
+        if(prevId&&(!nowOpen||nowOpen.id!==prevId))setTimeout(function(){toast('Cash shift was closed or changed on another device')},600);
+      }
+    });
+    if(Array.isArray(remoteState.audit))state.audit=unionLogs(state.audit,remoteState.audit,800);
+    if(Array.isArray(remoteState.stockLogs))state.stockLogs=unionLogs(state.stockLogs,remoteState.stockLogs,500);
+    state.updatedAt=Math.max(state.updatedAt||0,remoteTime);
   }
   state.seq=Math.max(state.seq,state.orders.reduce(function(m,o){return Math.max(m,Number(o.id)||0)},0)+1);
+  snapshotSections();
   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
   if(render)renderAll();
-
   applySessionAuth();
 }
-function scheduleSync(){if(!syncToken)return;clearTimeout(syncTimer);if(!navigator.onLine){setSyncStatus('Offline · saved on device',true);return}setSyncStatus('Waiting to sync…');syncTimer=setTimeout(doSync,400)}
+function scheduleSync(){if(!syncToken)return;clearTimeout(syncTimer);if(!navigator.onLine){setSyncStatus('Offline · using cached data',true);return}setSyncStatus('Waiting to sync…');syncTimer=setTimeout(doSync,400)}
 async function doSync(){
   if(!syncToken)return;
-  if(!navigator.onLine){setSyncStatus('Offline · saved on device',true);return}
+  if(!navigator.onLine){setSyncStatus('Offline · using cached data',true);return}
   if(syncBusy){syncTimer=setTimeout(doSync,500);return}
   syncBusy=true;setSyncStatus('Syncing…');
   try{
@@ -1395,11 +1452,11 @@ async function doSync(){
     syncSha=(await res.json()).content.sha;
     lastSyncedSignature=stateSignature();
     setSyncStatus('Live · '+new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'}));
-  }catch(e){setSyncStatus(navigator.onLine?'Sync failed: '+e.message:'Offline · saved on device',true)}finally{syncBusy=false}
+  }catch(e){setSyncStatus(navigator.onLine?'Sync failed: '+e.message:'Offline · using cached data',true)}finally{syncBusy=false}
 }
 async function pullSync(announce){
   if(!syncToken){setSyncStatus('Enter a token to connect',true);return}
-  if(!navigator.onLine){setSyncStatus('Offline · saved on device',true);return}
+  if(!navigator.onLine){setSyncStatus('Offline · using cached data',true);return}
   if(syncBusy){setTimeout(function(){pullSync(announce)},400);return}
   syncBusy=true;setSyncStatus('Checking cloud…');
   try{
@@ -1414,7 +1471,7 @@ async function pullSync(announce){
     if(announce)toast('Merged cloud data');
     var after=stateSignature();
     if(after!==lastSyncedSignature)scheduleSync();
-  }catch(e){setSyncStatus(navigator.onLine?'Sync failed: '+e.message:'Offline · saved on device',true)}finally{syncBusy=false}
+  }catch(e){setSyncStatus(navigator.onLine?'Sync failed: '+e.message:'Offline · using cached data',true)}finally{syncBusy=false}
 }
 function connectSync(announce){
   var token=$('syncToken').value.trim(),repo=$('syncRepo').value.trim()||REPO_DEFAULT;
@@ -1422,7 +1479,7 @@ function connectSync(announce){
   if(token!==syncToken||repo!==syncRepo)syncSha=null;
   syncToken=token;syncRepo=repo;
   try{localStorage.setItem(SYNC_TOKEN_KEY,token);localStorage.setItem(SYNC_REPO_KEY,repo)}catch(e){}
-  if(!navigator.onLine){setSyncStatus('Offline · saved on device',true);return}
+  if(!navigator.onLine){setSyncStatus('Offline · using cached data',true);return}
   pullSync(announce);
 }
 var queueBusy=false;
@@ -1434,7 +1491,7 @@ async function pollQueuedOrders(){
     if(q.orders.length){
       var added=0,lastAdded=null;
       q.orders.forEach(function(o){try{var c=rtOnOrder(o,true);if(c){added++;lastAdded=c}}catch(e){}});
-      if(added){renderOrders();showKitchenAlert(lastAdded,lastAdded&&lastAdded.__addon?'ADD-ON':'NEW ORDER');var nm=lastAdded?String(lastAdded.id).padStart(3,'0'):'';toast(added===1?((lastAdded&&lastAdded.__addon?'Add-on to #':'New order #')+nm):(added+' new orders'));}
+      if(added){renderOrders();showKitchenAlert(lastAdded,lastAdded&&lastAdded.__addon?'ADD-ON':'NEW ORDER');var nm=lastAdded?orderNo(lastAdded):'';toast(added===1?((lastAdded&&lastAdded.__addon?'Add-on to ':'New order ')+nm):(added+' new orders'));}
       await sbClear(q.rev,q.statuses,q.doc);
     }
   }catch(e){}finally{queueBusy=false}
@@ -1455,6 +1512,7 @@ function mergeAddon(t,o){
   t.addons=(Array.isArray(t.addons)?t.addons:[]).concat([{uid:String(o.uid),id:o.id,ts:o.ts,total:num(o.total),items:o.items,by:'customer'}]);
   if(o.notes)t.notes=((t.notes?t.notes+' · ':'')+o.notes).slice(0,200);
   t.status='pending';t.statusAt=new Date().toISOString();t.updatedAt=t.statusAt;
+  t.channel=orderChannel(t).key;
   return t;
 }
 function rtOnOrder(o,silent){
@@ -1468,12 +1526,12 @@ function rtOnOrder(o,silent){
         mergeAddon(t,o);save();t.__addon=true;
         sbBroadcast('order',t);
         sbBroadcast('status',{uid:t.uid,status:'pending',statusAt:t.statusAt});
-        if(!silent){renderOrders();renderProducts();showKitchenAlert(t,'ADD-ON');toast('Add-on to #'+String(t.id).padStart(3,'0'));}
+        if(!silent){renderOrders();renderProducts();showKitchenAlert(t,'ADD-ON');toast('Add-on to '+orderNo(t));}
         return t;
       }catch(e){}
     }
   }
-  var c=clone(o);ensureUid(c);c.uid=uid;
+  var c=clone(o);ensureUid(c);c.uid=uid;c.channel=orderChannel(c).key;
   var maxId=state.orders.reduce(function(m,x){return Math.max(m,num(x.id)||0)},0);
   state.seq=Math.max(state.seq||1,maxId+1);
   if(c.source==='menu'||c.source==='customer')c.id=state.seq++;
@@ -1481,7 +1539,7 @@ function rtOnOrder(o,silent){
   state.orders.unshift(c);
   save();
   if(c.addonOf)sbBroadcast('order',c);
-  if(!silent){renderOrders();renderProducts();showKitchenAlert(c,c.addonOf?'NEW BILL':'NEW ORDER');toast((c.addonOf?'New bill #':'New order #')+String(c.id).padStart(3,'0'));}
+  if(!silent){renderOrders();renderProducts();showKitchenAlert(c,c.addonOf?'NEW BILL':'NEW ORDER');toast((c.addonOf?'New bill ':'New order ')+orderNo(c));}
   return c;
 }
 function lineBase(it){return num(it.unit)*num(it.qty)}
@@ -1660,6 +1718,12 @@ function saveTicket(silent){
   save();renderPOS();
   if(!silent)toast('Order held');
 }
+function orderChannel(o){
+  if(o&&o.establishment&&String(o.establishment).trim())return {key:'partner',label:'Partner shop',prefix:'P'};
+  if(o&&o.table&&String(o.table).trim())return {key:'table',label:'Table',prefix:'T'};
+  return {key:'counter',label:'Over the counter',prefix:'C'};
+}
+function orderNo(o){var ch=orderChannel(o);return ch.prefix+String(Number(o&&o.id)||0).padStart(3,'0')}
 function orderPaid(o){return !!(o&&(o.paidAt||o.paymentStatus==='paid'||((o.payments||[]).length>0)))}
 function orderStatus(o){
   if(o&&o.status)return o.status;
@@ -1679,6 +1743,7 @@ function orderTabList(){
   else if(orderTab==='done'||orderTab==='transactions')list=list.filter(function(o){return ['done','refunded'].indexOf(orderStatus(o))>-1&&inActiveShift(o)});
   else if(orderTab==='void')list=list.filter(function(o){return orderStatus(o)==='void'||orderStatus(o)==='refunded'});
   else if(orderTab==='held')return state.tickets;
+  if(channelFilter!=='all')list=list.filter(function(o){return orderChannel(o).key===channelFilter});
   return list.sort(sortTime);
 }
 function catLabel(i){
@@ -1689,6 +1754,7 @@ function catLabel(i){
 function itemTag(i){var c=catLabel(i);return esc(i.name)+(c?' <span class="tag">'+esc(c)+'</span>':'')+' × '+num(i.qty)}
 function renderOrders(){
   $$('#orderTabs .chip').forEach(function(c){c.classList.toggle('on',c.dataset.tab===orderTab)});
+  $$('#channelTabs .chip').forEach(function(c){c.classList.toggle('on',c.dataset.channel===channelFilter)});
   var list=orderTabList();
   if(!list.length){$('orderList').innerHTML='<p class="muted">Nothing here.</p>';return}
   if(orderTab==='held'){
@@ -1702,6 +1768,8 @@ function renderOrders(){
     var st=orderStatus(o),age=Math.max(0,Math.round((Date.now()-new Date(o.ts||0))/60000));
     var items=(o.items||[]).map(itemTag).join(', ');
     var tags='<span class="tag '+(st==='pending'?'warn':st==='done'?'ok':st==='preparing'?'info':'')+'">'+esc(st)+'</span>';
+    var chn=orderChannel(o);
+    tags+=' <span class="tag chan-'+chn.key+'">'+esc(chn.label)+'</span>';
     if(o.mode)tags+=' <span class="tag">'+esc(o.mode)+(o.table?' · Table '+esc(o.table):'')+(o.establishment?' · '+esc(o.establishment):'')+'</span>';
     if(o.addons&&o.addons.length)tags+=' <span class="tag info">Add-on ×'+o.addons.length+'</span>';
     if(o.priority)tags+=' <span class="tag danger">Priority</span>';
@@ -1717,7 +1785,7 @@ function renderOrders(){
         (st==='pending'?'<button class="btn dark" data-print-order="'+esc(o.uid)+'" type="button">Kitchen Ticket</button><button class="btn sm danger" data-dismiss-order="'+esc(o.uid)+'" type="button">Dismiss</button>':'')+
         (st==='preparing'?'<button class="btn" data-status="ready" type="button">Mark ready</button><button class="btn sm danger" data-dismiss-order="'+esc(o.uid)+'" type="button">Dismiss</button>':'');
     return '<div class="queue-row order-card'+(['void','refunded'].includes(st)?' voided':'')+'" data-uid="'+esc(o.uid)+'">'+
-      '<div class="order-top"><b class="oid">'+pad(o.id)+'</b>'+tags+'<span class="elapsed">'+age+' min</span></div>'+
+      '<div class="order-top"><b class="oid">'+orderNo(o)+'</b>'+tags+'<span class="elapsed">'+age+' min</span></div>'+
       '<div class="order-items">'+itemLines+'</div>'+
       (o.notes?'<div class="order-note">'+esc(o.notes)+'</div>':'')+cashLine+
       (primary?'<div class="order-actions">'+primary+'</div>':'')+
@@ -1739,7 +1807,7 @@ function setOrderStatus(o,st){
   save();
   sbBroadcast('status',{uid:o.uid,status:st,statusAt:o.statusAt,order:o});
   sbUpsertOrder(o).catch(function(){return sbSetStatus(o.uid,o.statusAt,st)});
-  audit('status '+st,o.uid);renderOrders();toast(pad(o.id)+' → '+st);
+  audit('status '+st,o.uid);renderOrders();toast(orderNo(o)+' → '+st);
 }
 var _productsRenderKey='';
 function renderProducts(){
@@ -1878,6 +1946,12 @@ function renderReports(){
   $('bestSellers').innerHTML=best.length?'<table><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Amount</th></tr></thead><tbody>'+best.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td class="num">'+x.qty+'</td><td class="num">'+money(x.amt)+'</td></tr>'}).join('')+'</tbody></table>':'<p class="muted">No sales.</p>';
   var byCat={};list.forEach(function(o){(o.items||[]).forEach(function(i){var p=state.products.find(function(x){return x.name===i.name});var c=p?(p.group||p.cat):(i.cat||'other');byCat[c]=(byCat[c]||0)+num(i.unit!=null?i.unit:i.price)*num(i.qty)})});
   $('categorySales').innerHTML=Object.keys(byCat).map(function(c){return '<div class="tot-row"><span>'+esc(c)+'</span><span>'+money(byCat[c])+'</span></div>'}).join('')||'<p class="muted">No sales.</p>';
+  var byChan={};
+  list.forEach(function(o){var ch=orderChannel(o);var x=byChan[ch.key]=byChan[ch.key]||{label:ch.label,n:0,amt:0};x.n++;x.amt+=num(o.total)});
+  $('channelReport').innerHTML=['counter','table','partner'].map(function(k){
+    var x=byChan[k]||{label:{counter:'Over the counter',table:'Table',partner:'Partner shop'}[k],n:0,amt:0};
+    return '<div class="tot-row"><span>'+esc(x.label)+(x.n?' <span class="muted">· '+x.n+'</span>':'')+'</span><span>'+money(x.amt)+'</span></div>';
+  }).join('');
   var discounts=list.reduce(function(s,o){return s+num(o.discount||0)},0);
   $('discountReport').innerHTML='<div class="tot-row"><span>Discounts given</span><span>'+money(discounts)+'</span></div>'+
     '<div class="tot-row"><span>Credit sales</span><span>'+money(list.filter(function(o){return (o.payments||[]).some(function(p){return p.type==='credit'})}).reduce(function(s,o){return s+num(o.total)},0))+'</span></div>'+
@@ -1914,7 +1988,7 @@ function renderCash(){
     '<p class="tiny" style="margin:0 0 10px">Expected = Opening + Cash in - Cash out + Cash sales.</p>'+
     '<div class="cash-row"><input id="cashAmt" type="number" min="0" step="0.25" placeholder="Amount"><input id="cashReason" placeholder="Reason"><button class="btn" id="cashInBtn" type="button">Cash in</button><button class="btn" id="cashOutBtn" type="button">Cash out</button></div>'+
     '<div class="cash-log">'+(s.cashIn.concat(s.cashOut).slice(-4).map(function(x){return '<span>'+new Date(x.ts).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})+' '+esc(x.type)+' '+money(x.amount)+(x.reason?' · '+esc(x.reason):'')+'</span>'}).join('')||'<span class="muted">No movements</span>')+'</div>'+
-    '<div class="cash-log"><span class="tiny">Recent cash sales &amp; change</span>'+(state.orders.filter(function(o){return (o.payments||[]).some(function(p){return p.type==='cash'})}).slice(0,4).map(function(o){var cp=(o.payments||[]).filter(function(p){return p.type==='cash'});return '<span>'+pad(o.id)+' '+money(cp.reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0))+' → change '+money(cp.reduce(function(a,p){return a+num(p.change||0)},0))+'</span>'}).join('')||'<span class="muted">None</span>')+'</div>'+
+    '<div class="cash-log"><span class="tiny">Recent cash sales &amp; change</span>'+(state.orders.filter(function(o){return (o.payments||[]).some(function(p){return p.type==='cash'})}).slice(0,4).map(function(o){var cp=(o.payments||[]).filter(function(p){return p.type==='cash'});return '<span>'+orderNo(o)+' '+money(cp.reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0))+' → change '+money(cp.reduce(function(a,p){return a+num(p.change||0)},0))+'</span>'}).join('')||'<span class="muted">None</span>')+'</div>'+
     '<div class="cash-row"><input id="countedCash" type="number" min="0" step="0.25" placeholder="Counted cash"><button class="btn dark" id="closeSessionBtn" type="button">Close</button></div>'+
     '<p class="tiny" style="margin:8px 0 0">Enter the counted cash, then tap <b>Close</b> to end the shift and print the closing report.</p></div>';
 }
@@ -1952,7 +2026,8 @@ function receiptHtml(o){
   var cashier=o.cashierName||((state.users||[]).find(function(u){return u.id===o.cashierId})||{}).name||'';
   return '<div class="receipt"><div class="rh"><img src="'+esc(logo)+'" style="max-width:100px;max-height:80px;object-fit:contain;display:block;margin:0 auto 4px"><b>'+esc(sh.name)+'</b><br>'+esc(hdr)+'</div>'+
     '<div class="rr"><span>Date</span><span>'+esc(dateStr+' '+timeStr)+'</span></div>'+
-    '<div class="rr"><span>Ticket</span><span>'+pad(o.id)+'</span></div>'+
+    '<div class="rr"><span>Ticket</span><span>'+orderNo(o)+'</span></div>'+
+    '<div class="rr"><span>Channel</span><span>'+esc(orderChannel(o).label)+'</span></div>'+
     '<div class="rr"><span>Customer</span><span>'+esc(cust)+'</span></div>'+
     (cashier?'<div class="rr"><span>Cashier</span><span>'+esc(cashier)+'</span></div>':'')+
     '<div class="rr"><span>Mode</span><span>'+esc(o.mode||'Dine in')+(o.table?' · Table '+esc(o.table):'')+'</span></div>'+
@@ -1977,7 +2052,7 @@ function receiptHtml(o){
 }
 function kitchenHtml(o){
   return '<div class="receipt"><div class="rh"><b>KITCHEN TICKET</b><br>'+esc(state.shop.name)+'</div>'+
-    '<div class="rr"><span>'+pad(o.id)+'</span><span>'+new Date(o.ts).toLocaleTimeString('en-PH')+'</span></div>'+
+    '<div class="rr"><span>'+orderNo(o)+'</span><span>'+new Date(o.ts).toLocaleTimeString('en-PH')+'</span></div>'+
     '<div class="rr"><span>'+esc(o.mode||'')+(o.table?' · Table '+esc(o.table):'')+'</span><span>'+(o.priority?'PRIORITY':'')+'</span></div>'+
     '<hr>'+['pending','preparing','ready','done'].map(function(s){return '<div>[ '+s.toUpperCase()+' ]</div>'}).join('')+
     '<hr>'+(o.items||[]).map(function(i){return '<div style="font-size:16px"><b>'+num(i.qty)+' × '+esc(i.name)+'</b></div><div>'+esc(i.note||'')+'</div>'}).join('')+
@@ -2014,7 +2089,7 @@ function receiptBytes(o){
   return concatBytes(parts);
 }
 function kitchenBytes(o){
-  var parts=[new Uint8Array([27,64]),devEnc('KITCHEN TICKET\n'+state.shop.name+'\n'+pad(o.id)+'  '+new Date(o.ts).toLocaleTimeString('en-PH')+'\n'+(o.mode||'')+(o.table?' / Table '+o.table:'')+'\n------------------------------\n')];
+  var parts=[new Uint8Array([27,64]),devEnc('KITCHEN TICKET\n'+state.shop.name+'\n'+orderNo(o)+' \u00b7 '+orderChannel(o).label+'\n'+new Date(o.ts).toLocaleTimeString('en-PH')+'\n'+(o.mode||'')+(o.table?' / Table '+o.table:'')+'\n------------------------------\n')];
   (o.items||[]).forEach(function(i){parts.push(devEnc(num(i.qty)+' x '+i.name+(i.variant?' ('+i.variant+')':'')+'\n'+(i.note?'   '+i.note+'\n':'')))});
   if(o.notes)parts.push(devEnc('NOTE: '+o.notes+'\n'));
   parts.push(enc('\n\n\n'));parts.push(new Uint8Array([29,86,66,0]));
@@ -2159,7 +2234,7 @@ async function autoPrintReceipt(o){
   catch(e){toast('Print failed: '+((e&&e.message)||e))}
 }
 function escpos(o){
-  downloadBlob(new Blob([receiptBytes(o)],{type:'application/octet-stream'}),'escpos-'+pad(o.id).slice(1)+'.bin');
+  downloadBlob(new Blob([receiptBytes(o)],{type:'application/octet-stream'}),'escpos-'+orderNo(o)+'.bin');
   toast('ESC/POS file downloaded');
 }
 function startCharge(){
@@ -2218,7 +2293,7 @@ function completePayment(){
   var order={
     id:state.seq,uid:newUid(),items:cart.map(function(it){return {name:it.name,cat:it.cat||'',price:num(it.unit),unit:num(it.unit),size:null,variant:it.variant||null,note:it.note||'',discount:num(it.discount),discountType:it.discountType,qty:num(it.qty)}}),
     total:num(total),profit:num(total-cartCost()),ts:nowTs,status:'preparing',statusAt:nowTs,
-    customer:ticket.customer||'',customerId:ticket.customerId,source:'counter',
+    customer:ticket.customer||'',customerId:ticket.customerId,source:'counter',channel:'counter',
     mode:ticket.mode||'Dine in',notes:$('orderNotes').value.trim(),table:'',
     subtotal:num(cartSubtotal()),discount:num(cartItemDiscount()+cartOrderDiscount()),tax:num(cartTax()),
     payments:clone(payments),cashierId:currentUserId,sessionId:session?session.id:'',ticketId:ticket.id||''
@@ -2280,34 +2355,34 @@ function dismissOrder(o){
   if(!o)return;
   if(orderPaid(o)){toast('Paid order — use Void or Refund');return}
   if(['void','refunded'].indexOf(orderStatus(o))>-1){toast('Already closed');return}
-  if(!confirm('Dismiss '+pad(o.id)+'? It will be removed from the queue.'))return;
+  if(!confirm('Dismiss '+orderNo(o)+'? It will be removed from the queue.'))return;
   o.status='void';o.statusAt=new Date().toISOString();o.dismissedAt=o.statusAt;o.dismissReason='dismissed';
   audit('dismiss',pad(o.id));save();
   sbBroadcast('status',{uid:o.uid,status:'void',statusAt:o.statusAt,order:o});
   sbUpsertOrder(o).catch(function(){return sbSetStatus(o.uid,o.statusAt,'void')});
   if(detailOrder&&String(detailOrder.uid)===String(o.uid))closeModal('orderDetailOverlay');
-  renderAll();toast(pad(o.id)+' dismissed');
+  renderAll();toast(orderNo(o)+' dismissed');
 }
 async function voidOrRefund(o,type){
   if(!o)return;
   if(!orderPaid(o)){toast('Unpaid order — use Dismiss');return}
   if(o.status==='void'||o.status==='refunded'){toast('Already '+o.status);return}
   if(!can(type==='refunded'?'refund':'void')){toast('No permission');return}
-  var ok=await requireVoidAuth('Enter void password/code to '+(type==='refunded'?'refund':'void')+' '+pad(o.id)+'.');
+  var ok=await requireVoidAuth('Enter void password/code to '+(type==='refunded'?'refund':'void')+' '+orderNo(o)+'.');
   if(!ok)return;
-  if(!confirm((type==='refunded'?'Refund ':'Void ')+pad(o.id)+'?'))return;
+  if(!confirm((type==='refunded'?'Refund ':'Void ')+orderNo(o)+'?'))return;
   o.status=type;o.statusAt=new Date().toISOString();
   audit(type,pad(o.id));save();
   sbBroadcast('status',{uid:o.uid,status:type,statusAt:o.statusAt,order:o});
   sbUpsertOrder(o).catch(function(){return sbSetStatus(o.uid,o.statusAt,type)});
   renderAll();closeModal('orderDetailOverlay');
-  toast(pad(o.id)+' '+(type==='refunded'?'refunded':'voided'));
+  toast(orderNo(o)+' '+(type==='refunded'?'refunded':'voided'));
 }
 function openOrderDetail(o){
   detailOrder=o;
   var paid=orderPaid(o),closed=['void','refunded'].indexOf(orderStatus(o))>-1;
   $('detailDismiss').hidden=paid||closed;$('detailVoid').hidden=!paid||closed;$('detailRefund').hidden=!paid||closed;
-  $('detailTitle').textContent=pad(o.id)+' · '+orderStatus(o);
+  $('detailTitle').textContent=orderNo(o)+' · '+orderStatus(o);
   $('detailBody').innerHTML=receiptHtml(o)+'<p class="tiny" style="margin-top:10px">UID '+esc(o.uid)+(o.cashierId?' · Cashier '+esc(o.cashierId):'')+'</p>';
   openModal('orderDetailOverlay');
 }
@@ -2571,6 +2646,7 @@ on('openDrawerBtn','click',openDrawer);
 on('printReceiptBtn','click',function(){printReceiptDevice(lastReceipt)});
 on('receiptKitchenBtn','click',function(){if(lastReceipt){printKitchenDevice(lastReceipt);toast(pad(lastReceipt.id)+' sent to barista');closeModal('receiptOverlay');}});
 on('orderTabs','click',function(e){var b=e.target.closest('[data-tab]');if(!b)return;orderTab=b.dataset.tab;renderOrders()});
+on('channelTabs','click',function(e){var b=e.target.closest('[data-channel]');if(!b)return;channelFilter=b.dataset.channel;renderOrders()});
 on('opMethods','click',function(e){var b=e.target.closest('[data-method]');if(!b)return;payMethod=b.dataset.method;renderOrderPay()});
 on('opTendered','input',renderOrderPay);
 on('opQuick','click',function(e){var b=e.target.closest('[data-opquick]');if(!b)return;$('opTendered').value=num(b.dataset.opquick);renderOrderPay()});
@@ -2602,7 +2678,7 @@ on('orderList','click',function(e){
       sbBroadcast('status',{uid:o.uid,status:'preparing',statusAt:o.statusAt,order:o});
       sbBroadcast('order',o);
       sbUpsertOrder(o).catch(function(){return sbSetStatus(o.uid,o.statusAt,'preparing')});
-      audit('status preparing',o.uid);renderOrders();toast(pad(o.id)+' → preparing');
+      audit('status preparing',o.uid);renderOrders();toast(orderNo(o)+' → preparing');
     }
     printKitchenDevice(o);
   }
@@ -2934,7 +3010,7 @@ try{
     localStorage.setItem('qookie.admin.fix','1');save();
   }
 }catch(e){}
-function updateNetBadge(){var b=$('netBadge');if(!b)return;b.hidden=navigator.onLine; if(!navigator.onLine)setSyncStatus('Offline · saved on device',true)}
+function updateNetBadge(){var b=$('netBadge');if(!b)return;b.hidden=navigator.onLine; if(!navigator.onLine)setSyncStatus('Offline · using cached data',true)}
 window.addEventListener('online',updateNetBadge);window.addEventListener('offline',updateNetBadge);updateNetBadge();
 try{renderAll()}catch(e){console.error('renderAll',e)}
 applySessionAuth();
