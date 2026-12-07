@@ -515,7 +515,8 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-07-1035';window.__BUILD=BUILD;
+  var BUILD='v2026-12-07-1505';window.__BUILD=BUILD;
+  function toast(msg,ms){try{var t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},ms||2100)}catch(e){}}
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -526,16 +527,55 @@
     return null;
   }
   function openExternal(u){try{window.open(u,'_system')}catch(e){try{window.open(u,'_blank')}catch(e2){location.href=u}}}
+  function fmtMB(n){return (Number(n)||0)/1048576<0.1?'0 MB':((Number(n)||0)/1048576).toFixed(1)+' MB'}
+  function updaterUI(){
+    var ov=document.getElementById('updateOverlay');if(ov)return ov;
+    ov=document.createElement('div');ov.id='updateOverlay';
+    ov.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(20,12,7,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px';
+    ov.innerHTML='<div style="width:100%;max-width:420px;background:#FFFDF9;color:#2A1B12;border-radius:16px;padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.3);font:14px/1.4 system-ui">'+
+      '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b id="upTitle">Downloading update</b><span id="upPct" style="font-weight:700;color:#8A7462">0%</span></div>'+
+      '<div style="height:8px;background:#E8DED1;border-radius:99px;overflow:hidden;margin:10px 0 8px"><div id="upBar" style="height:100%;width:0;background:#C98E52;transition:width .2s"></div></div>'+
+      '<p id="upMsg" style="margin:0;color:#8A7462;font-size:12px">Starting…</p>'+
+      '<button id="upClose" type="button" style="display:none;width:100%;margin-top:12px;border:0;border-radius:10px;background:#2A1B12;color:#fff;padding:11px;font-weight:700">Close</button></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('#upClose').onclick=function(){ov.remove()};
+    return ov;
+  }
+  function updaterSet(pct,msg,title){
+    var ov=updaterUI();
+    if(title)ov.querySelector('#upTitle').textContent=title;
+    ov.querySelector('#upPct').textContent=Number(pct)>=0?Math.round(pct)+'%':'…';
+    ov.querySelector('#upBar').style.width=Number(pct)>=0?Math.max(2,Math.min(100,pct))+'%':'30%';
+    ov.querySelector('#upMsg').textContent=msg||'';
+  }
+  function updaterDone(msg,ok){
+    var ov=updaterUI();
+    ov.querySelector('#upTitle').textContent=ok?'Update downloaded':'Update failed';
+    ov.querySelector('#upMsg').textContent=msg||'';
+    if(ok){ov.querySelector('#upPct').textContent='100%';ov.querySelector('#upBar').style.width='100%';var bar=document.getElementById('updateBanner');if(bar)bar.remove();setTimeout(function(){var x=document.getElementById('updateOverlay');if(x)x.remove()},3500)}
+    ov.querySelector('#upClose').style.display='block';
+  }
   function openUpdate(build,url){
     if(isNative()){
       var apk=window.__latestApk||'';
       var upd=nativeUpdater();
       if(apk&&upd&&upd.installApk){
-        toast('Downloading update…');
-        upd.installApk({url:apk}).then(function(){toast('Update downloaded — install prompt opened')}).catch(function(e){
-          var msg=String((e&&e.message)||e||'unknown error');
-          toast('Update failed: '+msg,5000);
-          if(apk&&!/Allow installs/i.test(msg))setTimeout(function(){try{openExternal(apk);toast('Opened the download in your browser')}catch(x){}},1400);
+        var handle=null;
+        function unhook(){try{if(handle&&handle.remove)handle.remove()}catch(e){}}
+        try{
+          if(upd.addListener){
+            var hp=upd.addListener('progress',function(d){
+              d=d||{};
+              if(d.stage==='installing'){updaterSet(100,'APK downloaded. Opening the Android install prompt…','Installing update');return}
+              var pct=Number(d.percent),msg=Number(d.total)>0?(fmtMB(d.received)+' of '+fmtMB(d.total)+' downloaded'):(Number(d.received)>0?fmtMB(d.received)+' downloaded':'Starting download…');
+              updaterSet(isFinite(pct)?pct:-1,msg,'Downloading update');
+            });
+            if(hp&&hp.then)hp.then(function(h){handle=h});else handle=hp;
+          }
+        }catch(e){}
+        updaterSet(0,'Starting download…','Downloading update');
+        upd.installApk({url:apk}).then(function(){unhook();updaterDone('Tap Install in the Android prompt.',true)}).catch(function(e){
+          unhook();var msg=String((e&&e.message)||e||'unknown error');updaterDone(msg,false);
         });
         return;
       }
