@@ -512,7 +512,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-07-0810';window.__BUILD=BUILD;
+  var BUILD='v2026-12-07-0820';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -1380,7 +1380,7 @@ function save(){
   scheduleSync();
 }
 var state=load();snapshotSections();
-var cart=[],activeCat='coffee',activeView='pos',orderTab='incoming',channelFilter='all';
+var cart=[],activeCat='all',activeView='pos',orderTab='incoming',channelFilter='all';
 var ticket={id:null,name:'',discount:0,discountType:'pct',customerId:'',customer:'',taxOverride:false,taxRate:null,mode:'Dine in',notes:'',sessionId:''};
 var currentUserId='',authed=false;
 var addTarget=null,addQty=1,addVariant='',addDisc=0,addDiscType='pct',addNote='';
@@ -1694,7 +1694,7 @@ function renderCats(){
   var key=JSON.stringify([activeCat,cats.map(function(c){return c.id+c.name})]);
   if(key===_catsKey)return;
   _catsKey=key;
-  $('catStrip').innerHTML=cats.map(function(c){return '<button class="chip '+(activeCat===c.id?'on':'')+'" type="button" data-cat="'+esc(c.id)+'">'+esc(c.name)+'</button>'}).join('');
+  $('catStrip').innerHTML='<button class="chip '+(activeCat==='all'?'on':'')+'" type="button" data-cat="all">All</button>'+cats.map(function(c){return '<button class="chip '+(activeCat===c.id?'on':'')+'" type="button" data-cat="'+esc(c.id)+'">'+esc(c.name)+'</button>'}).join('');
 }
 var _ticketsKey='';
 function renderTickets(){
@@ -1758,7 +1758,7 @@ function renderPOS(){
   var q=($('posSearch').value||'').trim().toLowerCase();
   var list=state.products.filter(function(p){
     if(!p.active)return false;
-    if(p.cat!==activeCat)return false;
+    if(activeCat!=='all'&&p.cat!==activeCat)return false;
     if(!q)return true;
     return (p.name+' '+(p.sku||'')+' '+(p.barcode||'')+' '+(p.cat||'')).toLowerCase().indexOf(q)>-1;
   });
