@@ -226,6 +226,8 @@
   .t-note{font-size:12px;color:var(--brown-3);font-weight:700;margin:0 0 12px;line-height:1.5}
   .ticket-top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
   .ticket-top h2{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:20px;margin:0;flex:1}
+  .keep-open{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font-size:12px;font-weight:700;color:var(--muted);line-height:1.4}
+  .keep-open svg{flex:none;margin-top:1px}
   .stub{border:1px solid var(--line);border-radius:20px;background:var(--paper);padding:18px 20px 20px;position:relative;overflow:hidden;text-align:center}
   .stub::before,.stub::after{content:"";position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--brown-2)}
   .stub::before{left:-10px}.stub::after{right:-10px}
@@ -400,6 +402,7 @@
         <div class="t-status" id="tStatus">IN THE QUEUE</div>
         <div class="stamp" id="readyStamp" hidden>READY</div>
       </div>
+      <p class="keep-open" id="keepOpen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Keep this tab open to receive your order updates and the READY alert.</span></p>
       <p class="note" id="tWho">—</p>
       <div class="t-lines" id="tLines"></div>
       <p class="t-note" id="tNotes" hidden></p>
@@ -1326,7 +1329,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       if(order.checkoutUrl){toast('Redirecting to secure payment...');setTimeout(function(){location.href=order.checkoutUrl},350);return}
       showView('ticket');
       if(order.payError)toast(order.payError,4200);
-      else toast(pending.some(function(o){return String(o.uid)===String(order.uid)})?'Order saved — will send when the counter is online':'Order '+pad(order.id)+' sent');
+      else toast(pending.some(function(o){return String(o.uid)===String(order.uid)})?'Order saved — will send when the counter is online':'Order '+pad(order.id)+' sent · keep this tab open');
     }).catch(function(e){
       $('sendErr2').textContent=e.message||'The order didn\'t go through. Try again.';
       $('sendErr2').hidden=false;
@@ -1357,6 +1360,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     $('tStatus').textContent=(o.status==='preparing'?'PREPARING':(o.status==='ready'?(isDel?'READY FOR DELIVERY':(o.table?'READY TO SERVE':'READY FOR PICKUP')):(done?'DONE':'IN THE QUEUE'))) + payMsg;
     $('tStatus').classList.toggle('is-ready',o.status==='ready'||done);
     $('readyStamp').hidden=!done;
+    var ko=$('keepOpen');if(ko)ko.hidden=done;
     var ab=$('againBtn');if(ab)ab.textContent=canAddon()?'Add more items':'Order again';
     $('tLines').innerHTML=(o.items||[]).map(function(it){
       var unit=it.unit!=null?it.unit:(num(it.price)+(it.size===16?SIZE_EXTRA:0));
