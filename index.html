@@ -515,7 +515,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-07-0830';window.__BUILD=BUILD;
+  var BUILD='v2026-12-07-1035';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
   function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
@@ -714,6 +714,7 @@
           <div class="panel"><h3>Category sales</h3><div id="categorySales"></div></div>
           <div class="panel"><h3>Discounts &amp; credits</h3><div id="discountReport"></div></div>
           <div class="panel"><h3>Channel sales</h3><div id="channelReport"></div></div>
+          <div class="panel"><h3>Payment mix</h3><div id="paymentReport"></div></div>
           <div class="panel"><h3>Customers</h3><div id="customerReport"></div></div>
         </div>
       </section>
@@ -1844,6 +1845,12 @@ function orderChannel(o){
 }
 function orderNo(o){var ch=orderChannel(o);return ch.prefix+String(Number(o&&o.id)||0).padStart(3,'0')}
 function orderPaid(o){return !!(o&&!['void','refunded'].includes(String(o.status))&&(o.paidAt||o.paymentStatus==='paid'||((o.payments||[]).length>0)))}
+function orderPayments(o){return (o&&(o.payments&&o.payments.length?o.payments:(o.payment?[o.payment]:[])))||[]}
+function paymentSplit(list){
+  var t={cash:0,digital:0,credit:0,other:0};
+  (list||[]).forEach(function(o){orderPayments(o).forEach(function(p){var a=num(p.amount);if(p.type==='cash')t.cash+=a;else if(p.type==='card'||p.type==='digital')t.digital+=a;else if(p.type==='credit')t.credit+=a;else t.other+=a})});
+  return t;
+}
 function orderStatus(o){
   if(o&&o.status)return o.status;
   if(o&&o.paidAt)return 'preparing';
@@ -2077,6 +2084,14 @@ function renderReports(){
     var x=byChan[k]||{label:{counter:'Over the counter',table:'Table',partner:'Partner shop'}[k],n:0,amt:0};
     return '<div class="tot-row"><span>'+esc(x.label)+(x.n?' <span class="muted">· '+x.n+'</span>':'')+'</span><span>'+money(x.amt)+'</span></div>';
   }).join('');
+  var pm=paymentSplit(list);
+  var payRows='<div class="tot-row"><span>Cash</span><span>'+money(pm.cash)+'</span></div>'+
+    '<div class="tot-row"><span>Digital / card</span><span>'+money(pm.digital)+'</span></div>';
+  if(pm.credit)payRows+='<div class="tot-row"><span>Credit (unpaid)</span><span>'+money(pm.credit)+'</span></div>';
+  if(pm.other)payRows+='<div class="tot-row"><span>Other</span><span>'+money(pm.other)+'</span></div>';
+  var gap=num(total)-(pm.cash+pm.digital+pm.credit+pm.other);
+  if(gap>0.5)payRows+='<div class="tot-row"><span>No payment record</span><span>'+money(gap)+'</span></div>';
+  $('paymentReport').innerHTML=payRows;
   var discounts=list.reduce(function(s,o){return s+num(o.discount||0)},0);
   $('discountReport').innerHTML='<div class="tot-row"><span>Discounts given</span><span>'+money(discounts)+'</span></div>'+
     '<div class="tot-row"><span>Credit sales</span><span>'+money(list.filter(function(o){return (o.payments||[]).some(function(p){return p.type==='credit'})}).reduce(function(s,o){return s+num(o.total)},0))+'</span></div>'+
@@ -2087,17 +2102,19 @@ function renderReports(){
 function deviceId(){var k='qookie.device.id',v='';try{v=localStorage.getItem(k)||''}catch(e){}if(!v){v='dev-'+Math.random().toString(36).slice(2,8);try{localStorage.setItem(k,v)}catch(e){}}return v}
 function deviceLabel(){var s='';try{s=localStorage.getItem('qookie.device.label')||''}catch(e){}if(!s){var u=navigator.userAgent||'';s=/iPad/i.test(u)||(/Macintosh/i.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone|iPod/i.test(u)?'iPhone':/Android/i.test(u)?'Android device':'Browser';try{localStorage.setItem('qookie.device.label',s)}catch(e){}}return s}
 function activeSession(){return (state.cashSessions||[]).find(function(s){return !s.closedAt})||null}
+function sessionPayments(s){
+  var opened=new Date(s.openedAt||0).getTime(),t={cash:0,digital:0,credit:0,other:0};
+  state.orders.forEach(function(o){
+    if(['void','refunded'].indexOf(orderStatus(o))>-1)return;
+    if(o.sessionId&&o.sessionId!==s.id)return;
+    var at=new Date(o.paidAt||o.ts||0).getTime();
+    if(opened&&at&&at<opened)return;
+    orderPayments(o).forEach(function(p){var a=num(p.amount);if(p.type==='cash')t.cash+=a;else if(p.type==='card'||p.type==='digital')t.digital+=a;else if(p.type==='credit')t.credit+=a;else t.other+=a});
+  });
+  return t;
+}
 function expectedCash(s){
-  var opened=new Date(s.openedAt||0).getTime();
-  var sales=state.orders.filter(function(o){
-    if(['void','refunded'].indexOf(orderStatus(o))>-1)return false;
-    if(o.sessionId&&o.sessionId!==s.id)return false;
-    var t=new Date(o.paidAt||o.ts||0).getTime();
-    if(opened&&t&&t<opened)return false;
-    return (o.payments||[]).some(function(p){return p.type==='cash'});
-  }).reduce(function(total,o){
-    return total+(o.payments||[]).filter(function(p){return p.type==='cash'}).reduce(function(a,p){return a+num(p.amount)},0);
-  },0);
+  var sales=sessionPayments(s).cash;
   return num(num(s.startingCash)+(s.cashIn||[]).reduce(function(a,x){return a+num(x.amount)},0)-(s.cashOut||[]).reduce(function(a,x){return a+num(x.amount)},0)+sales);
 }
 function renderCash(){
@@ -2107,12 +2124,13 @@ function renderCash(){
     $('cashSessionCard').innerHTML='<div class="panel cash-panel"><h3>Start shift</h3><p class="tiny" style="margin:0 0 10px">Before taking cash orders, open a shift and enter the starting cash in the drawer.</p><div class="cash-row"><input id="startCash" type="number" min="0" step="0.25" value="0" placeholder="Starting cash"><button class="btn primary" id="startSessionBtn" type="button">Open drawer</button></div></div>';
     return;
   }
-  var exp=expectedCash(s),inn=(s.cashIn||[]).reduce(function(a,x){return a+num(x.amount)},0),out=(s.cashOut||[]).reduce(function(a,x){return a+num(x.amount)},0);
+  var exp=expectedCash(s),inn=(s.cashIn||[]).reduce(function(a,x){return a+num(x.amount)},0),out=(s.cashOut||[]).reduce(function(a,x){return a+num(x.amount)},0),sp=sessionPayments(s);
   $('cashSessionCard').innerHTML='<div class="panel cash-panel">'+
-    '<div class="cash-stats"><div><span>Opening</span><b>'+money(s.startingCash)+'</b></div><div><span>In</span><b>'+money(inn)+'</b></div><div><span>Out</span><b>'+money(out)+'</b></div><div><span>Expected</span><b>'+money(exp)+'</b></div></div>'+
-    '<p class="tiny" style="margin:0 0 10px">Expected = Opening + Cash in - Cash out + Cash sales.</p>'+
+    '<div class="cash-stats"><div><span>Opening</span><b>'+money(s.startingCash)+'</b></div><div><span>Cash sales</span><b>'+money(sp.cash)+'</b></div><div><span>Digital</span><b>'+money(sp.digital)+'</b></div><div><span>In</span><b>'+money(inn)+'</b></div><div><span>Out</span><b>'+money(out)+'</b></div><div><span>Expected cash</span><b>'+money(exp)+'</b></div></div>'+
+    '<p class="tiny" style="margin:0 0 10px">Expected cash = Opening + Cash in − Cash out + Cash sales. Hiwalay ang digital payments at hindi kasama sa drawer.</p>'+
     '<div class="cash-row"><input id="cashAmt" type="number" min="0" step="0.25" placeholder="Amount"><input id="cashReason" placeholder="Reason"><button class="btn" id="cashInBtn" type="button">Cash in</button><button class="btn" id="cashOutBtn" type="button">Cash out</button></div>'+
     '<div class="cash-log">'+(s.cashIn.concat(s.cashOut).slice(-4).map(function(x){return '<span>'+new Date(x.ts).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})+' '+esc(x.type)+' '+money(x.amount)+(x.reason?' · '+esc(x.reason):'')+'</span>'}).join('')||'<span class="muted">No movements</span>')+'</div>'+
+    '<div class="cash-log"><span class="tiny">Digital this shift</span>'+((sp.digital||sp.credit)?'<span>Digital '+money(sp.digital)+(sp.credit?' · Credit '+money(sp.credit):'')+'</span>':'<span class="muted">None</span>')+'</div>'+
     '<div class="cash-log"><span class="tiny">Recent cash sales &amp; change</span>'+(state.orders.filter(function(o){return (o.payments||[]).some(function(p){return p.type==='cash'})}).slice(0,4).map(function(o){var cp=(o.payments||[]).filter(function(p){return p.type==='cash'});return '<span>'+orderNo(o)+' '+money(cp.reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0))+' → change '+money(cp.reduce(function(a,p){return a+num(p.change||0)},0))+'</span>'}).join('')||'<span class="muted">None</span>')+'</div>'+
     '<div class="cash-row"><input id="countedCash" type="number" min="0" step="0.25" placeholder="Counted cash"><button class="btn dark" id="closeSessionBtn" type="button">Close</button></div>'+
     '<p class="tiny" style="margin:8px 0 0">Enter the counted cash, then tap <b>Close</b> to end the shift and print the closing report.</p></div>';
@@ -2133,7 +2151,8 @@ async function closeSession(){
   s.closedAt=new Date().toISOString();s.closedBy=currentUserId;s.closedDevice=deviceLabel();s.countedCash=counted;s.expectedCash=expectedCash(s);s.variance=num(counted-s.expectedCash);
   state.cashUpdatedAt=Date.now();
   audit('cash close',s.id);save();renderCash();
-  printReport('CLOSING REPORT · '+state.shop.name,'<p>Closing: '+s.closedAt+'</p><p>Closed on: '+esc(s.closedDevice)+'</p><p>Opening cash: '+money(s.startingCash)+'</p><p>Expected: '+money(s.expectedCash)+'</p><p>Counted: '+money(counted)+'</p><p><b>Variance: '+money(s.variance)+'</b></p>');
+  var csp=sessionPayments(s);
+  printReport('CLOSING REPORT · '+state.shop.name,'<p>Closing: '+s.closedAt+'</p><p>Closed on: '+esc(s.closedDevice)+'</p><p>Opening cash: '+money(s.startingCash)+'</p><p>Cash sales: '+money(csp.cash)+'</p><p>Digital payments: '+money(csp.digital)+(csp.credit?' · Credit: '+money(csp.credit):'')+'</p><p>Expected cash: '+money(s.expectedCash)+'</p><p>Counted: '+money(counted)+'</p><p><b>Variance: '+money(s.variance)+'</b></p>');
   toast('Shift closed');
 }
 function printArea(html,thermal){
