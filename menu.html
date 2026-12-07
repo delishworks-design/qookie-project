@@ -80,6 +80,18 @@
     background:var(--paper);color:var(--muted);font-size:12px;letter-spacing:.05em;white-space:nowrap;flex:none;font-weight:700;
   }
   .chip.active{background:var(--tan);border-color:var(--tan);color:var(--paper);font-weight:700}
+  .feat-wrap{display:grid;gap:14px;margin:0 0 16px}
+  .feat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+  .feat-head h3{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .feat-head button{border:0;background:none;color:var(--tan);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 0}
+  .feat-rail{display:flex;gap:8px;overflow-x:auto;padding:1px 1px 5px;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .feat-rail::-webkit-scrollbar{display:none}
+  .feat-item{flex:0 0 128px;scroll-snap-align:start;display:grid;gap:5px;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:13px;padding:7px}
+  .feat-item img{width:100%;height:66px;object-fit:cover;border-radius:8px;background:var(--cream);display:block}
+  .feat-item .fn{font-size:12px;font-weight:700;line-height:1.15;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .feat-item .fp{font-size:12px;font-weight:800;color:var(--brown-3)}
+  .feat-item.na{opacity:.5}
+  @media(min-width:600px){.feat-item{flex-basis:156px}.feat-item img{height:84px}}
   .grid{display:flex;flex-direction:column;gap:16px}
   .card{
     border:1px solid var(--line);border-radius:18px;overflow:hidden;
@@ -330,6 +342,8 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <input id="searchInput" type="search" placeholder="Search coffee, frappe, or pastries" autocomplete="off">
     </label>
+
+    <div class="feat-wrap" id="featWrap" hidden></div>
 
     <div class="chips" id="catChips">
       <button class="chip active" type="button" data-cat="coffee" aria-pressed="true">Coffee</button>
@@ -993,6 +1007,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       html+=items.map(cardHTML).join('');
     });
     $('grid').innerHTML=html;
+    renderFeatured();
   }
 
   function openDetail(id){
@@ -1044,13 +1059,40 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     toast(p.name+(variant?' · '+variant:'')+' added');
   }
 
-  $('catChips').addEventListener('click',function(e){
-    var b=e.target.closest('.chip');if(!b)return;
-    activeCat=b.dataset.cat;
-    document.querySelectorAll('.chip').forEach(function(x){
-      var on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));
+  function setActiveCat(cat){
+    activeCat=cat;
+    document.querySelectorAll('#catChips .chip').forEach(function(x){
+      var on=x.dataset.cat===cat;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));
     });
     renderMenu();
+  }
+  $('catChips').addEventListener('click',function(e){
+    var b=e.target.closest('.chip');if(!b)return;
+    setActiveCat(b.dataset.cat);
+  });
+  function featCard(p){
+    var na=!drinkAvail(p);
+    return '<button class="feat-item'+(na?' na':'')+'" type="button" data-open="'+esc(p.id)+'">'+
+      '<img src="'+heroFor(p)+'" alt="" loading="lazy">'+
+      '<span class="fn">'+esc(p.name)+'</span>'+
+      '<span class="fp">'+money(p.price)+(p.iced!=null?'+':'')+'</span></button>';
+  }
+  function featBlock(title,cat,items){
+    return '<div class="feat-block"><div class="feat-head"><h3>'+esc(title)+'</h3><button type="button" data-feat-cat="'+cat+'">See all</button></div><div class="feat-rail">'+items.map(featCard).join('')+'</div></div>';
+  }
+  var _featKey='';
+  function renderFeatured(){
+    var w=$('featWrap');if(!w)return;
+    var best=products.filter(function(p){return p.cat==='bestseller'}),bark=products.filter(function(p){return p.cat==='barkada'});
+    var key=JSON.stringify([best.map(function(p){return [p.id,p.price,p.iced,drinkAvail(p)]}),bark.map(function(p){return [p.id,p.price,p.iced,drinkAvail(p)]})]);
+    if(key===_featKey)return;_featKey=key;
+    var html=(best.length?featBlock('Best Sellers','bestseller',best):'')+(bark.length?featBlock('Barkada Meals','barkada',bark):'');
+    w.innerHTML=html;w.hidden=!html;
+  }
+  $('featWrap').addEventListener('click',function(e){
+    var c=e.target.closest('[data-feat-cat]');
+    if(c){setActiveCat(c.dataset.featCat);var ch=$('catChips');if(ch&&ch.scrollIntoView)ch.scrollIntoView({behavior:'smooth',block:'start'});return}
+    var it=e.target.closest('[data-open]');if(it)openDetail(it.dataset.open);
   });
   $('searchInput').addEventListener('input',function(e){searchTerm=e.target.value.trim();renderMenu()});
   $('grid').addEventListener('click',function(e){
