@@ -360,6 +360,7 @@
 
     </div>
 
+    <div id="featPage" hidden></div>
     <div class="grid" id="grid"></div>
 
     <div class="social-card">
@@ -377,11 +378,6 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>Features
       </button>
     </nav>
-  </section>
-
-  <section id="features" class="view" hidden>
-    <h1 class="feat-title">Features</h1>
-    <div id="featPage"></div>
   </section>
 
   <section id="ticket" class="view" hidden>
@@ -709,7 +705,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   function repoName(){return getLs(REPO_KEY)||REPO_DEFAULT}
   function rawUrl(){return 'https://raw.githubusercontent.com/'+repoName()+'/main/data.json?t='+Date.now()}
 
-  var products=[],photos=[],inventory={},activeCat='coffee',searchTerm='',cart=[],checkoutStep=1,orderMode=null,payMethod='counter';
+  var products=[],photos=[],inventory={},activeCat='coffee',menuTab='menu',searchTerm='',cart=[],checkoutStep=1,orderMode=null,payMethod='counter';
   var tableNo='', TABLE_TTL=2*60*60*1000, tableTs=0, tableRenewOn=false;
   var establishment='', urlEstablishment='', shopInfo=null, partnerShops=[], lastShopSig='';
   try{
@@ -860,12 +856,11 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   }
   function toast(msg,ms){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.hidden=true},ms||2200)}
   function showView(name){
-    ['loading','error','menu','features','ticket'].forEach(function(v){$(v).hidden=(v!==name)});
+    ['loading','error','menu','ticket'].forEach(function(v){$(v).hidden=(v!==name)});
     $('cartbar').hidden=(name!=='menu')||cart.length===0;
     if(name==='menu')renderMenu();
-    if(name==='features')renderFeatures();
     if(name==='ticket')renderTicket();
-    document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.id===(name==='features'?'navFeatures':'navMenu'))});
+    document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',name==='menu'&&b.id===(menuTab==='features'?'navFeatures':'navMenu'))});
   }
 
   function apiGet(){
@@ -999,6 +994,8 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       '</div></div>';
   }
   function renderMenu(){
+    if(menuTab==='features'){$('grid').hidden=true;$('featPage').hidden=false;renderFeatures();return}
+    $('grid').hidden=false;$('featPage').hidden=true;
     var q=searchTerm.toLowerCase();
     var list=products.filter(function(p){
       return inCat(p)&&(!q||String(p.name).toLowerCase().indexOf(q)>-1||String(p.desc||'').toLowerCase().indexOf(q)>-1);
@@ -1065,7 +1062,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   }
 
   function setActiveCat(cat){
-    activeCat=cat;
+    activeCat=cat;menuTab='menu';
     document.querySelectorAll('#catChips .chip').forEach(function(x){
       var on=x.dataset.cat===cat;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));
     });
@@ -1098,7 +1095,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     var c=e.target.closest('[data-feat-cat]');
     if(c){setActiveCat(c.dataset.featCat);showView('menu')}
   });
-  $('searchInput').addEventListener('input',function(e){searchTerm=e.target.value.trim();renderMenu()});
+  $('searchInput').addEventListener('input',function(e){menuTab='menu';searchTerm=e.target.value.trim();renderMenu()});
   $('grid').addEventListener('click',function(e){
     if(e.target.closest('.card-add')){e.stopPropagation();addItem(e.target.closest('.card-add').dataset.add,null,1);return}
     var card=e.target.closest('.card');
@@ -1513,8 +1510,8 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   $('ticketBack').addEventListener('click',function(){showView('menu');renderCartBar()});
   $('emptyBrowse').addEventListener('click',function(){showView('menu');renderCartBar()});
   $('bellBtn').addEventListener('click',function(){showView('ticket');poll();pollStatuses()});
-  $('navMenu').addEventListener('click',function(){showView('menu');renderCartBar()});
-  $('navFeatures').addEventListener('click',function(){showView('features')});
+  $('navMenu').addEventListener('click',function(){menuTab='menu';showView('menu');renderCartBar()});
+  $('navFeatures').addEventListener('click',function(){menuTab='features';showView('menu')});
 
   var onboardIds=['spanish-latte','biscoff-latte','salted-caramel-latte','blueberry-cheesecake','biscoff-drip','cinnamon-sunday'];
   var onboardIdx=0,onboardTimer=null,onboardCur=$('onboardImg'),onboardNext=$('onboardImgNext'),onboardBusy=false,onboardPending=null;
