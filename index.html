@@ -1107,7 +1107,7 @@ var CATALOG=[
 var PASTRY_CATS=['cookies','cheesecake','cakes','cinnamon','minicookies'];
 var CAT_NAMES={coffee:'Coffee',noncoffee:'Non-Coffee',bestseller:'Best Seller',frappe:'Frappe',refresher:'Refresher',milktea:'Milktea',barkada:'Barkada Meals',cookies:'Cookies',minicookies:'Small Bite Cookie',cheesecake:'Cheesecake',cakes:'Cakes',cinnamon:'Cinnamon Roll',snacks:'Snacks'};
 var DEFAULTS={
-  products:[],orders:[],deleted:[],photos:[],seq:1,updatedAt:0,
+  products:[],orders:[],deleted:[],photos:[],trash:{products:[],customers:[],tickets:[]},seq:1,updatedAt:0,
   categories:Object.keys(CAT_NAMES).map(function(k){return {id:k,name:CAT_NAMES[k]}}),
   customers:[],tickets:[],cashSessions:[],stockLogs:[],audit:[],inventory:{},shopping:{},shoppingQty:{},inventoryUpdatedAt:0,productsUpdatedAt:0,customersUpdatedAt:0,usersUpdatedAt:0,settingsUpdatedAt:0,ticketsUpdatedAt:0,auditUpdatedAt:0,shopUpdatedAt:0,authUpdatedAt:0,session:null,cashUpdatedAt:0,
   users:[{id:'u-admin',name:'Owner',login:'Kapetidadmin',pass:'Kapetidadmin123',role:'admin',active:true}],
@@ -1337,6 +1337,13 @@ function normalize(p){
   s.photos=(Array.isArray(p.photos)?p.photos:[]).filter(function(x){return x&&x.id&&typeof x.data==='string'&&x.data.indexOf('data:image/')===0}).map(function(x){return {id:String(x.id),name:String(x.name||'Photo').slice(0,80),data:String(x.data)}});
   ['categories','customers','tickets','cashSessions','stockLogs','audit','users'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=clone(d[k])});
   if(!s.users.length)s.users=clone(d.users);
+  var tr=p.trash&&typeof p.trash==='object'?p.trash:{};
+  s.trash={};
+  ['products','customers','tickets'].forEach(function(k){
+    s.trash[k]=Array.isArray(tr[k])?tr[k].map(String):[];
+    var dead={};s.trash[k].forEach(function(id){dead[id]=1});
+    s[k]=(s[k]||[]).filter(function(x){return !dead[String(x.id)]});
+  });
   s.shop=Object.assign({},d.shop,s.shop||{});
   s.settings=Object.assign({voidCode:'Kapetidadmin123'},d.settings,s.settings||{});
   if(!s.settings.voidCode)s.settings.voidCode='Kapetidadmin123';
@@ -1414,7 +1421,7 @@ function mergeOrders(localOrders,remoteOrders,localDeleted,remoteDeleted){
   });
   return {orders:[...map.values()].sort(sortTime),deleted:[...deleted]};
 }
-var stateSignature=function(){return JSON.stringify({updatedAt:state.updatedAt,orders:state.orders.map(function(o){return o.uid}).sort(),deleted:state.deleted.slice().sort(),sec:REMOTE_SECTIONS.map(function(x){return state[x.stamp]||0})})};
+var stateSignature=function(){return JSON.stringify({updatedAt:state.updatedAt,orders:state.orders.map(function(o){return o.uid}).sort(),deleted:state.deleted.slice().sort(),trash:['products','customers','tickets'].map(function(k){return ((state.trash||{})[k]||[]).slice().sort()}),sec:REMOTE_SECTIONS.map(function(x){return state[x.stamp]||0})})};
 var lastSyncedSignature='';
 var REMOTE_SECTIONS=[
   {stamp:'productsUpdatedAt',kind:'products'},
@@ -1428,6 +1435,44 @@ var REMOTE_SECTIONS=[
   {stamp:'cashUpdatedAt',keys:['cashSessions'],after:'cash'},
   {stamp:'authUpdatedAt',keys:['session'],after:'auth'}
 ];
+function mergeArrays(a,b){
+  if(!Array.isArray(a)&&!Array.isArray(b))return null;
+  var out=[],seen={};
+  (a||[]).concat(b||[]).forEach(function(x){var k=JSON.stringify(x);if(!seen[k]){seen[k]=1;out.push(x)}});
+  out.sort(function(x,y){return String(x.ts||'').localeCompare(String(y.ts||''))});
+  return out;
+}
+function mergeRecordList(a,b,preferB,dead,fields){
+  var dset={};(dead||[]).forEach(function(id){dset[String(id)]=1});
+  var map=new Map();
+  (a||[]).forEach(function(x){var k=x&&x.id!=null?String(x.id):'';if(k&&!dset[k])map.set(k,x)});
+  (b||[]).forEach(function(x){
+    var k=x&&x.id!=null?String(x.id):'';if(!k||dset[k])return;
+    var cur=map.get(k);
+    if(!cur){map.set(k,x);return}
+    var cu=Number(cur.updatedAt)||0,bu=Number(x.updatedAt)||0;
+    var pick=cu>bu?cur:(cu<bu?x:(preferB?x:cur));
+    var m=clone(pick);
+    (fields||[]).forEach(function(f){var arr=mergeArrays(cur[f],x[f]);if(arr)m[f]=arr});
+    map.set(k,m);
+  });
+  return Array.from(map.values());
+}
+function mergeTrash(a,b){
+  var out={};
+  ['products','customers','tickets'].forEach(function(k){
+    var seen={},arr=[];
+    [].concat((a&&a[k])||[],(b&&b[k])||[]).forEach(function(id){var x=String(id);if(!seen[x]){seen[x]=1;arr.push(x)}});
+    out[k]=arr;
+  });
+  return out;
+}
+function addTrash(kind,id){
+  if(id==null)return;
+  state.trash=state.trash||{products:[],customers:[],tickets:[]};
+  state.trash[kind]=state.trash[kind]||[];
+  var k=String(id);if(state.trash[kind].indexOf(k)<0)state.trash[kind].push(k);
+}
 function unionLogs(a,b,cap){
   var out=[],seen={};
   (a||[]).concat(b||[]).forEach(function(x){var k=JSON.stringify(x);if(!seen[k]){seen[k]=1;out.push(x)}});
@@ -1454,6 +1499,9 @@ function applyRemote(remote,render){
     state.orders=merged.orders;state.deleted=merged.deleted;
   }
   state.seq=Math.max(localSeq,(remoteState&&Number(remoteState.seq))||0);
+  var recLocal={products:state.products,customers:state.customers,users:state.users,tickets:state.tickets};
+  var stampLocal={};REMOTE_SECTIONS.forEach(function(x){stampLocal[x.stamp]=Number(state[x.stamp])||0});
+  state.trash=mergeTrash(state.trash,remoteState&&remoteState.trash);
   if(remoteState){
     REMOTE_SECTIONS.forEach(function(sec){
       var has=false;
@@ -1490,6 +1538,12 @@ function applyRemote(remote,render){
     });
     if(Array.isArray(remoteState.audit))state.audit=unionLogs(state.audit,remoteState.audit,800);
     if(Array.isArray(remoteState.stockLogs))state.stockLogs=unionLogs(state.stockLogs,remoteState.stockLogs,500);
+    function pref(st){return Number((remoteState||{})[st]||0)>=Number(stampLocal[st]||0)}
+    state.products=mergeRecordList(recLocal.products,remoteState.products,pref('productsUpdatedAt'),state.trash.products,['history']);
+    state.customers=mergeRecordList(recLocal.customers,remoteState.customers,pref('customersUpdatedAt'),state.trash.customers,['ledger']);
+    state.users=mergeRecordList(recLocal.users,remoteState.users,pref('usersUpdatedAt'),[],[]);
+    state.tickets=mergeRecordList(recLocal.tickets,remoteState.tickets,pref('ticketsUpdatedAt'),state.trash.tickets,[]);
+    if(!state.users.length)state.users=clone(DEFAULTS.users);
     state.updatedAt=Math.max(state.updatedAt||0,remoteTime);
   }
   state.seq=Math.max(state.seq,state.orders.reduce(function(m,o){return Math.max(m,Number(o.id)||0)},0)+1);
@@ -2756,7 +2810,7 @@ on('voidBtn','click',async function(){
   if(!cart.length&&!ticket.id){toast('Nothing to void');return}
   var ok=await requireVoidAuth('Enter void password/code to void this ticket.');
   if(!ok)return;
-  if(ticket.id){state.tickets=state.tickets.filter(function(t){return t.id!==ticket.id})}
+  if(ticket.id){addTrash('tickets',ticket.id);state.tickets=state.tickets.filter(function(t){return t.id!==ticket.id})}
   cart=[];ticket=blankTicket();audit('void draft','');save();renderPOS();toast('Order voided');
 });
 on('voidAuthClose','click',function(){closeVoidAuth(false)});
@@ -2844,7 +2898,7 @@ on('orderList','click',function(e){
   var rec=e.target.closest('[data-recall]'),lock=e.target.closest('[data-lock]'),del=e.target.closest('[data-del-ticket]');
   if(rec){recallTicket(rec.dataset.recall);return}
   if(lock){var t=state.tickets.find(function(x){return String(x.id)===String(lock.dataset.lock)});if(t){t.locked=!t.locked;save();renderOrders()}return}
-  if(del){if(confirm('Delete ticket?')){state.tickets=state.tickets.filter(function(x){return String(x.id)!==String(del.dataset.delTicket)});save();renderOrders()}return}
+  if(del){if(confirm('Delete ticket?')){addTrash('tickets',del.dataset.delTicket);state.tickets=state.tickets.filter(function(x){return String(x.id)!==String(del.dataset.delTicket)});save();renderOrders()}return}
   var row=e.target.closest('.queue-row');if(!row)return;
   var uid=row.dataset.uid,o=state.orders.find(function(x){return String(x.uid)===String(uid)});
   var st=e.target.closest('[data-status]'),pr=e.target.closest('[data-priority]'),det=e.target.closest('[data-detail]'),prt=e.target.closest('[data-print-order]'),pay=e.target.closest('[data-pay]'),vd=e.target.closest('[data-void]'),rf=e.target.closest('[data-refund]'),dis=e.target.closest('[data-dismiss-order]');
@@ -2904,7 +2958,7 @@ on('pPhotoFile','change',function(e){
 on('saveProductBtn','click',saveProductForm);
 on('deleteProductBtn','click',function(){
   var p=state.products.find(function(x){return x.id===editingProduct});if(!p||!confirm('Delete '+p.name+'?'))return;
-  state.products=state.products.filter(function(x){return x.id!==editingProduct});save();renderProducts();renderPOS();closeModal('productOverlay');toast('Product deleted');
+  addTrash('products',editingProduct);state.products=state.products.filter(function(x){return x.id!==editingProduct});save();renderProducts();renderPOS();closeModal('productOverlay');toast('Product deleted');
 });
 on('applyStockBtn','click',function(){
   var p=state.products.find(function(x){return x.id===editingStock});if(!p)return;
@@ -2917,7 +2971,7 @@ on('customerSearch','input',function(){customerFilter=$('customerSearch').value;
 on('saveCustomerBtn','click',saveCustomerForm);
 on('deleteCustomerBtn','click',function(){
   var c=state.customers.find(function(x){return x.id===editingCustomer});if(!c||!confirm('Delete '+c.name+'?'))return;
-  state.customers=state.customers.filter(function(x){return x.id!==editingCustomer});save();renderCustomers();closeModal('customerOverlay');toast('Customer deleted');
+  addTrash('customers',editingCustomer);state.customers=state.customers.filter(function(x){return x.id!==editingCustomer});save();renderCustomers();closeModal('customerOverlay');toast('Customer deleted');
 });
 on('customerLedger','click',function(e){if(e.target.closest('#ledgerAdd'))ledgerMove('credit');if(e.target.closest('#ledgerPay'))ledgerMove('payment')});
 on('reportRange','change',renderReports);
@@ -3032,6 +3086,7 @@ on('restoreFile','change',function(e){
   reader.readAsText(file);
 });
 function clearSales(){
+  (state.tickets||[]).forEach(function(t){addTrash('tickets',t.id)});
   state.orders=[];state.deleted=[];state.tickets=[];state.cashSessions=[];state.stockLogs=[];state.audit=[];
   state.seq=1;state.clearedAt=Date.now();
   cart=[];ticket=blankTicket();
@@ -3112,7 +3167,7 @@ document.addEventListener('click',function(e){
   var nav=t.closest('.nav-btn');if(nav&&nav.dataset.view){setView(nav.dataset.view);navOpen(false);return}
   var rec=t.closest('[data-recall]');if(rec){var tt=state.tickets.find(function(x){return x.id===rec.dataset.recall});if(tt)loadTicket(tt);closeModal('ticketOverlay');return}
   var lk=t.closest('[data-lock]');if(lk){var lt=state.tickets.find(function(x){return x.id===lk.dataset.lock});if(lt){lt.locked=!lt.locked;save();renderTickets();renderTicketList();renderOrders();toast(lt.locked?'Ticket locked':'Ticket unlocked')}return}
-  var delT=t.closest('[data-del-ticket]');if(delT){state.tickets=state.tickets.filter(function(x){return x.id!==delT.dataset.delTicket});save();renderTickets();renderTicketList();renderOrders();return}
+  var delT=t.closest('[data-del-ticket]');if(delT){addTrash('tickets',delT.dataset.delTicket);state.tickets=state.tickets.filter(function(x){return x.id!==delT.dataset.delTicket});save();renderTickets();renderTicketList();renderOrders();return}
   var ep=t.closest('[data-edit-product]');if(ep){openProductForm(state.products.find(function(x){return x.id===ep.dataset.editProduct}));return}
   var sp=t.closest('[data-stock-product]');if(sp){editingStock=sp.dataset.stockProduct;$('stockTitle').textContent='Adjust stock';$('stockDelta').value='';$('stockReason').value='';openModal('stockOverlay');return}
   var dc=t.closest('[data-del-cat]');if(dc){state.categories=state.categories.filter(function(c){return c.id!==dc.dataset.delCat});save();renderProducts();return}
