@@ -70,6 +70,8 @@
   .pos-toolbar{display:flex;gap:8px;margin-bottom:12px}
   #posSearch{flex:1;min-height:46px;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:0 14px;font-size:15px}
   .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
+  #addVariantChips{margin:0;padding:0;gap:8px;overflow:visible}
+  #addVariantChips .chip{min-height:38px;padding:0 18px;font-size:13px}
   #catStrip{position:sticky;top:0;z-index:4;background:var(--bg);padding:4px 0 8px;margin-bottom:8px}
   .chip{flex:0 0 auto;min-height:34px;padding:0 12px;border:1px solid var(--line);background:var(--paper);border-radius:999px;font-size:12px;letter-spacing:.04em;white-space:nowrap}
   .chip.on{background:var(--ink);border-color:var(--ink);color:#FFFDF9}
@@ -842,7 +844,10 @@
   <div class="sheet-head"><h2 id="addName">Item</h2><button class="close-x" data-close="addOverlay" type="button">×</button></div>
   <div class="big-amount" id="addPrice">₱0</div>
   <div class="form-row"><div><label>Quantity</label><div class="stepper"><button id="addDec" type="button">−</button><span id="addQty">1</span><button id="addInc" type="button">+</button></div></div></div>
-  <div class="form-row" id="addVariantRow"><div><label>Temperature</label><select id="addVariant"><option value="">Default</option><option value="Hot">Hot</option><option value="Iced">Iced</option></select></div></div>
+  <div class="form-row" id="addVariantRow"><div><label>Temperature</label><div class="chips" id="addVariantChips">
+  <button class="chip on" type="button" data-variant="Hot">Hot</button>
+  <button class="chip" type="button" data-variant="Iced">Iced</button>
+</div></div></div>
   <div class="form-row"><div><label>Item note</label><input id="addNote" placeholder="e.g. less sugar"></div></div>
   <div class="form-row"><div><label>Item discount</label><div style="display:flex;gap:6px"><input id="addDisc" type="number" min="0" step="0.25" placeholder="0"><select id="addDiscType" style="width:auto"><option value="pct">%</option><option value="amt">₱</option></select></div></div></div>
   <div class="btn-row"><button class="btn primary" id="addConfirm" type="button" style="flex:1;min-height:48px">Add to order</button></div>
@@ -2632,6 +2637,11 @@ function doLogout(){
 function renderTicketList(){
   $('ticketList').innerHTML=state.tickets.length?state.tickets.map(function(t){return '<div class="queue-row"><div class="rowhead"><b class="serif">'+esc(t.name)+'</b><span class="tag">'+money(t.total||0)+'</span></div><div class="items">'+esc((t.items||[]).map(function(i){return i.name+' × '+i.qty}).join(', '))+'</div><div class="btn-row"><button class="btn sm" data-recall="'+esc(t.id)+'" type="button">Recall</button><button class="btn sm danger" data-del-ticket="'+esc(t.id)+'" type="button">Delete</button></div></div>'}).join(''):'<p class="muted">No open orders.</p>';
 }
+function renderVariantChips(){
+  var box=$('addVariantChips');if(!box)return;
+  var cur=addVariant==='Iced'?'Iced':'Hot';
+  [].forEach.call(box.querySelectorAll('[data-variant]'),function(b){b.classList.toggle('on',b.dataset.variant===cur)});
+}
 function updateAdd(){
   if(!addTarget)return;
   var unit=itemUnit(addTarget,addVariant);
@@ -2639,7 +2649,8 @@ function updateAdd(){
   $('addPrice').textContent=money(unit*addQty);
   $('addQty').textContent=addQty;
   $('addVariantRow').hidden=addTarget.alt==null;
-  $('addVariant').value=addTarget.alt!=null?(addVariant||'Hot'):'';
+  if(addTarget.alt!=null)addVariant=addVariant==='Iced'?'Iced':'Hot';else addVariant='';
+  renderVariantChips();
 }
 function confirmAdd(){
   if(!addTarget)return;
@@ -2659,7 +2670,7 @@ function addFirstMatch(){
 function openAdd(p){
   addTarget=p;addQty=1;
   addVariant=p.alt!=null?'Hot':'';
-  $('addVariant').value=addVariant;$('addNote').value='';$('addDisc').value='';$('addDiscType').value='pct';
+  renderVariantChips();$('addNote').value='';$('addDisc').value='';$('addDiscType').value='pct';
   updateAdd();openModal('addOverlay');
 }
 function on(id,ev,fn){var el=$(id);if(el)el.addEventListener(ev,fn)}
@@ -2694,12 +2705,12 @@ on('cartLines','click',function(e){
   if(act==='inc')cart[i].qty++;
   else if(act==='dec'){if(cart[i].qty<=1){requireVoidAuth('Enter void password/code to remove this item.').then(function(ok){if(!ok)return;cart.splice(i,1);renderPOS();toast('Item removed')});return} cart[i].qty--;}
   else if(act==='del'){requireVoidAuth('Enter void password/code to remove this item.').then(function(ok){if(!ok)return;cart.splice(i,1);renderPOS();toast('Item removed')});return}
-  else if(act==='edit'){addTarget=cart[i];addQty=num(cart[i].qty);addVariant=cart[i].variant||'';$('addVariant').value=addVariant;$('addNote').value=cart[i].note||'';$('addDisc').value=cart[i].discount||'';$('addDiscType').value=cart[i].discountType||'pct';updateAdd();cart.splice(i,1);openModal('addOverlay')}
+  else if(act==='edit'){addTarget=cart[i];addQty=num(cart[i].qty);addVariant=cart[i].variant||'';renderVariantChips();$('addNote').value=cart[i].note||'';$('addDisc').value=cart[i].discount||'';$('addDiscType').value=cart[i].discountType||'pct';updateAdd();cart.splice(i,1);openModal('addOverlay')}
   renderPOS();
 });
 on('addDec','click',function(){if(addQty>1){addQty--;updateAdd()}});
 on('addInc','click',function(){addQty++;updateAdd()});
-on('addVariant','change',function(){addVariant=$('addVariant').value;updateAdd()});
+on('addVariantChips','click',function(e){var b=e.target.closest('[data-variant]');if(!b)return;addVariant=b.dataset.variant;renderVariantChips();updateAdd()});
 on('addConfirm','click',confirmAdd);
 on('discBtn','click',function(){$('discType').value=ticket.discountType;$('discValue').value=ticket.discount||'';openModal('discountOverlay')});
 on('applyDisc','click',function(){ticket.discountType=$('discType').value;ticket.discount=Math.min(100,Math.max(0,num($('discValue').value)));save();closeModal('discountOverlay');renderPOS();renderPayment();toast('Discount applied')});
