@@ -80,18 +80,20 @@
     background:var(--paper);color:var(--muted);font-size:12px;letter-spacing:.05em;white-space:nowrap;flex:none;font-weight:700;
   }
   .chip.active{background:var(--tan);border-color:var(--tan);color:var(--paper);font-weight:700}
-  .feat-wrap{display:grid;gap:14px;margin:0 0 16px}
-  .feat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
-  .feat-head h3{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-  .feat-head button{border:0;background:none;color:var(--tan);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 0}
-  .feat-rail{display:flex;gap:8px;overflow-x:auto;padding:1px 1px 5px;scroll-snap-type:x mandatory;scrollbar-width:none}
-  .feat-rail::-webkit-scrollbar{display:none}
-  .feat-item{flex:0 0 128px;scroll-snap-align:start;display:grid;gap:5px;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:13px;padding:7px}
-  .feat-item img{width:100%;height:66px;object-fit:cover;border-radius:8px;background:var(--cream);display:block}
-  .feat-item .fn{font-size:12px;font-weight:700;line-height:1.15;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .feat-item .fp{font-size:12px;font-weight:800;color:var(--brown-3)}
-  .feat-item.na{opacity:.5}
-  @media(min-width:600px){.feat-item{flex-basis:156px}.feat-item img{height:84px}}
+  .feat-title{margin:0 0 14px;font-size:30px;line-height:1;letter-spacing:-.04em;color:var(--ink)}
+  .poster{border-radius:22px;overflow:hidden;background:var(--paper);border:1px solid var(--line);box-shadow:0 14px 30px rgba(42,27,18,.10);margin-bottom:16px}
+  .poster-media{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;height:148px;background:var(--cream)}
+  .poster-media img{width:100%;height:100%;object-fit:cover;display:block}
+  .poster-media.solo{grid-template-columns:1fr;height:170px}
+  .poster-body{padding:15px 16px 17px}
+  .poster-kicker{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800}
+  .poster-body h2{margin:5px 0 4px;font-size:27px;line-height:1;letter-spacing:-.04em;color:var(--ink)}
+  .poster-sub{font-size:12px;color:var(--muted);font-weight:600;line-height:1.4}
+  .poster-list{margin:11px 0 14px;display:grid;gap:5px}
+  .poster-list div{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:700;color:var(--ink);border-bottom:1px dashed var(--line);padding-bottom:5px}
+  .poster-cta{width:100%;min-height:46px;border:0;border-radius:14px;background:var(--brown);color:var(--paper);font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+  .my-order{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--paper);font-weight:800;color:var(--ink);margin-bottom:16px;font-size:13px}
+  @media(min-width:600px){.poster-media{height:190px}.poster-body h2{font-size:32px}}
   .grid{display:flex;flex-direction:column;gap:16px}
   .card{
     border:1px solid var(--line);border-radius:18px;overflow:hidden;
@@ -343,8 +345,6 @@
       <input id="searchInput" type="search" placeholder="Search coffee, frappe, or pastries" autocomplete="off">
     </label>
 
-    <div class="feat-wrap" id="featWrap" hidden></div>
-
     <div class="chips" id="catChips">
       <button class="chip active" type="button" data-cat="coffee" aria-pressed="true">Coffee</button>
       <button class="chip" type="button" data-cat="noncoffee" aria-pressed="false">Non-Coffee</button>
@@ -373,10 +373,15 @@
       <button id="navMenu" class="on" type="button">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Menu
       </button>
-      <button id="navOrders" type="button">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h14v18l-7-4-7 4z"/></svg>Orders
+      <button id="navFeatures" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>Features
       </button>
     </nav>
+  </section>
+
+  <section id="features" class="view" hidden>
+    <h1 class="feat-title">Features</h1>
+    <div id="featPage"></div>
   </section>
 
   <section id="ticket" class="view" hidden>
@@ -855,11 +860,12 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   }
   function toast(msg,ms){var t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.hidden=true},ms||2200)}
   function showView(name){
-    ['loading','error','menu','ticket'].forEach(function(v){$(v).hidden=(v!==name)});
+    ['loading','error','menu','features','ticket'].forEach(function(v){$(v).hidden=(v!==name)});
     $('cartbar').hidden=(name!=='menu')||cart.length===0;
     if(name==='menu')renderMenu();
+    if(name==='features')renderFeatures();
     if(name==='ticket')renderTicket();
-    document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.id===(name==='ticket'?'navOrders':'navMenu'))});
+    document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.id===(name==='features'?'navFeatures':'navMenu'))});
   }
 
   function apiGet(){
@@ -1007,7 +1013,6 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       html+=items.map(cardHTML).join('');
     });
     $('grid').innerHTML=html;
-    renderFeatured();
   }
 
   function openDetail(id){
@@ -1070,29 +1075,28 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     var b=e.target.closest('.chip');if(!b)return;
     setActiveCat(b.dataset.cat);
   });
-  function featCard(p){
-    var na=!drinkAvail(p);
-    return '<button class="feat-item'+(na?' na':'')+'" type="button" data-open="'+esc(p.id)+'">'+
-      '<img src="'+heroFor(p)+'" alt="" loading="lazy">'+
-      '<span class="fn">'+esc(p.name)+'</span>'+
-      '<span class="fp">'+money(p.price)+(p.iced!=null?'+':'')+'</span></button>';
+  function posterBlock(title,tagline,cat,items){
+    var media=items.slice(0,3).map(function(p){return '<img src="'+heroFor(p)+'" alt="" loading="lazy">'}).join('');
+    var rows=items.slice(0,4).map(function(p){return '<div><span>'+esc(p.name)+'</span><span>'+money(p.price)+'</span></div>'}).join('');
+    return '<article class="poster"><div class="poster-media'+(items.length<3?' solo':'')+'">'+media+'</div><div class="poster-body">'+
+      '<span class="poster-kicker">'+esc(tagline)+'</span><h2>'+esc(title)+'</h2>'+
+      '<p class="poster-sub">Available sa table, walk-in, at partner orders.</p>'+
+      '<div class="poster-list">'+rows+'</div>'+
+      '<button class="poster-cta" type="button" data-feat-cat="'+cat+'">Order '+esc(title)+'</button></div></article>';
   }
-  function featBlock(title,cat,items){
-    return '<div class="feat-block"><div class="feat-head"><h3>'+esc(title)+'</h3><button type="button" data-feat-cat="'+cat+'">See all</button></div><div class="feat-rail">'+items.map(featCard).join('')+'</div></div>';
-  }
-  var _featKey='';
-  function renderFeatured(){
-    var w=$('featWrap');if(!w)return;
+  function renderFeatures(){
+    var page=$('featPage');if(!page)return;
     var best=products.filter(function(p){return p.cat==='bestseller'}),bark=products.filter(function(p){return p.cat==='barkada'});
-    var key=JSON.stringify([best.map(function(p){return [p.id,p.price,p.iced,drinkAvail(p)]}),bark.map(function(p){return [p.id,p.price,p.iced,drinkAvail(p)]})]);
-    if(key===_featKey)return;_featKey=key;
-    var html=(best.length?featBlock('Best Sellers','bestseller',best):'')+(bark.length?featBlock('Barkada Meals','barkada',bark):'');
-    w.innerHTML=html;w.hidden=!html;
+    var html='';
+    if(currentOrder)html+='<button class="my-order" type="button" data-my-order><span>My order · '+pad(currentOrder.id)+'</span><b>'+money(currentOrder.total)+' →</b></button>';
+    if(bark.length)html+=posterBlock('Barkada Meals','Good for sharing · 3–4 pax','barkada',bark);
+    if(best.length)html+=posterBlock('Best Sellers','Customer favorites','bestseller',best);
+    page.innerHTML=html||'<p class="empty">No featured items yet.</p>';
   }
-  $('featWrap').addEventListener('click',function(e){
+  $('featPage').addEventListener('click',function(e){
+    if(e.target.closest('[data-my-order]')){showView('ticket');poll();pollStatuses();return}
     var c=e.target.closest('[data-feat-cat]');
-    if(c){setActiveCat(c.dataset.featCat);var ch=$('catChips');if(ch&&ch.scrollIntoView)ch.scrollIntoView({behavior:'smooth',block:'start'});return}
-    var it=e.target.closest('[data-open]');if(it)openDetail(it.dataset.open);
+    if(c){setActiveCat(c.dataset.featCat);showView('menu')}
   });
   $('searchInput').addEventListener('input',function(e){searchTerm=e.target.value.trim();renderMenu()});
   $('grid').addEventListener('click',function(e){
@@ -1510,7 +1514,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   $('emptyBrowse').addEventListener('click',function(){showView('menu');renderCartBar()});
   $('bellBtn').addEventListener('click',function(){showView('ticket');poll();pollStatuses()});
   $('navMenu').addEventListener('click',function(){showView('menu');renderCartBar()});
-  $('navOrders').addEventListener('click',function(){showView('ticket');poll();pollStatuses()});
+  $('navFeatures').addEventListener('click',function(){showView('features')});
 
   var onboardIds=['spanish-latte','biscoff-latte','salted-caramel-latte','blueberry-cheesecake','biscoff-drip','cinnamon-sunday'];
   var onboardIdx=0,onboardTimer=null,onboardCur=$('onboardImg'),onboardNext=$('onboardImgNext'),onboardBusy=false,onboardPending=null;
