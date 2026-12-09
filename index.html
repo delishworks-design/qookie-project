@@ -76,8 +76,7 @@
   .chip{flex:0 0 auto;min-height:34px;padding:0 12px;border:1px solid var(--line);background:var(--paper);border-radius:999px;font-size:12px;letter-spacing:.04em;white-space:nowrap}
   .chip.on{background:var(--ink);border-color:var(--ink);color:#FFFDF9}
   #ticketTabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
-  .ticket-tab{flex:0 0 auto;padding:7px 11px;border:1px solid var(--line);background:var(--panel);border-radius:8px;font-size:12px}
-  .ticket-tab.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--paper));font-weight:700}
+  #ticketTabs .chip{min-height:30px;padding:0 11px;font-size:11px}
   .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
   .product-tile{position:relative;text-align:left;min-height:134px;padding:10px;border:1px solid var(--line);background:var(--paper);border-radius:12px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
   .product-tile:hover{border-color:var(--accent)}
@@ -269,7 +268,7 @@
     .btn{min-height:50px;padding:0 18px;font-size:13px}
     .btn.sm{min-height:42px;font-size:12px}
     .chip{min-height:42px;padding:0 16px;font-size:14px}
-    .ticket-tab{min-height:42px;padding:8px 14px;font-size:14px}
+    #ticketTabs .chip{min-height:42px;padding:8px 14px;font-size:14px}
     .product-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
     .product-tile{min-height:172px;padding:14px}
     .product-tile img{height:86px}
@@ -311,7 +310,7 @@
     .pos-toolbar{gap:8px;margin-bottom:8px}
     #posSearch{min-height:44px;font-size:15px}
     #ticketTabs{gap:4px;margin-bottom:8px}
-    .ticket-tab{min-height:36px;padding:6px 10px;font-size:12px;border-radius:7px}
+    #ticketTabs .chip{min-height:36px;padding:6px 12px;font-size:12px}
     #catStrip{margin-bottom:6px;padding:2px 0 6px}
     .chip{min-height:36px;padding:0 12px;font-size:12px}
     .product-grid{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:112px;gap:8px;max-height:calc(112px*5 + 8px*4);overflow-y:auto;padding-right:2px}
@@ -531,11 +530,6 @@
   .tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;margin-left:5px;padding:0 4px;border-radius:99px;background:rgba(42,27,18,.1);font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}
   .tab-count:empty{display:none}
   .chip.on .tab-count{background:rgba(255,253,249,.22);color:#FFFDF9}
-  .filter-menu{position:relative;margin:0 0 10px}
-  .filter-btn{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:12px;font-weight:700;cursor:pointer}
-  .filter-btn::-webkit-details-marker{display:none}
-  .filter-list{position:absolute;z-index:30;top:calc(100% + 6px);left:0;display:flex;flex-direction:column;gap:4px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--paper);box-shadow:0 12px 28px rgba(42,27,18,.16)}
-  .filter-list .chip{text-align:left}
   .order-more{margin-top:8px}
   .order-more>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font-size:11px;font-weight:700;color:var(--muted);cursor:pointer}
   .order-more>summary::-webkit-details-marker{display:none}
@@ -745,15 +739,12 @@
           <button class="chip" type="button" data-tab="held">Held <span class="tab-count" id="cnt-held"></span></button>
           <button class="chip" type="button" data-tab="void">Void / refunded <span class="tab-count" id="cnt-void"></span></button>
         </div>
-        <details class="filter-menu" id="channelTabs">
-          <summary class="filter-btn" id="channelLabel">All orders ▾</summary>
-          <div class="filter-list">
-            <button class="chip on" type="button" data-channel="all">All orders</button>
-            <button class="chip" type="button" data-channel="counter">Over the counter</button>
-            <button class="chip" type="button" data-channel="table">Table</button>
-            <button class="chip" type="button" data-channel="partner">Partner shop</button>
-          </div>
-        </details>
+        <div class="chips" id="channelTabs">
+          <button class="chip on" type="button" data-channel="all">All orders</button>
+          <button class="chip" type="button" data-channel="counter">Counter</button>
+          <button class="chip" type="button" data-channel="table">Table</button>
+          <button class="chip" type="button" data-channel="partner">Partner</button>
+        </div>
         <div id="orderList"></div>
       </section>
 
@@ -789,8 +780,12 @@
       </section>
 
       <section id="view-reports" class="view" hidden>
-        <div class="view-head"><h2>Reports</h2><span class="spacer"></span>
-          <select id="reportRange" style="width:auto"><option value="today">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="all">All time</option></select>
+        <div class="view-head"><h2>Reports</h2></div>
+        <div class="chips" id="reportRange">
+          <button class="chip on" type="button" data-range="today">Today</button>
+          <button class="chip" type="button" data-range="7">7 days</button>
+          <button class="chip" type="button" data-range="30">30 days</button>
+          <button class="chip" type="button" data-range="all">All time</button>
         </div>
         <div id="reportCards" class="grid3"></div>
         <div class="grid2" style="margin-top:14px">
@@ -1479,7 +1474,7 @@ function save(){
   scheduleSync();
 }
 var state=load();snapshotSections();
-var cart=[],activeCat='all',activeView='pos',orderTab='incoming',channelFilter='all';
+var cart=[],activeCat='all',activeView='pos',orderTab='incoming',channelFilter='all',reportRange='today';
 var ticket={id:null,name:'',discount:0,discountType:'pct',customerId:'',customer:'',taxOverride:false,taxRate:null,mode:'Dine in',notes:'',sessionId:''};
 var currentUserId='',authed=false;
 var addTarget=null,addQty=1,addVariant='',addDisc=0,addDiscType='pct',addNote='';
@@ -1846,9 +1841,9 @@ function renderTickets(){
   var key=JSON.stringify([ticket.id,open.map(function(t){return [t.id,t.name,t.total,t.locked]})]);
   if(key===_ticketsKey)return;
   _ticketsKey=key;
-  $('ticketTabs').innerHTML='<button class="ticket-tab '+(ticket.id?'':'on')+'" type="button" data-ticket="new">New order</button>'+
-    open.map(function(t){return '<button class="ticket-tab '+(ticket.id===t.id?'on':'')+'" type="button" data-ticket="'+esc(t.id)+'">'+esc(t.name||'Ticket')+' · '+money(t.total||0)+'</button>'}).join('')+
-    '<button class="ticket-tab" type="button" data-act="list-tickets">Open ('+open.length+')</button>';
+  $('ticketTabs').innerHTML='<button class="chip '+(ticket.id?'':'on')+'" type="button" data-ticket="new">New order</button>'+
+    open.map(function(t){return '<button class="chip '+(ticket.id===t.id?'on':'')+'" type="button" data-ticket="'+esc(t.id)+'">'+esc(t.name||'Ticket')+' · '+money(t.total||0)+'</button>'}).join('')+
+    '<button class="chip" type="button" data-act="list-tickets">Open ('+open.length+')</button>';
 }
 function ingLevel(id){var v=state.inventory[id];if(v===false)return 0;if(v===true||v==null)return 3;return Math.max(0,Math.min(3,num(v)))}
 function ingOk(id){return ingLevel(id)>0}
@@ -2026,7 +2021,6 @@ function renderOrders(){
     var n=$('cnt-'+c.dataset.tab);if(n)n.textContent=ordersForTab(c.dataset.tab).length||'';
   });
   $$('#channelTabs .chip').forEach(function(c){c.classList.toggle('on',c.dataset.channel===channelFilter)});
-  var cl=$('channelLabel');if(cl)cl.textContent=({all:'All orders',counter:'Over the counter',table:'Table',partner:'Partner shop'})[channelFilter]+' ▾';
   var list=orderTabList();
   if(!list.length){$('orderList').innerHTML='<p class="muted">Nothing here.</p>';return}
   if(orderTab==='held'){
@@ -2213,7 +2207,7 @@ function renderPicker(){
   $('pickerList').innerHTML=list.map(function(c){return '<button class="btn" style="width:100%;margin-bottom:6px;text-align:left" data-pick="'+esc(c.id)+'" type="button">'+esc(c.name)+(c.phone?' · '+esc(c.phone):'')+' · credit '+money(customerCredit(c))+'</button>'}).join('')||'<p class="muted">No customers yet.</p>';
 }
 function reportOrders(){
-  var r=$('reportRange').value,now=Date.now();
+  var r=reportRange,now=Date.now();
   return state.orders.filter(function(o){
     if(['void','refunded'].indexOf(orderStatus(o))>-1)return false;
     if(r==='all')return true;
@@ -2988,7 +2982,7 @@ on('openDrawerBtn','click',openDrawer);
 on('printReceiptBtn','click',function(){printReceiptDevice(lastReceipt)});
 on('receiptKitchenBtn','click',function(){if(lastReceipt){printKitchenDevice(lastReceipt);toast(pad(lastReceipt.id)+' sent to barista');closeModal('receiptOverlay');}});
 on('orderTabs','click',function(e){var b=e.target.closest('[data-tab]');if(!b)return;orderTab=b.dataset.tab;renderOrders()});
-on('channelTabs','click',function(e){var b=e.target.closest('[data-channel]');if(!b)return;channelFilter=b.dataset.channel;var d=$('channelTabs');if(d)d.open=false;renderOrders()});
+on('channelTabs','click',function(e){var b=e.target.closest('[data-channel]');if(!b)return;channelFilter=b.dataset.channel;renderOrders()});
 on('opMethods','click',function(e){var b=e.target.closest('[data-method]');if(!b)return;payMethod=b.dataset.method;renderOrderPay()});
 on('opTendered','input',renderOrderPay);
 on('opQuick','click',function(e){var b=e.target.closest('[data-opquick]');if(!b)return;$('opTendered').value=num(b.dataset.opquick);renderOrderPay()});
@@ -3079,7 +3073,7 @@ on('deleteCustomerBtn','click',function(){
   addTrash('customers',editingCustomer);state.customers=state.customers.filter(function(x){return x.id!==editingCustomer});save();renderCustomers();closeModal('customerOverlay');toast('Customer deleted');
 });
 on('customerLedger','click',function(e){if(e.target.closest('#ledgerAdd'))ledgerMove('credit');if(e.target.closest('#ledgerPay'))ledgerMove('payment')});
-on('reportRange','change',renderReports);
+on('reportRange','click',function(e){var b=e.target.closest('[data-range]');if(!b)return;reportRange=b.dataset.range;this.querySelectorAll('.chip').forEach(function(x){x.classList.toggle('on',x===b)});renderReports()});
 on('cashSessionCard','click',function(e){
   if(e.target.closest('#startSessionBtn')){
     if(activeSession()){toast('A shift is already open on '+esc(activeSession().device||'another device'));renderCash();return}

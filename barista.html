@@ -24,10 +24,10 @@
   .pill.ghost{background:transparent;border:1px solid rgba(255,255,255,.3)}
   main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:16px;padding:16px;align-items:start;max-width:1400px;margin:0 auto}
   .col{min-width:0}
-  .tabs{display:flex;gap:6px;padding:5px;background:#EBE1D3;border-radius:15px;margin-bottom:14px}
-  .tab{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:0;border-radius:11px;background:transparent;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
-  .tab .cnt{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:rgba(42,27,18,.09);font-size:11px;font-variant-numeric:tabular-nums}
-  .tab.on{background:var(--ink);color:#FFFDF9;box-shadow:0 6px 14px rgba(42,27,18,.18)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .tab{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:12px;font-weight:700;color:var(--muted)}
+  .tab .cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:rgba(42,27,18,.09);font-size:11px;font-variant-numeric:tabular-nums}
+  .tab.on{background:var(--ink);border-color:var(--ink);color:#FFFDF9}
   .tab.on .cnt{background:var(--accent);color:#FFFDF9}
   .order{position:relative;overflow:hidden;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 14px 18px;margin-bottom:12px;box-shadow:0 2px 6px rgba(42,27,18,.04)}
   .order::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--accent)}
@@ -112,7 +112,7 @@
     main{grid-template-columns:minmax(0,1.3fr) minmax(340px,.7fr);gap:20px;padding:20px}
     .rlist{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
     .chips{flex-wrap:wrap;overflow:visible}
-    .tab{min-height:54px;font-size:14px}
+    .tab{min-height:44px;font-size:13px}
     .order{padding:18px 18px 18px 22px;margin-bottom:14px}
     .num{font-size:30px}.it{font-size:17px}.meta{font-size:14px}
     .acts button{min-height:52px;font-size:13px}
@@ -135,7 +135,7 @@
     .pill{min-height:42px;padding:0 18px;font-size:12px}
     main{gap:26px;padding:26px 28px 40px;grid-template-columns:minmax(0,1.25fr) minmax(380px,.75fr)}
     .tabs{margin-bottom:18px}
-    .tab{min-height:58px;font-size:15px}
+    .tab{min-height:46px;font-size:14px}
     .order{padding:22px 22px 22px 26px;margin-bottom:16px}
     .num{font-size:34px}
     .it{font-size:18px}
