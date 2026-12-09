@@ -107,7 +107,8 @@
   .stepper button{width:24px;height:24px;border:0;background:var(--paper);font-size:14px}
   .stepper span{min-width:20px;text-align:center;font-size:12px}
   .cart-actions{display:flex;gap:4px;padding:6px 12px;border-top:1px solid var(--line);flex-wrap:wrap;flex-shrink:0;max-height:28vh;overflow-y:auto}
-  .cart-actions .btn{min-height:32px;padding:0 8px;font-size:10px;letter-spacing:.03em}
+  .cart-actions{gap:8px;padding:8px 12px;max-height:34vh}
+  .cart-actions .btn{min-height:40px;padding:0 10px;font-size:11px;letter-spacing:.02em}
   .cart-totals{padding:8px 12px;border-top:1px solid var(--line);font-size:12px;flex-shrink:0}
   .tot-row{display:flex;justify-content:space-between;padding:2px 0}
   .tot-row.grand{font-size:18px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;padding-top:4px}
@@ -512,10 +513,24 @@
     .sheet{border-radius:18px 18px 0 0}
     .more-grid .btn{min-height:50px;font-size:11px}
   }
+  @font-face{font-family:'Fraunces';src:url('assets/fonts/fraunces-latin.woff2') format('woff2');font-weight:400 800;font-display:swap}
+  :root{--display:'Fraunces',Georgia,serif}
+  .brand b,.topbar h1,.view-head h2,.panel h3,.serif,.pprice,.tot-row.grand,.big-amount,.card-stat b,.sheet h2,.kitchen-alert .ka-top b,.receipt .rh b,.order-top .oid{font-family:var(--display)}
+  .brand b,.topbar h1,.view-head h2,.sheet h2,.panel h3{font-weight:700;letter-spacing:-.035em}
+  .nav-btn svg.ico{width:18px;height:18px;flex:none;opacity:.9}
+  #navFab svg.ico{width:20px;height:20px}
+  .order-card{border-left:4px solid var(--line);border-radius:10px 12px 12px 10px;padding-left:13px}
+  .order-card.order-pending{border-left-color:var(--warn)}
+  .order-card.order-preparing{border-left-color:var(--info)}
+  .order-card.order-ready{border-left-color:var(--ok)}
+  .order-card.order-done{border-left-color:#B9AA96}
+  .order-card.order-void,.order-card.order-refunded{border-left-color:var(--danger)}
+  .order-card .order-top .oid{font-size:27px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+  .order-card .order-top .tag{font-size:10px}
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-09-1046';window.__BUILD=BUILD;
+  var BUILD='v2026-12-09-1140';window.__BUILD=BUILD;
   function toast(msg,ms){try{var t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},ms||2100)}catch(e){}}
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
@@ -613,6 +628,18 @@
 </script>
 </head>
 <body data-view="pos">
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-sell" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-orders" viewBox="0 0 24 24"><path d="M8 4h8a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9 3h6v4H9zM9 12h6M9 16h6"/></symbol>
+  <symbol id="i-stock" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4V8z"/><path d="M4 8l8 4 8-4M12 12v8"/></symbol>
+  <symbol id="i-customers" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v1"/></symbol>
+  <symbol id="i-reports" viewBox="0 0 24 24"><path d="M3 20h18M6 20V11M12 20V5M18 20v-6M6 8l6-4 6 3"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+  <symbol id="i-barista" viewBox="0 0 24 24"><path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V8zM17 9h2a2 2 0 0 1 0 4h-2M8 3v2M12 3v2"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+</svg>
 
 <div id="loginOverlay" class="overlay">
   <div class="sheet">
@@ -630,21 +657,21 @@
 <div id="app" hidden>
   <aside id="navRail">
     <div class="brand"><b>KAPEtid</b><small>Counter POS</small></div>
-    <button class="nav-btn on" type="button" data-view="pos" data-perm="sell"><span class="ico">▤</span>Sell</button>
-    <button class="nav-btn" type="button" data-view="orders" data-perm="orders"><span class="ico">≡</span>Orders</button>
-    <button class="nav-btn" type="button" data-view="stock" data-perm="products"><span class="ico">◉</span>Inventory</button>
-    <button class="nav-btn nav-extra" type="button" data-view="customers" data-perm="customers"><span class="ico">♙</span>Customers</button>
-    <button class="nav-btn nav-extra" type="button" data-view="reports" data-perm="reports"><span class="ico">▧</span>Reports</button>
-    <button class="nav-btn nav-extra" type="button" data-view="cash" data-perm="cash"><span class="ico">₱</span>Cash</button>
-    <button class="nav-btn nav-extra" type="button" data-view="settings" data-perm="settings"><span class="ico">⚙</span>Settings</button>
-    <a class="nav-btn nav-extra" href="barista.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="ico">☕</span>Barista</a>
-    <button class="nav-btn mobile-only" id="mobileMoreBtn" type="button"><span class="ico">⋯</span>More</button>
+    <button class="nav-btn on" type="button" data-view="pos" data-perm="sell"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-sell"/></svg>Sell</button>
+    <button class="nav-btn" type="button" data-view="orders" data-perm="orders"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-orders"/></svg>Orders</button>
+    <button class="nav-btn" type="button" data-view="stock" data-perm="products"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-stock"/></svg>Inventory</button>
+    <button class="nav-btn nav-extra" type="button" data-view="customers" data-perm="customers"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-customers"/></svg>Customers</button>
+    <button class="nav-btn nav-extra" type="button" data-view="reports" data-perm="reports"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-reports"/></svg>Reports</button>
+    <button class="nav-btn nav-extra" type="button" data-view="cash" data-perm="cash"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-cash"/></svg>Cash</button>
+    <button class="nav-btn nav-extra" type="button" data-view="settings" data-perm="settings"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-settings"/></svg>Settings</button>
+    <a class="nav-btn nav-extra" href="barista.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-barista"/></svg>Barista</a>
+    <button class="nav-btn mobile-only" id="mobileMoreBtn" type="button"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><use href="#i-more"/></svg>More</button>
     <div class="rail-foot">
       <button id="logoutBtn" type="button">Log out</button>
     </div>
   </aside>
   <div id="navBackdrop" class="nav-backdrop" hidden></div>
-  <button id="navFab" class="icon-btn" type="button" aria-label="Open menu">☰</button>
+  <button id="navFab" class="icon-btn" type="button" aria-label="Open menu"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><use href="#i-menu"/></svg></button>
   <div class="workspace">
     <header class="topbar" style="display:none">
       <h1 id="shopTitle">KAPEtid</h1>
@@ -689,7 +716,7 @@
               </div>
             </details>
             <div id="cartTotals" class="cart-totals"></div>
-            <div class="charge-wrap"><p class="tiny" style="margin:0 0 6px;color:var(--muted);line-height:1.3;text-align:center">Review order before receiving payment.</p><button id="chargeBtn" type="button">Charge</button></div>
+            <div class="charge-wrap"><button id="chargeBtn" type="button">Charge</button></div>
           </div>
         </div>
       </section>
@@ -809,9 +836,9 @@
           <div class="panel printer-panel"><h3>Printer &amp; drawer</h3>
             <div class="device-status-row"><span class="device-dot off" id="deviceDot"></span><span id="deviceStatus" class="device-status-text">No device connected</span></div>
             <div class="device-grid">
-              <button class="device-btn primary" id="nativeBtConnect" type="button"><span class="device-btn-title">Paired printer</span><span class="device-btn-sub">Android · SPP</span></button>
-              <button class="device-btn" id="btConnect" type="button"><span class="device-btn-title">Bluetooth</span><span class="device-btn-sub">Browser · BLE</span></button>
-              <button class="device-btn" id="serialConnect" type="button"><span class="device-btn-title">USB / Serial</span><span class="device-btn-sub">Desktop cable</span></button>
+              <button class="device-btn primary" id="nativeBtConnect" type="button"><span class="device-btn-title">Paired printer</span></button>
+              <button class="device-btn" id="btConnect" type="button"><span class="device-btn-title">Bluetooth printer</span></button>
+              <button class="device-btn" id="serialConnect" type="button"><span class="device-btn-title">USB printer</span></button>
             </div>
             <div class="device-actions">
               <button class="btn" id="testPrint" type="button">Test print</button>
@@ -831,18 +858,16 @@
             <div class="btn-row"><button class="btn" id="checkUpdateBtn" type="button">Check for updates</button><a class="btn" href="https://github.com/delishworks-design/qookie-project/releases/download/latest-apk/KAPEtid-POS.apk" target="_system" rel="noopener">Download APK</a></div>
             
           </div>
-          <details class="panel" id="advancedDetails" style="grid-column:1/-1"><summary class="tiny" style="cursor:pointer" id="advancedSummary">Advanced — cloud sync &amp; data 🔒</summary>
+          <details class="panel" id="advancedDetails" style="grid-column:1/-1"><summary class="tiny" style="cursor:pointer" id="advancedSummary">Advanced</summary>
             <div class="grid2" style="margin-top:12px">
               <div class="panel"><h3>Cloud sync</h3>
                 <div class="form-row"><div><label>Repository</label><input id="syncRepo" value="delishworks-design/qookie-project-data"></div></div>
                 <div class="form-row"><div><label>GitHub token</label><input id="syncToken" type="password" placeholder="PAT"></div></div>
                 <div class="btn-row"><button class="btn" id="syncConnect" type="button">Connect</button><button class="btn" id="syncNow" type="button">Sync now</button><button class="btn danger" id="syncResync" type="button">Resync cloud</button></div>
-                <p id="syncNote" class="tiny" style="margin-top:10px">Orders sync to GitHub data.json; customer orders arrive through Supabase.</p>
               </div>
               <div class="panel"><h3>Data</h3>
                 <div class="btn-row"><button class="btn" id="backupBtn" type="button">Download backup</button><button class="btn" id="restoreBtn" type="button">Restore backup</button><input id="restoreFile" type="file" accept="application/json" hidden></div>
                 <div class="btn-row" style="margin-top:10px"><button class="btn danger" id="clearTodayBtn" type="button">Clear all sales &amp; reset</button><button class="btn danger" id="resetBtn" type="button">Reset catalog &amp; settings</button></div>
-                <p class="tiny" style="margin-top:12px">Build <span id="buildLabel"></span></p>
               </div>
             </div>
           </details>
@@ -1991,8 +2016,7 @@ function renderOrders(){
     if(o.priority)tags+=' <span class="tag danger">Priority</span>';
     var closed=['void','refunded'].indexOf(st)>-1;
     var unpaid=!closed&&o.source!=='counter'&&!o.paidAt && o.paymentStatus!=='paid';
-    if(closed)tags+=' <span class="tag danger">'+esc(st)+'</span>';
-    else{
+    if(!closed){
       if(o.paymentMethod==='paymongo' && o.paymentStatus!=='paid')tags+=' <span class="tag" style="background:#EFF6FF;color:#1D4ED8">Online</span>';
       if(o.paymentStatus==='paid')tags+=' <span class="tag ok">Paid online</span>';
       else if(unpaid)tags+=' <span class="tag warn">Unpaid</span>';
@@ -2006,7 +2030,7 @@ function renderOrders(){
     var primary=(unpaid?'<button class="btn primary" data-pay="'+esc(o.uid)+'" type="button">Payment</button>':'')+
         (st==='pending'?'<button class="btn dark" data-print-order="'+esc(o.uid)+'" type="button">Kitchen Ticket</button>'+closeBtns:'')+
         (st==='preparing'?'<button class="btn" data-status="ready" type="button">Mark ready</button>'+closeBtns:'');
-    return '<div class="queue-row order-card'+(['void','refunded'].includes(st)?' voided':'')+'" data-uid="'+esc(o.uid)+'">'+
+    return '<div class="queue-row order-card order-'+esc(st)+(['void','refunded'].includes(st)?' voided':'')+'" data-uid="'+esc(o.uid)+'">'+
       '<div class="order-top"><b class="oid">'+orderNo(o)+'</b>'+tags+'<span class="elapsed">'+age+' min</span></div>'+
       '<div class="order-items">'+itemLines+'</div>'+
       (o.notes?'<div class="order-note">'+esc(o.notes)+'</div>':'')+cashLine+
@@ -2717,7 +2741,7 @@ function renderSettings(){
     img.src=src;img.style.display=src?'block':'none';
   });
   updateDeviceStatus();
-  $('buildLabel').textContent=window.__BUILD||'';
+  var bl=$('buildLabel');if(bl)bl.textContent=window.__BUILD||'';
 
   $('shopTitle').textContent=sh.name||'KAPEtid';
   $('userList').innerHTML=state.users.map(function(u){return '<div class="tot-row"><span>'+esc(u.name)+' <span class="tiny">'+esc(u.login)+' · '+esc(u.role)+'</span></span><span><button class="btn sm" data-user-role="'+esc(u.id)+'" type="button">Role</button></span></div>'}).join('');

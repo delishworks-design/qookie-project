@@ -294,10 +294,23 @@
     .plate{height:170px}
   }
   @media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+  @font-face{font-family:'Fraunces';src:url('assets/fonts/fraunces-latin.woff2') format('woff2');font-weight:400 800;font-display:swap}
+  :root{--display:'Fraunces',Georgia,serif}
+  .place b,.feat-title,.poster-body h2,.card-name,.card-meta b,.cartbar .c-sum b,.sheet-title,.sheet-foot b,.detail-meta .price,.group-h,.onboard-title,.ticket-top h2,.t-num,.t-total .amt,.ticket-empty h3,.lede{font-family:var(--display)}
+  .feat-title,.poster-body h2,.t-num,.sheet-foot b{font-weight:700;letter-spacing:-.045em}
+  .track{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 0;padding:0}
+  .track-step{position:relative;padding-top:17px;text-align:center;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:800}
+  .track-step::before{content:"";position:absolute;top:3px;left:50%;transform:translateX(-50%);width:9px;height:9px;border-radius:50%;background:var(--line);box-shadow:0 0 0 3px var(--paper)}
+  .track-step::after{content:"";position:absolute;top:7px;left:50%;width:100%;height:2px;background:var(--line)}
+  .track-step:last-child::after{display:none}
+  .track-step.on{color:var(--brown)}
+  .track-step.on::before{background:var(--tan)}
+  .track-step.done::before{background:var(--ok)}
+  .track-hint{margin:9px 0 0;text-align:center;font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--muted)}
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-09-1046';window.__BUILD=BUILD;
+  var BUILD='v2026-12-09-1140';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -402,7 +415,8 @@
         <div class="t-status" id="tStatus">IN THE QUEUE</div>
         <div class="stamp" id="readyStamp" hidden>READY</div>
       </div>
-      <p class="keep-open" id="keepOpen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Keep this tab open to receive your order updates and the READY alert.</span></p>
+      <div class="track" id="track"><span class="track-step">Placed</span><span class="track-step">Preparing</span><span class="track-step">Ready</span></div>
+      <p class="track-hint" id="trackHint">Keep this tab open for alerts</p>
       <p class="note" id="tWho">—</p>
       <div class="t-lines" id="tLines"></div>
       <p class="t-note" id="tNotes" hidden></p>
@@ -1360,7 +1374,8 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     $('tStatus').textContent=(o.status==='preparing'?'PREPARING':(o.status==='ready'?(isDel?'READY FOR DELIVERY':(o.table?'READY TO SERVE':'READY FOR PICKUP')):(done?'DONE':'IN THE QUEUE'))) + payMsg;
     $('tStatus').classList.toggle('is-ready',o.status==='ready'||done);
     $('readyStamp').hidden=!done;
-    var ko=$('keepOpen');if(ko)ko.hidden=done;
+    var tr=$('track');if(tr){var step=(o.status==='done'||o.status==='ready')?2:(o.status==='preparing'?1:0);for(var i=0;i<tr.children.length;i++){tr.children[i].classList.toggle('on',i<=step);tr.children[i].classList.toggle('done',i<step||done)}}
+    var th=$('trackHint');if(th)th.hidden=done;
     var ab=$('againBtn');if(ab)ab.textContent=canAddon()?'Add more items':'Order again';
     $('tLines').innerHTML=(o.items||[]).map(function(it){
       var unit=it.unit!=null?it.unit:(num(it.price)+(it.size===16?SIZE_EXTRA:0));
