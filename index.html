@@ -515,7 +515,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-07-1505';window.__BUILD=BUILD;
+  var BUILD='v2026-12-09-1046';window.__BUILD=BUILD;
   function toast(msg,ms){try{var t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},ms||2100)}catch(e){}}
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
@@ -1442,7 +1442,7 @@ var editingProduct=null,editingCustomer=null,editingStock=null,detailOrder=null,
 var productFilter='',productCatFilter='',customerFilter='',lowStockOnly=false;
 try{currentUserId=localStorage.getItem(USER_KEY)||''}catch(e){}
 try{authed=localStorage.getItem(AUTH_KEY)==='1'}catch(e){}
-var syncToken='',syncRepo=REPO_DEFAULT,syncSha=null,syncBusy=false,syncTimer=null;
+var syncToken='',syncRepo=REPO_DEFAULT,syncSha=null,syncBusy=false,syncTimer=null,warnedReadOnly=false;
 try{syncToken=localStorage.getItem(SYNC_TOKEN_KEY)||''}catch(e){}
 try{syncRepo=localStorage.getItem(SYNC_REPO_KEY)||REPO_DEFAULT}catch(e){}
 function setSyncStatus(msg,isError){var el=$('syncStatus');var off=!navigator.onLine;el.textContent=off?'Offline · using cached data':msg;el.classList.toggle('error',!!isError&&!off);el.classList.toggle('offline',off);var mc=$('moreCloudState');if(mc){mc.textContent=syncToken?'Cloud sync connected':'Read-only · no sync token on this device';mc.style.color=syncToken?'':'#B45309'}}
@@ -1531,13 +1531,8 @@ function applyRemote(remote,render){
     state.orders=state.orders.filter(function(o){return new Date(o.ts||0).getTime()>=cut});
     remoteOrders=remoteOrders.filter(function(o){return new Date(o.ts||0).getTime()>=cut});
   }
-  if(!syncToken){
-    var cloudOnly=mergeOrders([],remoteOrders,[],remoteDeleted);
-    state.orders=cloudOnly.orders;state.deleted=cloudOnly.deleted;
-  }else{
-    var merged=mergeOrders(state.orders,remoteOrders,state.deleted,remoteDeleted);
-    state.orders=merged.orders;state.deleted=merged.deleted;
-  }
+  var merged=mergeOrders(state.orders,remoteOrders,state.deleted,remoteDeleted);
+  state.orders=merged.orders;state.deleted=merged.deleted;
   state.seq=Math.max(localSeq,(remoteState&&Number(remoteState.seq))||0);
   var recLocal={products:state.products,customers:state.customers,users:state.users,tickets:state.tickets};
   var stampLocal={};REMOTE_SECTIONS.forEach(function(x){stampLocal[x.stamp]=Number(state[x.stamp])||0});
@@ -1752,6 +1747,7 @@ function rtOnOrder(o,silent){
   else state.seq=Math.max(state.seq,num(c.id)+1);
   state.orders.unshift(c);
   save();
+  if(!syncToken&&!warnedReadOnly&&(c.source==='menu'||c.source==='customer')){warnedReadOnly=true;toast('Read-only: this order is kept on this device only. Add a sync token in Settings to save it to the cloud.',5200)}
   if(c.source==='menu'||c.addonOf)sbBroadcast('order',c);
   if(!silent){renderOrders();renderProducts();showKitchenAlert(c,c.addonOf?'NEW BILL':'NEW ORDER');toast((c.addonOf?'New bill ':'New order ')+orderNo(c));}
   return c;
