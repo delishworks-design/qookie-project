@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Nachos">
+  <rect width="400" height="400" fill="#F6EFE5"/>
+  <ellipse cx="200" cy="318" rx="142" ry="26" fill="#E8DACA"/>
+  <path d="M74 210h252l-30 108H104z" fill="#FFFDF9" stroke="#D8C6AE" stroke-width="5"/>
+  <path d="M74 210h252l-8 28H82z" fill="#E8DACA" opacity=".7"/>
+  <g fill="#E2B65C" stroke="#C99A3F" stroke-width="4" stroke-linejoin="round">
+    <path d="M146 128l54 22-46 34z"/>
+    <path d="M210 118l58 28-58 30z"/>
+    <path d="M118 172l60 18-44 40z"/>
+    <path d="M238 172l54 16-40 42z"/>
+    <path d="M174 194l58 20-50 36z"/>
+    <path d="M132 232l52 14-42 32z"/>
+    <path d="M226 232l52 12-42 32z"/>
+  </g>
+  <g fill="#F2C14E">
+    <path d="M150 158c14-10 30-8 38 2 8 10 24 12 34 4 10-8 26-6 34 6 8 12 2 28-10 34-18 9-42 7-58-2-16-9-30-24-38-44z" opacity=".95"/>
+    <path d="M210 222c12-8 26-6 34 3 8 9 22 11 31 4 9-7 23-5 30 6 7 11 1 25-9 30-16 8-38 6-52-2-14-8-26-21-34-41z" opacity=".9"/>
+  </g>
+  <g>
+    <circle cx="178" cy="176" r="13" fill="#C0392B"/>
+    <circle cx="252" cy="240" r="11" fill="#C0392B"/>
+    <circle cx="200" cy="250" r="12" fill="#C0392B"/>
+    <path d="M158 214c8-6 18-4 22 3 4 7 0 15-8 17-8 2-16-2-18-8-2-6 0-9 4-12z" fill="#5A7A4A"/>
+    <path d="M268 206c7-5 16-3 19 3 3 6 0 13-7 15-7 2-14-1-16-7-2-5 0-8 4-11z" fill="#5A7A4A"/>
+  </g>
+</svg>

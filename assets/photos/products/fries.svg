@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="French fries">
+  <rect width="400" height="400" fill="#F6EFE5"/>
+  <ellipse cx="200" cy="332" rx="126" ry="20" fill="#E8DACA"/>
+  <g fill="#E8B04A" stroke="#D99A2B" stroke-width="4" stroke-linejoin="round">
+    <rect x="150" y="92" width="30" height="150" rx="10" transform="rotate(-12 165 167)"/>
+    <rect x="186" y="72" width="30" height="172" rx="10" transform="rotate(-4 201 158)"/>
+    <rect x="222" y="86" width="30" height="158" rx="10" transform="rotate(8 237 165)"/>
+    <rect x="252" y="112" width="28" height="132" rx="10" transform="rotate(17 266 178)"/>
+    <rect x="132" y="126" width="28" height="118" rx="10" transform="rotate(-22 146 185)"/>
+  </g>
+  <g fill="#F5C765">
+    <rect x="158" y="106" width="12" height="120" rx="6" transform="rotate(-12 164 166)"/>
+    <rect x="194" y="88" width="12" height="140" rx="6" transform="rotate(-4 200 158)"/>
+    <rect x="230" y="100" width="12" height="126" rx="6" transform="rotate(8 236 163)"/>
+    <rect x="258" y="126" width="12" height="104" rx="6" transform="rotate(17 264 178)"/>
+  </g>
+  <path d="M136 196h128l-16 132H152z" fill="#C0392B"/>
+  <path d="M136 196h128l-5 40H141z" fill="#A93226"/>
+  <circle cx="200" cy="262" r="25" fill="#F6EFE5" opacity=".92"/>
+  <path d="M188 262l9 10 17-20" fill="none" stroke="#C0392B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
