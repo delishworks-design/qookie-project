@@ -530,7 +530,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-09-1140';window.__BUILD=BUILD;
+  var BUILD='v2026-12-09-1153';window.__BUILD=BUILD;
   function toast(msg,ms){try{var t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},ms||2100)}catch(e){}}
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
@@ -1375,7 +1375,10 @@ function rtConnect(onOrder){
   rt.onmessage=function(ev){try{
     var m=JSON.parse(ev.data);
     if(m.event==='phx_reply'&&m.ref==='1')rtReady=true;
-    else if(m.event==='broadcast'&&m.payload&&m.payload.event==='order')onOrder(m.payload.payload);
+    else if(m.event==='broadcast'&&m.payload){
+      if(m.payload.event==='order')onOrder(m.payload.payload);
+      else if(m.payload.event==='status')applyRemoteStatus(m.payload.payload);
+    }
   }catch(e){}};
   rt.onclose=function(){rt=null;rtReady=false;setTimeout(function(){rtConnect(onOrder)},4000)};
   rt.onerror=function(){try{rt.close()}catch(e){}};
@@ -1722,6 +1725,8 @@ async function pollQueuedOrders(){
   try{
     var q=await sbQueue();
     if(adoptDocShop(q.doc))save();
+    var sm=q.statuses||{};
+    Object.keys(sm).forEach(function(uid){var v=sm[uid]||{};if(v.status)applyRemoteStatus({uid:uid,status:v.status,statusAt:v.statusAt},true)});
     if(q.orders.length){
       var added=0,lastAdded=null;
       q.orders.forEach(function(o){try{var c=rtOnOrder(o,true);if(c){added++;lastAdded=c}}catch(e){}});
@@ -2054,6 +2059,18 @@ function setOrderStatus(o,st){
   sbBroadcast('status',{uid:o.uid,status:st,statusAt:o.statusAt,order:o});
   sbUpsertOrder(o).catch(function(){return sbSetStatus(o.uid,o.statusAt,st)});
   audit('status '+st,o.uid);renderOrders();toast(orderNo(o)+' → '+st);
+}
+function applyRemoteStatus(p,silent){
+  if(!p||!p.uid||!p.status)return;
+  var o=state.orders.find(function(x){return String(x.uid)===String(p.uid)});
+  if(!o)return;
+  var st=String(p.status),at=p.statusAt||new Date().toISOString(),terminal=['done','void','refunded'];
+  if(o.statusAt&&new Date(at).getTime()<new Date(o.statusAt).getTime())return;
+  if(terminal.indexOf(o.status)>-1&&terminal.indexOf(st)<0)return;
+  if(st==='done'&&o.source!=='counter'&&!o.paidAt){o.paidAt=new Date().toISOString();o.paymentStatus='paid';o.paymentMethod=o.paymentMethod||'cash'}
+  o.status=st;o.statusAt=at;
+  save();renderOrders();
+  if(!silent)toast(orderNo(o)+' → '+st);
 }
 var _productsRenderKey='';
 function renderProducts(){
@@ -2598,15 +2615,18 @@ function confirmOrderPay(){
   var o=detailOrder;if(!o)return;
   o=state.orders.find(function(x){return String(x.uid)===String(o.uid)})||o;detailOrder=o;
   var amount=num(o.total),tendered=num($('opTendered').value)||amount;
-  o.paidAt=new Date().toISOString();
+  o.paidAt=new Date().toISOString();o.paymentStatus='paid';
   o.payment={type:payMethod,amount:amount,tendered:tendered,change:Math.max(0,tendered-amount),by:currentUserId};
   o.payments=[o.payment];
-  o.status='preparing';o.statusAt=new Date().toISOString();
+  var was=String(o.status||'pending'),nowTs=new Date().toISOString();
+  if(was==='pending'||was==='unpaid'){o.status='preparing';o.statusAt=nowTs}
+  else if(was==='ready'){o.status='done';o.statusAt=nowTs}
+  else o.statusAt=nowTs;
   consumeIngredients(o);
   audit('payment '+pad(o.id),payMethod);save();closeModal('orderPayOverlay');
   lastReceipt=o;$('receiptPreview').innerHTML=receiptHtml(o);openModal('receiptOverlay');
   renderAll();
-  sbBroadcast('status',{uid:o.uid,status:'preparing',statusAt:o.statusAt,order:o});
+  sbBroadcast('status',{uid:o.uid,status:o.status,statusAt:o.statusAt,order:o});
   sbBroadcast('order',o);
   sbUpsertOrder(o).catch(function(){});
   if(payMethod==='cash')openDrawer();
