@@ -228,10 +228,10 @@
   .device-advanced summary{padding:10px 12px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none}
   .device-advanced-body{padding:0 12px 12px}
   .update-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-  .update-meta{display:flex;flex-direction:column;gap:2px;min-width:120px}
-  .build-tag{font-size:15px;font-family:var(--display,Georgia,serif);letter-spacing:-.02em}
-  .update-actions{justify-content:flex-end;align-items:center}
-  .update-actions .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center}
+  .update-meta{display:flex;flex-direction:column;gap:4px;min-width:120px;line-height:1.2}
+  .build-tag{font-size:16px;font-family:var(--display,Georgia,serif);letter-spacing:-.02em;line-height:1.2;display:block}
+  .update-actions{justify-content:flex-end;align-items:center;flex-wrap:wrap}
+  .update-actions .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;min-width:140px}
   .cash-panel h3{margin-bottom:4px}
   .cash-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
   .cash-stats > div{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
@@ -875,7 +875,10 @@
           <div class="panel"><h3>App updates</h3>
             <div class="update-row">
               <div class="update-meta"><span class="tiny muted">Current build</span><b id="settingsBuildTag" class="build-tag">—</b></div>
-              <div class="btn-row update-actions" style="margin:0"><button class="btn dark" id="checkUpdateBtn" type="button">Check for updates</button><a class="btn" href="https://github.com/delishworks-design/qookie-project/releases/download/latest-apk/KAPEtid-POS.apk" target="_system" rel="noopener">Download APK</a></div>
+              <div class="btn-row update-actions" style="margin:0">
+                <button class="btn dark" id="checkUpdateBtn" type="button">Check for updates</button>
+                <a class="btn" href="https://github.com/delishworks-design/qookie-project/releases/download/latest-apk/KAPEtid-POS.apk" target="_system" rel="noopener">Download APK</a>
+              </div>
             </div>
           </div>
           <details class="panel" id="advancedDetails" style="grid-column:1/-1"><summary class="tiny" style="cursor:pointer" id="advancedSummary">Advanced</summary>
