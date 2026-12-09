@@ -213,10 +213,10 @@
   .device-dot.off{background:#C59B7A}
   .device-status-text{font-size:12px;color:var(--muted);line-height:1.3}
   .device-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .device-btn{min-height:72px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);text-align:left;display:flex;flex-direction:column;justify-content:center;gap:2px;cursor:pointer}
   .device-btn:hover{background:#FBF7F1}
-  .device-btn.primary{background:#2A1B12;color:#FFFDF9;border-color:#2A1B12}
   .device-btn.primary .device-btn-sub{color:rgba(255,253,249,.7)}
+  .device-btn{min-height:68px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);text-align:left;display:flex;align-items:center;gap:10px;cursor:pointer}
+  .device-btn.primary{background:#2A1B12;color:#FFFDF9;border-color:#2A1B12}
   .device-btn-title{font-size:12px;font-weight:700;letter-spacing:.01em}
   .device-btn-sub{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
   .device-actions{display:flex;gap:8px}
@@ -225,7 +225,20 @@
   .device-advanced{border:1px solid var(--line);border-radius:10px;background:var(--paper)}
   .device-advanced summary{padding:10px 12px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none}
   .device-advanced-body{padding:0 12px 12px}
-  @media(max-width:599px){.device-grid{grid-template-columns:1fr}.device-btn{min-height:58px}}
+  .update-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .update-meta{display:flex;flex-direction:column;gap:2px}
+  .build-tag{font-size:15px;font-family:var(--display,Georgia,serif);letter-spacing:-.02em}
+  .cash-panel h3{margin-bottom:4px}
+  .cash-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+  .cash-stats > div{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+  .cash-stats span{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .cash-stats b{font-size:18px;font-family:var(--display,Georgia,serif);letter-spacing:-.02em}
+  .cash-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin:0 0 10px}
+  .cash-row input{flex:1 1 140px;min-width:0}
+  .cash-row .btn{min-height:44px}
+  .cash-log{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+  .cash-log:first-of-type{margin-top:4px}
+  @media(max-width:599px){.device-grid{grid-template-columns:1fr}.device-btn{min-height:58px}.cash-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.update-row{align-items:flex-start;flex-direction:column}}
 
   .group-h.danger{color:var(--danger)}
   .group-h.warn{color:var(--warn)}
@@ -800,16 +813,6 @@
 
       <section id="view-cash" class="view" hidden>
         <div class="view-head"><h2>Cash management</h2><span class="spacer"></span><span id="cashSessionTag" class="tag"></span></div>
-        <div class="panel" style="margin-bottom:12px">
-          <h3>How to use Cash Management</h3>
-          <ol style="margin:8px 0 0 18px;padding:0;line-height:1.8;font-size:13px">
-            <li><b>Start shift:</b> Enter your starting cash amount, then tap <b>Open drawer</b>.</li>
-            <li><b>Take orders:</b> Go to <b>Sell</b>, add items to the cart, tap <b>Charge</b>, and complete the payment.</li>
-            <li><b>Record cash movements:</b> Use <b>Cash in</b> for money added to the drawer, or <b>Cash out</b> for money removed. Enter the amount and reason.</li>
-            <li><b>Check expected cash:</b> Expected cash = Opening cash + Cash in - Cash out + Cash sales.</li>
-            <li><b>Close shift:</b> Count the cash in the drawer, enter it in <b>Counted cash</b>, then tap <b>Close</b> to close the shift and print the closing report.</li>
-          </ol>
-        </div>
         <div id="cashSessionCard"></div>
       </section>
 
@@ -846,11 +849,11 @@
             <button class="btn dark" id="savePaymentBtn" type="button">Save payment details</button>
           </div>
           <div class="panel printer-panel"><h3>Printer &amp; drawer</h3>
-            <div class="device-status-row"><span class="device-dot off" id="deviceDot"></span><span id="deviceStatus" class="device-status-text">No device connected</span></div>
+            <div class="device-status-row"><span class="device-dot off" id="deviceDot"></span><div><span id="deviceStatus" class="device-status-text">No printer connected</span><div class="tiny muted" id="deviceStatusHint">Receipts will print in browser until a printer is connected.</div></div></div>
             <div class="device-grid">
-              <button class="device-btn primary" id="nativeBtConnect" type="button"><span class="device-btn-title">Paired printer</span></button>
-              <button class="device-btn" id="btConnect" type="button"><span class="device-btn-title">Bluetooth printer</span></button>
-              <button class="device-btn" id="serialConnect" type="button"><span class="device-btn-title">USB printer</span></button>
+              <button class="device-btn primary" id="nativeBtConnect" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="flex:none"><path d="M6 9l6-6 6 6-6 6 6 6-6 6-6-6 6-6z"/><path d="M12 3v18"/></svg><span class="device-btn-title">Paired printer</span></button>
+              <button class="device-btn" id="btConnect" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="flex:none"><path d="M6 8l12 8-6 5V3l6 5L6 16"/></svg><span class="device-btn-title">Bluetooth</span></button>
+              <button class="device-btn" id="serialConnect" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="flex:none"><path d="M8 7v10M16 7v10M12 3v3M12 18v3"/><rect x="6" y="7" width="12" height="10" rx="2"/></svg><span class="device-btn-title">USB</span></button>
             </div>
             <div class="device-actions">
               <button class="btn" id="testPrint" type="button">Test print</button>
@@ -866,9 +869,7 @@
             </details>
           </div>
           <div class="panel"><h3>App updates</h3>
-            <p class="tiny" style="margin:0 0 10px">Build: <b id="settingsBuildTag">—</b></p>
-            <div class="btn-row"><button class="btn" id="checkUpdateBtn" type="button">Check for updates</button><a class="btn" href="https://github.com/delishworks-design/qookie-project/releases/download/latest-apk/KAPEtid-POS.apk" target="_system" rel="noopener">Download APK</a></div>
-            
+            <div class="update-row"><div class="update-meta"><span class="tiny muted">Current build</span><b id="settingsBuildTag" class="build-tag">—</b></div><div class="btn-row" style="margin:0"><button class="btn dark" id="checkUpdateBtn" type="button">Check for updates</button><a class="btn" href="https://github.com/delishworks-design/qookie-project/releases/download/latest-apk/KAPEtid-POS.apk" target="_system" rel="noopener">Download APK</a></div></div>
           </div>
           <details class="panel" id="advancedDetails" style="grid-column:1/-1"><summary class="tiny" style="cursor:pointer" id="advancedSummary">Advanced</summary>
             <div class="grid2" style="margin-top:12px">
@@ -2271,19 +2272,20 @@ function renderCash(){
   var s=activeSession();
     $('cashSessionTag').textContent=s?'Session open':'No open session';
   if(!s){
-    $('cashSessionCard').innerHTML='<div class="panel cash-panel"><h3>Start shift</h3><p class="tiny" style="margin:0 0 10px">Before taking cash orders, open a shift and enter the starting cash in the drawer.</p><div class="cash-row"><input id="startCash" type="number" min="0" step="0.25" value="0" placeholder="Starting cash"><button class="btn primary" id="startSessionBtn" type="button">Open drawer</button></div></div>';
+    $('cashSessionCard').innerHTML='<div class="panel cash-panel"><h3>Start shift</h3><p class="tiny muted" style="margin:0 0 12px">Set the starting drawer amount to begin.</p><div class="cash-row"><input id="startCash" type="number" min="0" step="0.25" value="0" placeholder="Starting cash"><button class="btn primary" id="startSessionBtn" type="button">Open drawer</button></div></div>';
     return;
   }
   var exp=expectedCash(s),inn=(s.cashIn||[]).reduce(function(a,x){return a+num(x.amount)},0),out=(s.cashOut||[]).reduce(function(a,x){return a+num(x.amount)},0),sp=sessionPayments(s);
+  var moves=(s.cashIn||[]).concat(s.cashOut||[]).sort(function(a,b){return new Date(b.ts||0)-new Date(a.ts||0)}).slice(0,6);
+  var cashSales=state.orders.filter(function(o){return (o.payments||[]).some(function(p){return p.type==='cash'})}).slice(0,4);
   $('cashSessionCard').innerHTML='<div class="panel cash-panel">'+
-    '<div class="cash-stats"><div><span>Opening</span><b>'+money(s.startingCash)+'</b></div><div><span>Cash sales</span><b>'+money(sp.cash)+'</b></div><div><span>Digital</span><b>'+money(sp.digital)+'</b></div><div><span>In</span><b>'+money(inn)+'</b></div><div><span>Out</span><b>'+money(out)+'</b></div><div><span>Expected cash</span><b>'+money(exp)+'</b></div></div>'+
-    '<p class="tiny" style="margin:0 0 10px">Expected cash = Opening + Cash in − Cash out + Cash sales. Hiwalay ang digital payments at hindi kasama sa drawer.</p>'+
-    '<div class="cash-row"><input id="cashAmt" type="number" min="0" step="0.25" placeholder="Amount"><input id="cashReason" placeholder="Reason"><button class="btn" id="cashInBtn" type="button">Cash in</button><button class="btn" id="cashOutBtn" type="button">Cash out</button></div>'+
-    '<div class="cash-log">'+(s.cashIn.concat(s.cashOut).slice(-4).map(function(x){return '<span>'+new Date(x.ts).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})+' '+esc(x.type)+' '+money(x.amount)+(x.reason?' · '+esc(x.reason):'')+'</span>'}).join('')||'<span class="muted">No movements</span>')+'</div>'+
-    '<div class="cash-log"><span class="tiny">Digital this shift</span>'+((sp.digital||sp.credit)?'<span>Digital '+money(sp.digital)+(sp.credit?' · Credit '+money(sp.credit):'')+'</span>':'<span class="muted">None</span>')+'</div>'+
-    '<div class="cash-log"><span class="tiny">Recent cash sales &amp; change</span>'+(state.orders.filter(function(o){return (o.payments||[]).some(function(p){return p.type==='cash'})}).slice(0,4).map(function(o){var cp=(o.payments||[]).filter(function(p){return p.type==='cash'});return '<span>'+orderNo(o)+' '+money(cp.reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0))+' → change '+money(cp.reduce(function(a,p){return a+num(p.change||0)},0))+'</span>'}).join('')||'<span class="muted">None</span>')+'</div>'+
-    '<div class="cash-row"><input id="countedCash" type="number" min="0" step="0.25" placeholder="Counted cash"><button class="btn dark" id="closeSessionBtn" type="button">Close</button></div>'+
-    '<p class="tiny" style="margin:8px 0 0">Enter the counted cash, then tap <b>Close</b> to end the shift and print the closing report.</p></div>';
+    '<div class="cash-stats"><div><span>Opening</span><b>'+money(s.startingCash)+'</b></div><div><span>Cash sales</span><b>'+money(sp.cash)+'</b></div><div><span>Digital</span><b>'+money(sp.digital)+'</b></div><div><span>Cash in</span><b>'+money(inn)+'</b></div><div><span>Cash out</span><b>'+money(out)+'</b></div><div><span>Expected cash</span><b>'+money(exp)+'</b></div></div>'+
+    '<div class="grid2" style="margin-bottom:10px"><div><label>Amount</label><input id="cashAmt" type="number" min="0" step="0.25" placeholder="0.00"></div><div><label>Note</label><input id="cashReason" placeholder="Optional"></div></div>'+
+    '<div class="btn-row" style="margin-bottom:14px"><button class="btn" id="cashInBtn" type="button">Cash in</button><button class="btn" id="cashOutBtn" type="button">Cash out</button></div>'+
+    '<div class="grid2"><div><h3 style="font-size:15px;margin-bottom:8px">Recent movements</h3><div class="cash-log" style="border-top:0;padding-top:0">'+(moves.length?moves.map(function(x){return '<span>'+new Date(x.ts).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})+' · '+(x.type==='in'?'Cash in':'Cash out')+' '+money(x.amount)+(x.reason?' · '+esc(x.reason):'')+'</span>'}).join(''):'<span class="muted">No movements yet</span>')+'</div></div>'+
+    '<div><h3 style="font-size:15px;margin-bottom:8px">Cash sales</h3><div class="cash-log" style="border-top:0;padding-top:0">'+(cashSales.length?cashSales.map(function(o){var cp=(o.payments||[]).filter(function(p){return p.type==='cash'});return '<span>'+orderNo(o)+' · '+money(cp.reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0))+' · change '+money(cp.reduce(function(a,p){return a+num(p.change||0)},0))+'</span>'}).join(''):'<span class="muted">No cash sales yet</span>')+(sp.digital||sp.credit?'<span>Digital '+money(sp.digital)+(sp.credit?' · Credit '+money(sp.credit):'')+'</span>':'')+'</div></div></div>'+
+    '<div style="height:1px;background:var(--line);margin:14px 0"></div>'+
+    '<div class="cash-row" style="margin-bottom:0"><div style="flex:1 1 180px"><label>Counted cash</label><input id="countedCash" type="number" min="0" step="0.25" placeholder="0.00"></div><div style="align-self:flex-end"><button class="btn dark" id="closeSessionBtn" type="button">Close shift</button></div></div></div>';
 }
 function cashMove(type){
   var s=activeSession();if(!s)return;
@@ -2451,11 +2453,13 @@ async function deviceWrite(bytes){
 }
 function updateDeviceStatus(){
   var el=$('deviceStatus');if(!el)return;
+  var hint=$('deviceStatusHint');
   var parts=[];
-  if(window.__kapetidNativePrinterConnected) parts.push('Android SPP printer');
-  if(btChar) parts.push('Bluetooth printer');
-  if(serialWriter) parts.push('USB/Serial printer');
-  el.textContent=parts.length?('Connected: '+parts.join(' · ')):'No device connected';
+  if(window.__kapetidNativePrinterConnected) parts.push('Paired printer');
+  if(btChar) parts.push('Bluetooth');
+  if(serialWriter) parts.push('USB');
+  el.textContent=parts.length?'Connected · '+parts.join(', '):'No printer connected';
+  if(hint)hint.textContent=parts.length?'Ready for receipts and drawer.':'Receipts will print in browser until a printer is connected.';
   var dot=$('deviceDot'); if(dot){dot.className='device-dot '+(parts.length?'on':'off');}
 }
 async function connectBt(){
