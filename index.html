@@ -65,6 +65,7 @@
   .btn.sm{min-height:32px;padding:0 10px;font-size:11px}
   .btn:disabled{opacity:.4;cursor:not-allowed}
   .btn-row{display:flex;gap:8px;flex-wrap:wrap}
+  a.btn,button.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center}
   .pos-grid{display:grid;grid-template-columns:minmax(0,1fr) 332px;gap:12px;align-items:start}
   .pos-left{min-width:0}
   .pos-toolbar{display:flex;gap:8px;margin-bottom:12px}
@@ -207,15 +208,16 @@
   .shop-cat{margin:6px 0 10px}
   .shop-cat-name{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 4px}
   .printer-panel{display:flex;flex-direction:column;gap:12px}
-  .device-status-row{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#FBF7F1}
-  .device-dot{width:8px;height:8px;border-radius:50%;background:#B9AA96;flex:none}
+  .device-status-row{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#FBF7F1}
+  .device-dot{width:8px;height:8px;border-radius:50%;background:#B9AA96;flex:none;margin-top:5px}
   .device-dot.on{background:#5A7A4A;box-shadow:0 0 0 4px rgba(90,122,74,.12)}
   .device-dot.off{background:#C59B7A}
-  .device-status-text{font-size:12px;color:var(--muted);line-height:1.3}
+  .device-status-text{font-size:12px;color:var(--ink);line-height:1.3;font-weight:600;display:block}
+  #deviceStatusHint{margin-top:2px;line-height:1.4}
   .device-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .device-btn:hover{background:#FBF7F1}
   .device-btn.primary .device-btn-sub{color:rgba(255,253,249,.7)}
-  .device-btn{min-height:68px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);text-align:left;display:flex;align-items:center;gap:10px;cursor:pointer}
+  .device-btn{min-height:64px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);text-align:left;display:flex;align-items:center;gap:10px;cursor:pointer;width:100%;min-width:0}
   .device-btn.primary{background:#2A1B12;color:#FFFDF9;border-color:#2A1B12}
   .device-btn-title{font-size:12px;font-weight:700;letter-spacing:.01em}
   .device-btn-sub{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
@@ -226,8 +228,10 @@
   .device-advanced summary{padding:10px 12px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none}
   .device-advanced-body{padding:0 12px 12px}
   .update-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-  .update-meta{display:flex;flex-direction:column;gap:2px}
+  .update-meta{display:flex;flex-direction:column;gap:2px;min-width:120px}
   .build-tag{font-size:15px;font-family:var(--display,Georgia,serif);letter-spacing:-.02em}
+  .update-actions{justify-content:flex-end;align-items:center}
+  .update-actions .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center}
   .cash-panel h3{margin-bottom:4px}
   .cash-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
   .cash-stats > div{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
@@ -869,7 +873,10 @@
             </details>
           </div>
           <div class="panel"><h3>App updates</h3>
-            <div class="update-row"><div class="update-meta"><span class="tiny muted">Current build</span><b id="settingsBuildTag" class="build-tag">—</b></div><div class="btn-row" style="margin:0"><button class="btn dark" id="checkUpdateBtn" type="button">Check for updates</button><a class="btn" href="https://github.com/delishworks-design/qookie-project/releases/download/latest-apk/KAPEtid-POS.apk" target="_system" rel="noopener">Download APK</a></div></div>
+            <div class="update-row">
+              <div class="update-meta"><span class="tiny muted">Current build</span><b id="settingsBuildTag" class="build-tag">—</b></div>
+              <div class="btn-row update-actions" style="margin:0"><button class="btn dark" id="checkUpdateBtn" type="button">Check for updates</button><a class="btn" href="https://github.com/delishworks-design/qookie-project/releases/download/latest-apk/KAPEtid-POS.apk" target="_system" rel="noopener">Download APK</a></div>
+            </div>
           </div>
           <details class="panel" id="advancedDetails" style="grid-column:1/-1"><summary class="tiny" style="cursor:pointer" id="advancedSummary">Advanced</summary>
             <div class="grid2" style="margin-top:12px">
