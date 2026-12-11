@@ -76,10 +76,11 @@
   #catStrip{position:sticky;top:0;z-index:4;background:var(--bg);padding:4px 0 8px;margin-bottom:8px}
   .chip{flex:0 0 auto;min-height:34px;padding:0 12px;border:1px solid var(--line);background:var(--paper);border-radius:999px;font-size:12px;letter-spacing:.04em;white-space:nowrap}
   .chip.on{background:var(--ink);border-color:var(--ink);color:#FFFDF9}
+  .cat-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
   #ticketTabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
   #ticketTabs .chip{min-height:30px;padding:0 11px;font-size:11px}
   .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
-  .product-tile{position:relative;text-align:left;min-height:134px;padding:10px;border:1px solid var(--line);background:var(--paper);border-radius:12px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+  .product-tile{position:relative;text-align:left;min-height:134px;padding:10px;border:1px solid var(--line);background:var(--paper);border-radius:12px;display:flex;flex-direction:column;gap:6px;overflow:hidden;box-shadow:inset 0 3px 0 var(--cat,transparent)}
   .product-tile:hover{border-color:var(--accent)}
   .product-tile img{width:100%;height:64px;object-fit:cover;border-radius:8px;background:var(--panel)}
   .product-tile .pname{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:14px;line-height:1.15;flex:1}
@@ -562,7 +563,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-11-2129';window.__BUILD=BUILD;
+  var BUILD='v2026-12-11-2147';window.__BUILD=BUILD;
   function toast(msg,ms){try{var t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},ms||2100)}catch(e){}}
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
@@ -1859,6 +1860,8 @@ function artFor(p){
   return 'assets/coffee.svg';
 }
 function productLabel(p){return p.unit||''}
+var CAT_COLORS={coffee:'#6F4A32',noncoffee:'#5F7D5B',bestseller:'#A26A18',frappe:'#7C679B',refresher:'#347F7B',milktea:'#A97753',snacks:'#B15526',cookies:'#8D5E3D',minicookies:'#A07C56',cheesecake:'#A88A1E',cakes:'#A45563',cinnamon:'#9E6A47',barkada:'#3E6A4E',pastry:'#A0703F'};
+function catColor(c){return CAT_COLORS[c]||'#9A8A78'}
 var _catsKey='';
 function renderCats(){
   Object.keys(CAT_NAMES).forEach(function(id){if(!(state.categories||[]).some(function(c){return String(c.id)===id}))state.categories.push({id:id,name:CAT_NAMES[id]})});
@@ -1866,7 +1869,7 @@ function renderCats(){
   var key=JSON.stringify([activeCat,cats.map(function(c){return c.id+c.name})]);
   if(key===_catsKey)return;
   _catsKey=key;
-  $('catStrip').innerHTML='<button class="chip '+(activeCat==='all'?'on':'')+'" type="button" data-cat="all">All</button>'+cats.map(function(c){return '<button class="chip '+(activeCat===c.id?'on':'')+'" type="button" data-cat="'+esc(c.id)+'">'+esc(c.name)+'</button>'}).join('');
+  $('catStrip').innerHTML='<button class="chip '+(activeCat==='all'?'on':'')+'" type="button" data-cat="all">All</button>'+cats.map(function(c){return '<button class="chip '+(activeCat===c.id?'on':'')+'" type="button" data-cat="'+esc(c.id)+'"><i class="cat-dot" style="background:'+catColor(c.id)+'"></i>'+esc(c.name)+'</button>'}).join('');
 }
 var _ticketsKey='';
 function renderTickets(){
@@ -1939,7 +1942,7 @@ function renderPOS(){
     _posGridKey=gridKey;
     $('productGrid').innerHTML=list.length?list.map(function(p){
       var low=p.trackStock&&p.stockQty!=null&&p.stockQty<=p.lowStockAt,na=!drinkAvail(p);
-      return '<button class="product-tile '+(low?'low':'')+(na?' na':'')+'" type="button" data-product="'+esc(p.id)+'">'+
+      return '<button class="product-tile '+(low?'low':'')+(na?' na':'')+'" type="button" data-product="'+esc(p.id)+'" style="--cat:'+catColor(p.cat)+'">'+
         (p.cat==='bestseller'?'<span class="best-star">★ Best</span>':'')+
         (na?'<span class="na-tag">Not Available</span>':(low?'<span class="pbar">'+p.stockQty+' left</span>':''))+
         '<img src="'+esc(artFor(p))+'" alt="">'+

@@ -79,6 +79,8 @@
     min-height:38px;padding:0 16px;border-radius:19px;border:1px solid var(--line);
     background:var(--paper);color:var(--muted);font-size:12px;letter-spacing:.05em;white-space:nowrap;flex:none;font-weight:700;
   }
+  .chip::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--cat-dot,transparent)}
+  .chip[data-cat="coffee"]{--cat-dot:#6F4A32}.chip[data-cat="noncoffee"]{--cat-dot:#5F7D5B}.chip[data-cat="bestseller"]{--cat-dot:#A26A18}.chip[data-cat="frappe"]{--cat-dot:#7C679B}.chip[data-cat="refresher"]{--cat-dot:#347F7B}.chip[data-cat="milktea"]{--cat-dot:#A97753}.chip[data-cat="snacks"]{--cat-dot:#B15526}.chip[data-cat="cookies"]{--cat-dot:#8D5E3D}.chip[data-cat="minicookies"]{--cat-dot:#A07C56}.chip[data-cat="cheesecake"]{--cat-dot:#A88A1E}.chip[data-cat="cakes"]{--cat-dot:#A45563}.chip[data-cat="cinnamon"]{--cat-dot:#9E6A47}.chip[data-cat="barkada"]{--cat-dot:#3E6A4E}.chip[data-cat="pastry"]{--cat-dot:#A0703F}
   .chip.active{background:var(--tan);border-color:var(--tan);color:var(--paper);font-weight:700}
   .feat-title{margin:0 0 14px;font-size:30px;line-height:1;letter-spacing:-.04em;color:var(--ink)}
   .poster{border-radius:22px;overflow:hidden;background:var(--paper);border:1px solid var(--line);box-shadow:0 14px 30px rgba(42,27,18,.10);margin-bottom:16px}
@@ -97,14 +99,14 @@
   .grid{display:flex;flex-direction:column;gap:16px}
   .card{
     border:1px solid var(--line);border-radius:18px;overflow:hidden;
-    background:var(--paper);padding:0;
+    background:var(--paper);padding:0;box-shadow:inset 0 3px 0 var(--cat,transparent);
   }
   .plate{height:148px;background:var(--cream);overflow:hidden}
   .plate img{width:100%;height:100%;object-fit:cover;display:block}
   .card-body{background:var(--brown);color:var(--paper);padding:12px 14px 14px}
   .rating{
-    display:inline-block;background:var(--tan);color:var(--paper);
-    border-radius:10px;padding:3px 8px;font-size:10px;font-weight:700;margin-bottom:7px;
+    display:inline-block;background:var(--cat,var(--tan));color:#FFFDF9;
+    border-radius:10px;padding:3px 9px;font-size:10px;font-weight:700;margin-bottom:7px;letter-spacing:.04em;
   }
   .card-name{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:18px;letter-spacing:-.02em;margin-bottom:8px}
   .card.na{opacity:.55}
@@ -310,7 +312,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-11-2129';window.__BUILD=BUILD;
+  var BUILD='v2026-12-11-2147';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -999,11 +1001,13 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     if(PASTRY_CATS.indexOf(p.cat)>-1&&p.stockQty!=null)return Number(p.stockQty)>0;
     return true;
   }
+  var CAT_COLORS={coffee:'#6F4A32',noncoffee:'#5F7D5B',bestseller:'#A26A18',frappe:'#7C679B',refresher:'#347F7B',milktea:'#A97753',snacks:'#B15526',cookies:'#8D5E3D',minicookies:'#A07C56',cheesecake:'#A88A1E',cakes:'#A45563',cinnamon:'#9E6A47',barkada:'#3E6A4E',pastry:'#A0703F'};
+  function catColor(c){return CAT_COLORS[c]||'#9A8A78'}
   function cardHTML(p){
     var hasIced=p.iced!=null;
     var meta=hasIced?('Hot '+money(p.price)+' · Iced '+money(p.iced)):(p.unitLabel||'');
     var price=hasIced?(money(p.price)+' / '+money(p.iced)):money(p.price),na=!drinkAvail(p);
-    return '<div class="card'+(na?' na':'')+'" role="button" tabindex="0" data-open="'+esc(p.id)+'">'+
+    return '<div class="card'+(na?' na':'')+'" role="button" tabindex="0" data-open="'+esc(p.id)+'" style="--cat:'+catColor(p.cat)+'">'+
       '<div class="plate"><img src="'+heroFor(p)+'" alt="" loading="lazy">'+(na?'<span class="na-tag">Not Available</span>':'')+(p.cat==='bestseller'?'<span class="best-badge">★ Best Seller</span>':'')+'</div>'+
       '<div class="card-body"><span class="rating">'+esc(GROUPS[p.cat]||'Menu')+'</span>'+
         '<div class="card-name">'+esc(p.name)+'</div>'+
