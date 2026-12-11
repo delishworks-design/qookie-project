@@ -552,12 +552,14 @@
   .order-more{margin-top:8px}
   .order-more>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font-size:11px;font-weight:700;color:var(--muted);cursor:pointer}
   .order-more>summary::-webkit-details-marker{display:none}
+  .order-more>summary::after{content:"\25BE";font-size:9px;line-height:1;opacity:.7;transform:translateY(1px)}
+  .order-more[open]>summary{color:var(--ink);border-color:var(--ink);background:#fff}
   .order-more-menu{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .order-more-menu .btn{min-height:36px}
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-11-1857';window.__BUILD=BUILD;
+  var BUILD='v2026-12-11-2005';window.__BUILD=BUILD;
   function toast(msg,ms){try{var t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},ms||2100)}catch(e){}}
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
@@ -2024,7 +2026,10 @@ function ordersForTab(tab){
 }
 function orderTabList(){
   var list=ordersForTab(orderTab);
-  if(['incoming','preparing','ready'].indexOf(orderTab)>-1)return list.sort(function(a,b){return sortTime(b,a)});
+  if(['incoming','preparing','ready'].indexOf(orderTab)>-1)return list.sort(function(a,b){
+    if(!!b.priority!==!!a.priority)return b.priority?1:-1;
+    return sortTime(b,a);
+  });
   return list.sort(sortTime);
 }
 function catLabel(i){
@@ -2034,6 +2039,8 @@ function catLabel(i){
 }
 function itemTag(i){var c=catLabel(i);return esc(i.name)+(c?' <span class="tag">'+esc(c)+'</span>':'')+' × '+num(i.qty)}
 function renderOrders(){
+  var openMore=null;
+  try{var op=$('orderList').querySelector('details.order-more[open]');if(op){var orow=op.closest('.order-card');if(orow)openMore=orow.dataset.uid}}catch(e){}
   $$('#orderTabs .chip').forEach(function(c){
     c.classList.toggle('on',c.dataset.tab===orderTab);
     var n=$('cnt-'+c.dataset.tab);if(n)n.textContent=ordersForTab(c.dataset.tab).length||'';
@@ -2088,6 +2095,7 @@ function renderOrders(){
       (primary?'<div class="order-actions">'+primary+'</div>':'')+
       '<details class="order-more"><summary>Actions</summary><div class="order-more-menu">'+more+'</div></details></div>';
   }).join('');
+  if(openMore){try{var keep=$('orderList').querySelector('.order-card[data-uid="'+openMore.replace(/"/g,'')+'"] details.order-more');if(keep)keep.open=true}catch(e){}}
 }
 function setOrderStatus(o,st){
   o.status=st;o.statusAt=new Date().toISOString();
@@ -2106,6 +2114,7 @@ function applyRemoteStatus(p,silent){
   var o=state.orders.find(function(x){return String(x.uid)===String(p.uid)});
   if(!o)return;
   var st=String(p.status),at=p.statusAt||new Date().toISOString(),terminal=['done','void','refunded'];
+  if(o.status===st&&!(st==='done'&&o.source!=='counter'&&!o.paidAt))return;
   if(o.statusAt&&new Date(at).getTime()<new Date(o.statusAt).getTime())return;
   if(terminal.indexOf(o.status)>-1&&terminal.indexOf(st)<0)return;
   if(st==='done'&&o.source!=='counter'&&!o.paidAt){o.paidAt=new Date().toISOString();o.paymentStatus='paid';o.paymentMethod=o.paymentMethod||'cash'}
