@@ -563,7 +563,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-11-2147';window.__BUILD=BUILD;
+  var BUILD='v2026-12-11-2222';window.__BUILD=BUILD;
   function toast(msg,ms){try{var t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},ms||2100)}catch(e){}}
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
@@ -820,6 +820,7 @@
           <div class="panel"><h3>Channel sales</h3><div id="channelReport"></div></div>
           <div class="panel"><h3>Payment mix</h3><div id="paymentReport"></div></div>
           <div class="panel"><h3>Customers</h3><div id="customerReport"></div></div>
+          <div class="panel" style="grid-column:1/-1"><h3>Customer feedback <span class="muted tiny" id="fbAvg"></span></h3><div id="feedbackList"></div></div>
         </div>
       </section>
 
@@ -1766,11 +1767,26 @@ function connectSync(announce){
   pullSync(announce);
 }
 var queueBusy=false;
+function absorbFeedback(doc){
+  var fb=Array.isArray(doc&&doc.feedback)?doc.feedback:[];
+  if(!fb.length)return;
+  var cur=Array.isArray(state.feedback)?state.feedback.slice():[],seen={};
+  cur.forEach(function(x){seen[String(x.uid||'')+'|'+String(x.ts||'')]=1});
+  var added=0;
+  fb.forEach(function(x){
+    if(!x||x.stars==null)return;var k=String(x.uid||'')+'|'+String(x.ts||'');
+    if(seen[k])return;seen[k]=1;cur.push({uid:x.uid,order:x.order,stars:num(x.stars),text:String(x.text||'').slice(0,400),ts:x.ts});added++;
+  });
+  if(!added)return;
+  state.feedback=cur.slice(-300);save();
+  if(activeView==='reports')renderReports();
+}
 async function pollQueuedOrders(){
   if(!authed||queueBusy)return;queueBusy=true;
   try{
     var q=await sbQueue();
     if(adoptDocShop(q.doc))save();
+    absorbFeedback(q.doc);
     var sm=q.statuses||{};
     Object.keys(sm).forEach(function(uid){var v=sm[uid]||{};if(v.status)applyRemoteStatus({uid:uid,status:v.status,statusAt:v.statusAt},true)});
     if(q.orders.length){
@@ -2297,6 +2313,13 @@ function renderReports(){
   $('discountReport').innerHTML='<div class="tot-row"><span>Discounts given</span><span>'+money(discounts)+'</span></div>'+
     '<div class="tot-row"><span>Credit sales</span><span>'+money(list.filter(function(o){return (o.payments||[]).some(function(p){return p.type==='credit'})}).reduce(function(s,o){return s+num(o.total)},0))+'</span></div>'+
     '<div class="tot-row"><span>Refunded</span><span>'+money(state.orders.filter(function(o){return orderStatus(o)==='refunded'}).reduce(function(s,o){return s+num(o.total)},0))+'</span></div>';
+  var fb=(state.feedback||[]).slice().sort(function(a,b){return new Date(b.ts||0)-new Date(a.ts||0)});
+  var avg=fb.length?fb.reduce(function(s,x){return s+num(x.stars)},0)/fb.length:0;
+  if($('fbAvg'))$('fbAvg').textContent=fb.length?('· '+avg.toFixed(1)+' / 5 · '+fb.length+' rating'+(fb.length===1?'':'s')):'';
+  if($('feedbackList'))$('feedbackList').innerHTML=fb.length?'<div style="display:flex;flex-direction:column;gap:10px">'+fb.slice(0,10).map(function(x){
+    var st=Math.max(0,Math.min(5,Math.round(num(x.stars))));
+    return '<div style="border-bottom:1px solid var(--line);padding-bottom:8px"><div style="display:flex;gap:8px;align-items:baseline"><b style="color:#C08A2E;letter-spacing:1px">'+'★'.repeat(st)+'<span style="color:#D9C8B4">'+'★'.repeat(5-st)+'</span></b><span class="tiny muted">'+esc(x.order||'')+' · '+(x.ts?new Date(x.ts).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'')+'</span></div>'+(x.text?'<div class="tiny" style="margin-top:2px">'+esc(x.text)+'</div>':'')+'</div>';
+  }).join('')+'</div>':'<p class="muted">No ratings yet. Customers can rate from their order ticket.</p>';
   var byCust={};list.forEach(function(o){var c=o.customer||'Walk-in';byCust[c]=(byCust[c]||0)+num(o.total)});
   $('customerReport').innerHTML=Object.keys(byCust).sort(function(a,b){return byCust[b]-byCust[a]}).slice(0,8).map(function(c){return '<div class="tot-row"><span>'+esc(c)+'</span><span>'+money(byCust[c])+'</span></div>'}).join('');
 }
