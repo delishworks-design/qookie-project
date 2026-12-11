@@ -549,6 +549,9 @@
   .tab-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;margin-left:5px;padding:0 4px;border-radius:99px;background:rgba(42,27,18,.1);font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}
   .tab-count:empty{display:none}
   .chip.on .tab-count{background:rgba(255,253,249,.22);color:#FFFDF9}
+  .receipt .rcb{margin:10px 0 4px;padding:8px;border:1px dashed #C9B79F;border-radius:8px;text-align:center;font-size:12px}
+  .receipt .rcb b{font-size:15px;letter-spacing:.02em}
+  .receipt .rcb .ccode{font-weight:700;font-size:14px;letter-spacing:.08em}
   .order-more{margin-top:8px}
   .order-more>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font-size:11px;font-weight:700;color:var(--muted);cursor:pointer}
   .order-more>summary::-webkit-details-marker{display:none}
@@ -559,7 +562,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-11-2109';window.__BUILD=BUILD;
+  var BUILD='v2026-12-11-2129';window.__BUILD=BUILD;
   function toast(msg,ms){try{var t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},ms||2100)}catch(e){}}
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
@@ -972,6 +975,7 @@
   <div id="payAmountBlock" hidden><div class="form-row"><div><label>Amount tendered</label><input id="payAmount" type="number" min="0" step="0.25" inputmode="decimal"></div></div></div>
   <div id="payCreditBlock" hidden><p class="tiny" id="payCreditInfo"></p></div>
   <div id="payCashbackBlock" hidden><p class="tiny" id="payCashbackInfo"></p><p class="tiny muted">Cashback earned on this sale: <b id="payCashbackEarn"></b></p></div>
+  <div class="form-row" style="margin-top:8px"><div><label for="cbCodeInput">Cashback code from receipt</label><input id="cbCodeInput" placeholder="CB-XXXX" autocomplete="off" maxlength="10" autocapitalize="characters"></div><button class="btn dark" id="cbCodeApply" type="button" style="align-self:end;min-height:40px">Apply</button></div>
   <div class="check"><input type="checkbox" id="orderDiscount"><label for="orderDiscount">20% discount</label></div>
   <div class="check"><input type="checkbox" id="partnerDiscount"><label for="partnerDiscount">Partner 10% discount</label></div>
   <div class="check"><input type="checkbox" id="taxOverride"><label for="taxOverride" id="taxOverrideLabel">Override tax for this order</label></div>
@@ -1088,6 +1092,7 @@
     <button class="pay-opt" type="button" data-method="cashback">Cashback</button>
   </div>
   <p class="tiny" id="opCashbackInfo" hidden style="margin-top:6px"></p>
+  <div id="opCbWrap" hidden style="margin-top:8px;display:flex;gap:8px;align-items:flex-end"><div style="flex:1"><label class="tiny" for="opCbCode">Cashback code</label><input id="opCbCode" placeholder="CB-XXXX" autocomplete="off" maxlength="10" autocapitalize="characters"></div><button class="btn dark" id="opCbApply" type="button" style="min-height:40px">Apply</button></div>
   <div class="form-row"><div><label>Cash received ₱</label><input id="opTendered" type="number" min="0" step="0.25" inputmode="decimal" placeholder="Enter amount handed"></div></div>
   <div class="btn-row" id="opQuick"></div>
   <p id="opChange" class="tag ok">Change: ₱0</p>
@@ -2382,12 +2387,13 @@ function receiptHtml(o){
       var chg=cash.reduce(function(a,p){return a+num(p.change||0)},0);
       var out=cash.length?'<div class="rr"><span>Cash received</span><span>'+money(got)+'</span></div><div class="rr"><span>Change</span><span>'+money(chg)+'</span></div>':'';
       out+=others.map(function(p){
-        var label=p.type==='card'?'Card':p.type==='digital'?'Digital':p.type==='credit'?'Credit':p.type==='cashback'?'Cashback':(p.type||'Payment');
+        var label=p.type==='card'?'Card':p.type==='digital'?'Digital':p.type==='credit'?'Credit':p.type==='cashback'?'Cashback':p.type==='cashback-code'?'Cashback code':(p.type||'Payment');
         return '<div class="rr"><span>'+esc(label)+'</span><span>'+money(p.amount)+'</span></div>';
       }).join('');
       return out;
     })()+
-    (num(o.cashbackGiven)?'<div class="rr"><span>Cashback earned</span><span>'+money(o.cashbackGiven)+'</span></div>':'')+
+    (num(o.cashbackGiven)&&o.customerId?'<div class="rr"><span>Cashback earned</span><span>'+money(o.cashbackGiven)+'</span></div>':'')+
+    (o.cashbackCode&&o.cashbackCode.status!=='void'?'<div class="rcb"><b>Cashback code · '+money(o.cashbackCode.amount)+'</b><br><span class="ccode">'+esc(o.cashbackCode.code)+'</span><br>'+esc(o.cashbackCode.status==='used'?'Already used':'Present this code on your next visit · valid 30 days')+'</div>':'')+
     (o.notes?'<div style="margin-top:6px">Note: '+esc(o.notes)+'</div>':'')+
     '<div class="rf">'+esc(sh.footer||'')+'<br>'+esc(sh.thanks||'Thank you!')+'</div></div>';
 }
@@ -2401,7 +2407,7 @@ function kitchenHtml(o){
 }
 function printReport(title,html){printArea('<h2>'+esc(title)+'</h2>'+html,false)}
 function downloadBlob(blob,name){var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000)}
-var btDevice=null,btChar=null,serialPort=null,serialWriter=null;
+var btDevice=null,btChar=null,serialPort=null,serialWriter=null,opCodeApplied=null;
 function enc(str){
   if(window.TextEncoder)return new TextEncoder().encode(str);
   var out=[];
@@ -2424,9 +2430,10 @@ function receiptBytes(o){
   var got=cash.reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0);
   var chg=cash.reduce(function(a,p){return a+num(p.change||0)},0);
   var payTxt=cash.length?('Cash received: '+money(got)+'\nChange: '+money(chg)+'\n'):'';
-  others.forEach(function(p){payTxt+=((p.type==='card'?'Card':p.type==='digital'?'Digital':p.type==='credit'?'Credit':p.type==='cashback'?'Cashback':(p.type||'Payment'))+': '+money(p.amount)+'\n')});
+  others.forEach(function(p){payTxt+=((p.type==='card'?'Card':p.type==='digital'?'Digital':p.type==='credit'?'Credit':p.type==='cashback'?'Cashback':p.type==='cashback-code'?'Cashback code':(p.type||'Payment'))+': '+money(p.amount)+'\n')});
   if(num(o.cashbackUsed))payTxt+='Cashback used: '+money(o.cashbackUsed)+'\n';
-  if(num(o.cashbackGiven))payTxt+='Cashback earned: '+money(o.cashbackGiven)+'\n';
+  if(num(o.cashbackGiven)&&o.customerId)payTxt+='Cashback earned: '+money(o.cashbackGiven)+'\n';
+  if(o.cashbackCode&&o.cashbackCode.status!=='void')payTxt+='CASHBACK '+money(o.cashbackCode.amount)+' CODE '+o.cashbackCode.code+'\n'+(o.cashbackCode.status==='used'?'(used)':'Valid 30 days. Present next visit.')+'\n';
   var stamp=(['void','refunded'].indexOf(String(o.status))>-1?'*** '+String(o.status).toUpperCase()+' ***\n':'');
   parts.push(devEnc('------------------------------\n'+stamp+'TOTAL: '+money(o.total)+'\n'+payTxt+(o.customer?'Customer: '+o.customer+'\n':'')+(o.mode?'Mode: '+o.mode+(o.table?' / Table '+o.table:'')+'\n':'')+(o.notes?'Note: '+o.notes+'\n':'')+'\n'+(state.shop.footer||'')+'\n'+(state.shop.thanks||'Thank you!')+'\n\n\n'));
   parts.push(new Uint8Array([29,86,66,0]));
@@ -2596,6 +2603,45 @@ function startCharge(){
 function cashbackPct(){var v=state.shop&&state.shop.cashbackPct;return v!=null&&v!==''?num(v):5}
 function cashbackEarned(total,used){var p=cashbackPct();if(p<=0)return 0;var base=Math.max(0,num(total)-num(used));return Math.round(base*p)/100}
 function custCashback(c){return Math.max(0,num(c&&c.cashback))}
+function cbNorm(code){return String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^CB/,'')}
+function cbCodeExists(code){var n=cbNorm(code);return !!(state.orders||[]).find(function(o){return o.cashbackCode&&cbNorm(o.cashbackCode.code)===n&&n.length>=4})}
+function cbCodeUnique(){
+  var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c='';
+  for(var i=0;i<50;i++){c='CB-';for(var j=0;j<4;j++)c+=A[Math.floor(Math.random()*A.length)];if(!cbCodeExists(c))return c}
+  return 'CB-'+Date.now().toString(36).toUpperCase().slice(-4);
+}
+function cbFindCode(code){
+  var n=cbNorm(code);if(n.length<4)return null;
+  for(var i=0;i<(state.orders||[]).length;i++){
+    var o=state.orders[i],cc=o.cashbackCode;
+    if(!cc||cbNorm(cc.code)!==n)continue;
+    var res={order:o,code:cc};
+    if(['void','refunded'].indexOf(String(o.status))>-1){res.voided=true;return res}
+    if(cc.status==='used'){res.used=true;return res}
+    if(Date.now()-new Date(cc.ts||o.ts||0).getTime()>30*864e5){res.expired=true;return res}
+    return res;
+  }
+  return null;
+}
+function cbMarkUsed(code,applied,orderUid,ts){
+  var n=cbNorm(code);if(!n)return;
+  for(var i=0;i<(state.orders||[]).length;i++){
+    var cc=state.orders[i].cashbackCode;
+    if(!cc||cbNorm(cc.code)!==n)continue;
+    cc.amount=Math.max(0,num(cc.amount)-num(applied));
+    if(cc.amount<=0.005){cc.amount=0;cc.status='used';cc.usedAt=ts||new Date().toISOString();cc.usedOrder=orderUid||null}
+    return;
+  }
+}
+function cbReopen(code,amount){
+  var n=cbNorm(code);if(!n)return;
+  for(var i=0;i<(state.orders||[]).length;i++){
+    var cc=state.orders[i].cashbackCode;
+    if(!cc||cbNorm(cc.code)!==n)continue;
+    cc.amount=num(cc.amount)+num(amount);cc.status='open';delete cc.usedAt;delete cc.usedOrder;
+    return;
+  }
+}
 function renderPayment(){
   var total=cartTotal();
   $('payTotal').textContent=money(total);
@@ -2607,16 +2653,17 @@ function renderPayment(){
   $$('#payMethods .pay-opt').forEach(function(b){b.classList.toggle('on',b.dataset.method===payMethod)});
   $('payCashBlock').hidden=payMethod!=='cash';$('payAmountBlock').hidden=payMethod==='cash'||payMethod==='credit'||payMethod==='cashback';$('payCreditBlock').hidden=payMethod!=='credit';
   $('payCashbackBlock').hidden=payMethod!=='cashback';
+
   var cust=state.customers.find(function(c){return c.id===ticket.customerId});
   $('payCreditInfo').textContent=cust?('Available credit: '+money(customerCredit(cust))+' / limit '+money(cust.creditLimit||0)):'Assign a customer to use credit.';
-  var cbUsed=payments.reduce(function(a,p){return a+(p.type==='cashback'?num(p.amount):0)},0);
+  var cbUsed=payments.reduce(function(a,p){return a+((p.type==='cashback'||p.type==='cashback-code')?num(p.amount):0)},0);
   $('payCashbackInfo').textContent=cust?('Cashback wallet: '+money(custCashback(cust))+(cbUsed?' · using '+money(cbUsed):'')):'Assign a customer to use cashback.';
   $('payCashbackEarn').textContent=money(cashbackEarned(total,cbUsed));
   var quick=$('quickCash');
   if(!quick.dataset.built){quick.innerHTML=[50,100,200,500,1000].map(function(v){return '<button class="btn sm" type="button" data-quick="'+v+'">'+money(v)+'</button>'}).join('');quick.dataset.built='1'}
   var tendered=num($('payTendered').value);
   $('payChange').textContent='Change: '+money(Math.max(0,tendered-total));
-  $('paymentsList').innerHTML=payments.length?payments.map(function(p,i){return '<span class="tag">'+esc(p.type)+' '+money(p.amount)+' <button type="button" data-del-pay="'+i+'" style="border:0;background:none">×</button></span>'}).join(''):'';
+  $('paymentsList').innerHTML=payments.length?payments.map(function(p,i){return '<span class="tag">'+esc(p.type==='cashback-code'?('Code '+p.code):p.type)+' '+money(p.amount)+' <button type="button" data-del-pay="'+i+'" style="border:0;background:none">×</button></span>'}).join(''):'';
 }
 function addPayment(){
   var total=cartTotal(),paid=payments.reduce(function(s,p){return s+num(p.amount)},0),remaining=num(total-paid),amt=remaining,change=0;
@@ -2667,7 +2714,7 @@ function completePayment(){
     cust.ledger=cust.ledger||[];
     var credit=payments.find(function(p){return p.type==='credit'});
     if(credit)cust.ledger.push({ts:nowTs,type:'credit',amount:credit.amount,note:'Order '+pad(order.id)});
-    var cbUsed=payments.reduce(function(a,p){return a+(p.type==='cashback'?num(p.amount):0)},0);
+    var cbUsed=payments.reduce(function(a,p){return a+((p.type==='cashback'||p.type==='cashback-code')?num(p.amount):0)},0);
     if(cbUsed>0){
       cust.cashback=Math.max(0,custCashback(cust)-cbUsed);order.cashbackUsed=cbUsed;
       cust.ledger.push({ts:nowTs,type:'cashback-used',amount:cbUsed,note:'Order '+pad(order.id)});
@@ -2678,7 +2725,11 @@ function completePayment(){
       cust.ledger.push({ts:nowTs,type:'cashback',amount:earn,note:'Order '+pad(order.id)});
     }
     state.customersUpdatedAt=Date.now();
+  }else{
+    var walkEarn=cashbackEarned(total,payments.reduce(function(a,p){return a+(p.type==='cashback-code'?num(p.amount):0)},0));
+    if(walkEarn>0){order.cashbackGiven=walkEarn;order.cashbackCode={code:cbCodeUnique(),amount:walkEarn,status:'open',ts:nowTs,order:order.uid}}
   }
+  payments.forEach(function(p){if(p.type==='cashback-code')cbMarkUsed(p.code,p.amount,order.uid,nowTs)});
   audit('sale',pad(order.id));
   cart=[];ticket=blankTicket();
   save();closeModal('paymentOverlay');closeCart();
@@ -2692,7 +2743,7 @@ function completePayment(){
 }
 function openOrderPay(o){
   if(!o)return;
-  detailOrder=o;payMethod='cash';payments=[];
+  detailOrder=o;payMethod='cash';payments=[];opCodeApplied=null;
   $('opAmount').textContent=money(o.total);
   $('opTendered').value=num(o.total);
   renderOrderPay();openModal('orderPayOverlay');
@@ -2707,13 +2758,18 @@ function renderOrderPay(){
   $('opChange').textContent='Change: '+money(chg);
   var ocb=o.customerId?state.customers.find(function(c){return c.id===o.customerId}):null;
   var ocbEl=$('opCashbackInfo');
-  if(ocbEl){ocbEl.hidden=payMethod!=='cashback';ocbEl.textContent=ocb?('Cashback wallet: '+money(custCashback(ocb))):'Assign a customer to use cashback.'}
+  if(ocbEl){ocbEl.hidden=payMethod!=='cashback'&&payMethod!=='cashback-code';ocbEl.textContent=payMethod==='cashback-code'&&opCodeApplied?('Applied code '+opCodeApplied.code+' · '+money(opCodeApplied.amount)):(ocb?('Cashback wallet: '+money(custCashback(ocb))):'Use a receipt cashback code below.')}
+  var ocw=$('opCbWrap');if(ocw)ocw.hidden=payMethod!=='cashback'&&payMethod!=='cashback-code';
 }
 function confirmOrderPay(){
   var o=detailOrder;if(!o)return;
   o=state.orders.find(function(x){return String(x.uid)===String(o.uid)})||o;detailOrder=o;
   var amount=num(o.total),tendered=num($('opTendered').value)||amount;
   var ocust=o.customerId?state.customers.find(function(c){return c.id===o.customerId}):null;
+  if(payMethod==='cashback-code'){
+    if(!opCodeApplied){toast('Apply a cashback code first');return}
+    if(num(opCodeApplied.amount)<amount-0.005){toast('Code is only '+money(opCodeApplied.amount));return}
+  }
   if(payMethod==='cashback'){
     if(!ocust){toast('Assign a customer to use cashback');return}
     var avail=custCashback(ocust);
@@ -2723,20 +2779,24 @@ function confirmOrderPay(){
     state.customersUpdatedAt=Date.now();
   }
   o.paidAt=new Date().toISOString();o.paymentStatus='paid';
-  o.payment={type:payMethod,amount:amount,tendered:tendered,change:Math.max(0,tendered-amount),by:currentUserId};
+  o.payment=payMethod==='cashback-code'?{type:'cashback-code',amount:amount,code:opCodeApplied.code,by:currentUserId}:{type:payMethod,amount:amount,tendered:tendered,change:Math.max(0,tendered-amount),by:currentUserId};
   o.payments=[o.payment];
+  if(payMethod==='cashback-code'){o.cashbackCodeUsed=amount;cbMarkUsed(opCodeApplied.code,amount,o.uid,null)}
   var was=String(o.status||'pending'),nowTs=new Date().toISOString();
   if(was==='pending'||was==='unpaid'){o.status='preparing';o.statusAt=nowTs}
   else if(was==='ready'){o.status='done';o.statusAt=nowTs}
   else o.statusAt=nowTs;
   consumeIngredients(o);
   if(ocust){
-    var oearn=cashbackEarned(amount,o.cashbackUsed||0);
+    var oearn=cashbackEarned(amount,(o.cashbackUsed||0)+(o.cashbackCodeUsed||0));
     if(oearn>0&&o.cashbackGiven==null){
       ocust.cashback=custCashback(ocust)+oearn;o.cashbackGiven=oearn;
       ocust.ledger=ocust.ledger||[];ocust.ledger.push({ts:new Date().toISOString(),type:'cashback',amount:oearn,note:'Order '+pad(o.id)});
       state.customersUpdatedAt=Date.now();
     }
+  }else if(o.cashbackGiven==null){
+    var walkEarn=cashbackEarned(amount,o.cashbackCodeUsed||0);
+    if(walkEarn>0){o.cashbackGiven=walkEarn;o.cashbackCode={code:cbCodeUnique(),amount:walkEarn,status:'open',ts:new Date().toISOString(),order:o.uid}}
   }
   audit('payment '+pad(o.id),payMethod);save();closeModal('orderPayOverlay');
   lastReceipt=o;$('receiptPreview').innerHTML=receiptHtml(o);openModal('receiptOverlay');
@@ -2783,6 +2843,8 @@ function reversePayments(o,type){
     }
     state.customersUpdatedAt=Date.now();
   }
+  pays.forEach(function(p){if(p.type==='cashback-code')cbReopen(p.code,p.amount)});
+  if(o.cashbackCode&&o.cashbackCode.status==='open'){o.cashbackCode.status='void';o.cashbackCode.voidAt=now}
   var cash=pays.filter(function(p){return p.type==='cash'}).reduce(function(s,p){return s+num(p.amount)},0);
   var sess=activeSession();
   if(cash>0&&sess){
@@ -3051,6 +3113,31 @@ on('mobileCartBtn','click',openCart);
 on('closeCartBtn','click',closeCart);
 on('cartBackdrop','click',closeCart);
 on('payMethods','click',function(e){var b=e.target.closest('[data-method]');if(!b)return;payMethod=b.dataset.method;renderPayment()});
+function applyCashbackCode(input,source){
+  var el=$(input),res=cbFindCode(el.value);
+  if(!res){toast('Cashback code not found');return false}
+  if(res.voided){toast('That order was voided');return false}
+  if(res.used){toast('Code already used');return false}
+  if(res.expired){toast('Code expired (30 days)');return false}
+  var total=source==='order'?num(detailOrder&&detailOrder.total):cartTotal();
+  var paid=payments.reduce(function(a,p){return a+num(p.amount)},0);
+  var remaining=Math.max(0,total-paid),amt=Math.min(remaining,num(res.code.amount));
+  if(amt<=0.005){toast('Nothing left to pay');return false}
+  if(source==='order'&&num(res.code.amount)<remaining-0.005){toast('Code is only '+money(res.code.amount)+' of '+money(remaining)+' — use Charge for split');return false}
+  el.value='';
+  if(source==='order'){
+    opCodeApplied={code:res.code.code,amount:amt};payMethod='cashback-code';renderOrderPay();
+    toast('Code applied · '+money(amt));return true;
+  }
+  payments.push({type:'cashback-code',amount:amt,code:res.code.code,ts:new Date().toISOString()});
+  renderPayment();
+  if(payments.reduce(function(a,p){return a+num(p.amount)},0)>=total-0.005)completePayment();else toast('Code applied · '+money(total-paid-amt)+' left');
+  return true;
+}
+on('cbCodeApply','click',function(){applyCashbackCode('cbCodeInput','cart')});
+on('cbCodeInput','keydown',function(e){if(e.key==='Enter'){e.preventDefault();applyCashbackCode('cbCodeInput','cart')}});
+on('opCbApply','click',function(){applyCashbackCode('opCbCode','order')});
+on('opCbCode','keydown',function(e){if(e.key==='Enter'){e.preventDefault();applyCashbackCode('opCbCode','order')}});
 on('quickCash','click',function(e){var b=e.target.closest('[data-quick]');if(!b)return;$('payTendered').value=num($('payTendered').value)+num(b.dataset.quick);renderPayment()});
 on('payTendered','input',renderPayment);
 on('payAmount','input',renderPayment);
