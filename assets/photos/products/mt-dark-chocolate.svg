@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Dark Chocolate milktea">
+  <rect width="400" height="400" fill="#F6EFE5"/>
+  <ellipse cx="200" cy="338" rx="96" ry="18" fill="#E8DACA"/>
+  <path d="M132 128h136l-14 202a12 12 0 0 1-12 11h-84a12 12 0 0 1-12-11z" fill="#F7EDE9" stroke="#D8C6AE" stroke-width="5"/>
+  <path d="M140 210h120l-9 120a8 8 0 0 1-8 7h-86a8 8 0 0 1-8-7z" fill="#4A2E25"/>
+  <path d="M140 210h120l-2 26H142z" fill="#664034"/>
+  <g fill="#2E1B16" opacity=".6">
+    <circle cx="168" cy="252" r="9"/><circle cx="224" cy="268" r="10"/><circle cx="192" cy="302" r="8"/><circle cx="238" cy="236" r="7"/>
+  </g>
+  <g fill="#8A5C3E">
+    <rect x="156" y="140" width="26" height="16" rx="2" transform="rotate(-12 169 148)"/>
+    <rect x="196" y="150" width="28" height="16" rx="2" transform="rotate(8 210 158)"/>
+    <rect x="228" y="138" width="24" height="14" rx="2" transform="rotate(-6 240 145)"/>
+  </g>
+  <path d="M124 128h152l-8 22H132z" fill="#FFFDF9" stroke="#D8C6AE" stroke-width="5"/>
+  <path d="M186 60h18l-6 70h-18z" fill="#D9C8B4" transform="rotate(9 195 95)"/>
+  <g fill="#F6EFE5" opacity=".85">
+    <circle cx="160" cy="160" r="6"/><circle cx="182" cy="174" r="5"/><circle cx="210" cy="156" r="6"/><circle cx="234" cy="172" r="5"/><circle cx="196" cy="188" r="5"/>
+  </g>
+</svg>
