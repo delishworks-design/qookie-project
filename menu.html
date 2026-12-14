@@ -366,7 +366,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-14-1700';window.__BUILD=BUILD;
+  var BUILD='v2026-12-14-1715';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -1749,7 +1749,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   }
   function rotateOnboard(){if(onboardBusy)return;onboardBusy=true;onboardIdx=(onboardIdx+1)%onboardIds.length;paintOnboard()}
   function maybeOnboard(){
-    try{if(localStorage.getItem('qookie.menu.onboarded')==='1')return}catch(e){}
+    try{if(sessionStorage.getItem('qookie.menu.welcome')==='1'||localStorage.getItem('qookie.menu.welcome.off')==='1')return}catch(e){}
     onboardIdx=0;
     var p=onboardProduct(0);if(p)onboardCur.src=heroFor(p);
     onboardBusy=false;onboardCur.classList.add('on');onboardNext.classList.remove('on');
@@ -1775,10 +1775,10 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     var pl=document.querySelector('.onboard-pulse');if(pl)pl.style.display='none';
     renderObWifi();
     sh.hidden=false;
-    try{localStorage.setItem('qookie.menu.onboarded','1')}catch(e){}
+    try{sessionStorage.setItem('qookie.menu.welcome','1')}catch(e){}
   }
   function closeOnboard(){
-    try{localStorage.setItem('qookie.menu.onboarded','1')}catch(e){}
+    try{sessionStorage.setItem('qookie.menu.welcome','1')}catch(e){}
     var ob=$('onboard');ob.classList.add('closing');
     if(onboardTimer){clearInterval(onboardTimer);onboardTimer=null}
     if(onboardPending){clearTimeout(onboardPending);onboardPending=null;onboardBusy=false}
