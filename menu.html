@@ -92,6 +92,8 @@
   .poster-body h2{margin:5px 0 4px;font-size:27px;line-height:1;letter-spacing:-.04em;color:var(--ink)}
   .poster-sub{font-size:12px;color:var(--muted);font-weight:600;line-height:1.4}
   .poster-list{margin:11px 0 14px;display:grid;gap:5px}
+  .poster-list small{display:block;font-weight:600;font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.35;letter-spacing:0}
+  .poster-list div{align-items:flex-start}
   .poster-list div{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:700;color:var(--ink);border-bottom:1px dashed var(--line);padding-bottom:5px}
   .poster-cta{width:100%;min-height:46px;border:0;border-radius:14px;background:var(--brown);color:var(--paper);font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
   .my-order{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--paper);font-weight:800;color:var(--ink);margin-bottom:16px;font-size:13px}
@@ -271,6 +273,27 @@
   #rateText{width:100%;min-height:64px;margin-bottom:8px}
   .rate-share-btns{display:flex;gap:8px;flex-wrap:wrap}
   .rate-thanks{font-size:13px;color:#3E6A4E;font-weight:700;margin:6px 0 0}
+  .wifi-card{display:flex;align-items:center;gap:12px;margin-top:20px;padding:12px 14px;border:1.5px dashed var(--tan);border-radius:16px;background:#FBF1E4}
+  .wifi-ico{width:38px;height:38px;border-radius:12px;background:var(--paper);display:grid;place-items:center;color:var(--brown);flex:none}
+  .wifi-copy{flex:1;min-width:0}
+  .wifi-copy b{display:block;font-size:13px;letter-spacing:-.01em}
+  .wifi-copy span{display:block;font-size:11.5px;color:var(--brown-3);font-weight:600;margin-top:2px;line-height:1.4}
+  .wifi-copy code{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:0 5px;font-size:11.5px;color:var(--brown)}
+  .wifi-btn{flex:none;border:1px solid var(--tan);background:var(--paper);color:var(--brown);font-size:11px;font-weight:800;padding:8px 12px;border-radius:12px;cursor:pointer}
+  .wifi-btn:active{transform:scale(.95)}
+  .review-cards{display:grid;gap:10px;margin-top:14px}
+  .review-card{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;text-decoration:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);transition:transform .12s}
+  .review-card:active{transform:scale(.98)}
+  .review-card b{display:block;font-size:13px;letter-spacing:-.01em}
+  .review-card span{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-top:1px}
+  .rv-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+  .rv-fb{border-color:#CFE0F7;background:#F4F8FE}
+  .rv-fb .rv-ico{background:#1877F2;color:#fff}
+  .rv-gg{border-color:#F0D9A8;background:#FFF9EC}
+  .rv-gg .rv-ico{background:#fff;border:1px solid var(--line)}
+  .rv-arrow{margin-left:auto;color:var(--tan);font-weight:800;font-size:16px}
+  .card-includes{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}
+  .card-includes span{font-size:9.5px;font-weight:700;color:var(--paper);background:color-mix(in srgb,var(--cat) 88%,#000 12%);padding:3px 7px;border-radius:20px;letter-spacing:.02em}
   .social-card{display:flex;align-items:center;gap:14px;margin-top:20px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
   .sc-copy{flex:1;min-width:0}
   .sc-copy b{display:block;font-size:13px;letter-spacing:-.01em}
@@ -322,7 +345,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-12-2115';window.__BUILD=BUILD;
+  var BUILD='v2026-12-14-1545';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -390,12 +413,23 @@
     <div id="featPage" hidden></div>
     <div class="grid" id="grid"></div>
 
-    <div class="social-card">
-      <div class="sc-copy"><b>Follow KAPEtid</b><span>Updates, promos, and new drops.</span></div>
-      <div class="sc-icons">
-        <a class="sc-ico" href="https://www.facebook.com/share/19xHu9SoJZ/" target="_blank" rel="noopener" aria-label="Facebook page"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5H17V4.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1V11H8.2v3h2.4v7z"/></svg></a>
-        <a class="sc-ico" href="https://search.google.com/local/writereview?placeid=ChIJnRk2AF6_lzMRHyWD1hwyAr0" target="_blank" rel="noopener" aria-label="Review us on Google"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 11v2.2h5.1c-.2 1.3-1.5 3.9-5.1 3.9-3.1 0-5.6-2.5-5.6-5.6S8.9 5.9 12 5.9c1.8 0 3 .8 3.7 1.4l1.6-1.6C16.2 4.6 14.3 3.8 12 3.8a7.7 7.7 0 1 0 0 15.4c4.4 0 7.4-3.1 7.4-7.5 0-.5-.1-.9-.2-1.3z"/></svg></a>
-      </div>
+    <div class="wifi-card" id="wifiCard" hidden>
+      <div class="wifi-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.8a16 16 0 0 1 20 0M5 12.6a11 11 0 0 1 14 0M8.5 16.4a6 6 0 0 1 7 0"/><circle cx="12" cy="20" r="1.3" fill="currentColor" stroke="none"/></svg></div>
+      <div class="wifi-copy"><b id="wifiSsid">KAPEtid WiFi</b><span>Password: <code id="wifiPass">—</code></span></div>
+      <button class="wifi-btn" id="wifiCopy" type="button">Copy</button>
+    </div>
+
+    <div class="review-cards">
+      <a class="review-card rv-fb" href="https://www.facebook.com/share/19xHu9SoJZ/" target="_blank" rel="noopener">
+        <span class="rv-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5H17V4.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1V11H8.2v3h2.4v7z"/></svg></span>
+        <span><b>Facebook</b><span>Follow KAPEtid for updates and promos</span></span>
+        <span class="rv-arrow">→</span>
+      </a>
+      <a class="review-card rv-gg" href="https://search.google.com/local/writereview?placeid=ChIJnRk2AF6_lzMRHyWD1hwyAr0" target="_blank" rel="noopener">
+        <span class="rv-ico"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.4z"/><path fill="#34A853" d="M12 22c2.7 0 5-1 6.6-2.5l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9l3.3-2.6z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.7 9.4 5.9 12 5.9z"/></svg></span>
+        <span><b>Google Review</b><span>Rate us ★★★★★ and help other customers</span></span>
+        <span class="rv-arrow">→</span>
+      </a>
     </div>
 
     <nav class="nav" id="nav">
@@ -768,6 +802,14 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   function getLs(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function setLs(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 
+  var wifiSsid='Cecille Regino',wifiPass='CecileRegino';
+  function renderWifi(){
+    var c=$('wifiCard');if(!c)return;
+    if(!wifiSsid&&!wifiPass){c.hidden=true;return}
+    c.hidden=false;
+    if($('wifiSsid'))$('wifiSsid').textContent=wifiSsid||'KAPEtid WiFi';
+    if($('wifiPass'))$('wifiPass').textContent=wifiPass||'—';
+  }
   function repoName(){return getLs(REPO_KEY)||REPO_DEFAULT}
   function rawUrl(){return 'https://raw.githubusercontent.com/'+repoName()+'/main/data.json?t='+Date.now()}
 
@@ -985,6 +1027,12 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     if(!payload)return;
     shopInfo=(payload.state&&payload.state.shop)||payload.shop||shopInfo;
     if(shopInfo)applyShopInfo(shopInfo);
+    var se=(payload.state&&payload.state.settings)||payload.settings;
+    if(se){
+      if(se.wifiSsid!=null&&String(se.wifiSsid).trim())wifiSsid=String(se.wifiSsid).trim();
+      if(se.wifiPass!=null&&String(se.wifiPass).trim())wifiPass=String(se.wifiPass).trim();
+    }
+    renderWifi();
     var src=(payload.state&&payload.state.photos)||payload.photos;
     inventory=(payload.state&&payload.state.inventory)||payload.inventory||{};
     photos=Array.isArray(src)?src.filter(function(x){return x&&x.id&&typeof x.data==='string'&&x.data.indexOf('data:image/')===0}):[];
@@ -1052,10 +1100,17 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     var hasIced=p.iced!=null;
     var meta=hasIced?('Hot '+money(p.price)+' · Iced '+money(p.iced)):(p.unitLabel||'');
     var price=hasIced?(money(p.price)+' / '+money(p.iced)):money(p.price),na=!drinkAvail(p);
+    var inc='';
+    if(p.cat==='barkada'&&p.desc){
+      inc='<div class="card-includes">'+p.desc.replace(/\.$/,'').split('+').map(function(x){
+        x=x.trim();var m=x.match(/^(\d+)\s*(.*)$/);
+        return '<span>'+esc(m?(m[1]+'× '+m[2]):x)+'</span>';
+      }).join('')+'</div>';
+    }
     return '<div class="card'+(na?' na':'')+'" role="button" tabindex="0" data-open="'+esc(p.id)+'" style="--cat:'+catColor(p.cat)+'">'+
       '<div class="plate"><img src="'+heroFor(p)+'" alt="" loading="lazy">'+(na?'<span class="na-tag">Not Available</span>':'')+(p.cat==='bestseller'?'<span class="best-badge">★ Best Seller</span>':'')+'</div>'+
       '<div class="card-body"><span class="rating">'+esc(GROUPS[p.cat]||'Menu')+'</span>'+
-        '<div class="card-name">'+esc(p.name)+'</div>'+
+        '<div class="card-name">'+esc(p.name)+'</div>'+inc+
         '<div class="card-meta"><span>'+meta+'</span><b>'+price+'</b>'+
           (na?'<span class="na-add">—</span>':'<button class="card-add" type="button" data-add="'+esc(p.id)+'" aria-label="Add '+esc(p.name)+'">+</button>')+
         '</div>'+
@@ -1142,7 +1197,10 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   });
   function posterBlock(title,tagline,cat,items){
     var media=items.slice(0,3).map(function(p){return '<img src="'+heroFor(p)+'" alt="" loading="lazy">'}).join('');
-    var rows=items.slice(0,4).map(function(p){return '<div><span>'+esc(p.name)+'</span><span>'+money(p.price)+'</span></div>'}).join('');
+    var rows=items.slice(0,4).map(function(p){
+      var sub=(cat==='barkada'&&p.desc)?'<small>'+esc(p.desc.replace(/\.$/,''))+'</small>':'';
+      return '<div><span>'+esc(p.name)+sub+'</span><span>'+money(p.price)+'</span></div>';
+    }).join('');
     return '<article class="poster"><div class="poster-media'+(items.length<3?' solo':'')+'">'+media+'</div><div class="poster-body">'+
       '<span class="poster-kicker">'+esc(tagline)+'</span><h2>'+esc(title)+'</h2>'+
       '<p class="poster-sub">Available sa table, walk-in, at partner orders.</p>'+
@@ -1162,6 +1220,14 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     if(e.target.closest('[data-my-order]')){showView('ticket');poll();pollStatuses();return}
     var c=e.target.closest('[data-feat-cat]');
     if(c){setActiveCat(c.dataset.featCat);showView('menu')}
+  });
+  var wifiBtn=$('wifiCopy');
+  if(wifiBtn)wifiBtn.addEventListener('click',function(){
+    var txt=wifiPass||'';
+    if(!txt)return;
+    var done=function(){toast('WiFi password copied')};
+    var fallback=function(){try{var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);done()}catch(e){toast('Password: '+txt,4000)}};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(fallback);else fallback();
   });
   $('searchInput').addEventListener('input',function(e){menuTab='menu';searchTerm=e.target.value.trim();renderMenu()});
   $('grid').addEventListener('click',function(e){
@@ -1692,6 +1758,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   tickClock();setInterval(tickClock,30000);
 
   loadMy();
+  renderWifi();
   loadReady();
   loadPending();
   applyTable();
