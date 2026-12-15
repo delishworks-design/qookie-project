@@ -9,7 +9,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#2A1B12">
-<meta name="description" content="Order coffee and cookies at KAPEtid. Pick your cup, send the order, watch for READY.">
+<meta name="description" content="Order coffee and cookies at KAPEtid. Pick your cup, send the order, watch for DONE.">
 <title>KAPEtid — Order here</title>
 <style>
   :root{
@@ -371,7 +371,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-15-1900';window.__BUILD=BUILD;
+  var BUILD='v2026-12-15-1910';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -486,9 +486,9 @@
         <div class="stub-label">ORDER NUMBER</div>
         <div class="t-num" id="tNum">#000</div>
         <div class="t-status" id="tStatus">IN THE QUEUE</div>
-        <div class="stamp" id="readyStamp" hidden>READY</div>
+        <div class="stamp" id="readyStamp" hidden>DONE</div>
       </div>
-      <div class="track" id="track"><span class="track-step">Placed</span><span class="track-step">Preparing</span><span class="track-step">Ready</span></div>
+      <div class="track" id="track"><span class="track-step">Placed</span><span class="track-step">Preparing</span><span class="track-step">Done</span></div>
       <p class="track-hint" id="trackHint">Keep this tab open for alerts</p>
       <p class="note" id="tWho">—</p>
       <div class="t-lines" id="tLines"></div>
@@ -619,7 +619,7 @@
 </div>
 <div id="readyPop" class="ready-pop" role="alert" hidden>
   <button id="readyPopClose" type="button" aria-label="Close">×</button>
-  <b id="readyPopTitle">YOUR ORDER IS READY</b>
+  <b id="readyPopTitle">YOUR ORDER IS DONE</b>
   <span id="readyPopText">—</span>
   <button id="readyPopView" class="btn" type="button">View order</button>
 </div>
@@ -1000,15 +1000,15 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     if(establishment||order.mode==='Delivery'){
       title='PREPARING FOR DELIVERY';
       msg='Order '+pad(order.id)+(name?' for '+name:'')+' is being prepared';
-      sub='We will update you here once it is ready to be delivered.';
+      sub='We will update you here once it is done and ready to be delivered.';
     }else if(order.mode==='Dine in'||orderMode==='Dine in'||tableNo){
       title='PREPARING YOUR ORDER';
       msg='Order '+pad(order.id)+(name?', '+name:'')+' — brewing now';
-      sub='We will bring it to your table when it is ready.';
+      sub='We will bring it to your table when it is done.';
     }else{
       title='PREPARING YOUR ORDER';
       msg='Order '+pad(order.id)+(name?', '+name:'')+' — brewing now';
-      sub='We will call you when it is ready.';
+      sub='We will call you when it is done.';
     }
     try{$('prepPopTitle').textContent=title;$('prepPopText').textContent=msg+' — '+sub;$('prepPop').hidden=false}catch(e){}
     toast(msg);
@@ -1600,7 +1600,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     if($('ticketEmpty'))$('ticketEmpty').hidden=has;
     if($('ticketBody'))$('ticketBody').hidden=!has;
     if(!has)return;
-    var done=o.status==='done';
+    var done=o.status==='done'||o.status==='ready';
     $('tNum').textContent=orderNo(o);
     var who=['For '+(o.customer||'Guest')];
     if(o.mode)who.push(o.mode);
@@ -1608,7 +1608,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     $('tWho').innerHTML=who.map(function(x){return '<span class="t-chip">'+esc(x)+'</span>'}).join('');
     var payMsg=(o.paymentMethod==='paymongo' && o.paymentStatus!=='paid') ? ' · PAY ONLINE / WAITING CONFIRMATION' : (o.paymentStatus==='paid'?' · PAID':'');
     var isDel=!!(o.establishment||o.mode==='Delivery');
-    $('tStatus').textContent=(o.status==='preparing'?'PREPARING':(o.status==='ready'?(isDel?'READY FOR DELIVERY':(o.table?'READY TO SERVE':'READY FOR PICKUP')):(done?'DONE':'IN THE QUEUE'))) + payMsg;
+    $('tStatus').textContent=(o.status==='preparing'?'PREPARING':(done?'DONE':'IN THE QUEUE')) + payMsg;
     $('tStatus').classList.toggle('is-ready',o.status==='ready'||done);
     $('readyStamp').hidden=!done;
     var tr=$('track');if(tr){var step=(o.status==='done'||o.status==='ready')?2:(o.status==='preparing'?1:0);for(var i=0;i<tr.children.length;i++){tr.children[i].classList.toggle('on',i<=step);tr.children[i].classList.toggle('done',i<step||done)}}
@@ -1663,12 +1663,12 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     if(uid){readyAck.push(uid);saveReady()}
     var name=(order.customer&&order.customer!=='Guest')?String(order.customer):'';
     var isDel=establishment||order.mode==='Delivery';
-    var msg=testMsg||('Order '+pad(order.id)+(name?', '+name:'')+(isDel?' is ready for delivery':' is ready'));
+    var msg=testMsg||('Order '+pad(order.id)+(name?', '+name:'')+(isDel?' is done — we will deliver it shortly':' is done — pick it up at the counter'));
     toast(msg);
     try{
       var rt=$('readyPopTitle'),rp=$('readyPopText');
-      if(rt)rt.textContent=isDel?'READY FOR DELIVERY':'YOUR ORDER IS READY';
-      if(rp)rp.textContent=testMsg?msg:(isDel?msg+' — we will deliver it shortly.':msg+' — pick it up at the counter.');
+      if(rt)rt.textContent='YOUR ORDER IS DONE';
+      if(rp)rp.textContent=testMsg?msg:(msg);
       $('readyPop').hidden=false;
     }catch(e){}
     ringReady();
@@ -1683,12 +1683,12 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
                 new Promise(function(r){setTimeout(function(){r(null)},2000)})
               ]);
               if(reg&&reg.showNotification){
-                await reg.showNotification('Your order is ready',{body:msg,tag:'qookie-'+order.uid,requireInteraction:true,renotify:true,vibrate:[350,120,350,120,600],silent:false});
+                await reg.showNotification('Your order is done',{body:msg,tag:'qookie-'+order.uid,requireInteraction:true,renotify:true,vibrate:[350,120,350,120,600],silent:false});
                 shown=true;
               }
             }catch(e){}
           }
-          if(!shown){try{new Notification('Your order is ready',{body:msg,tag:'qookie-'+order.uid,requireInteraction:true})}catch(e){}}
+          if(!shown){try{new Notification('Your order is done',{body:msg,tag:'qookie-'+order.uid,requireInteraction:true})}catch(e){}}
         }
       }catch(e){}
     }
@@ -1709,7 +1709,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
         if(!Object.prototype.hasOwnProperty.call(statusMap,uid))statusMap[uid]=status;
         else statusMap[uid]=status;
         if(status==='preparing')onPreparing(o);
-        if(status==='done')onReady(o);
+        if(status==='done'||status==='ready')onReady(o);
         if(currentOrder&&String(currentOrder.uid)===uid)absorbOrder(o);
       });
     }).catch(function(){}).then(function(){pollBusy=false});

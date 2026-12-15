@@ -563,7 +563,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-15-1900';window.__BUILD=BUILD;
+  var BUILD='v2026-12-15-1910';window.__BUILD=BUILD;
   function toast(msg,ms){try{var t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},ms||2100)}catch(e){}}
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
@@ -759,7 +759,6 @@
         <div class="chips" id="orderTabs">
           <button class="chip on" type="button" data-tab="incoming">Incoming <span class="tab-count" id="cnt-incoming"></span></button>
           <button class="chip" type="button" data-tab="preparing">Preparing <span class="tab-count" id="cnt-preparing"></span></button>
-          <button class="chip" type="button" data-tab="ready">Ready <span class="tab-count" id="cnt-ready"></span></button>
           <button class="chip" type="button" data-tab="transactions">Completed <span class="tab-count" id="cnt-transactions"></span></button>
           <button class="chip" type="button" data-tab="held">Held <span class="tab-count" id="cnt-held"></span></button>
           <button class="chip" type="button" data-tab="void">Void / refunded <span class="tab-count" id="cnt-void"></span></button>
@@ -2039,10 +2038,8 @@ function paymentSplit(list){
   return t;
 }
 function orderStatus(o){
-  if(o&&o.status)return o.status;
-  if(o&&o.paidAt)return 'preparing';
-  if(o&&o.source==='counter')return 'preparing';
-  return 'done';
+  var st=o&&o.status?o.status:(o&&o.paidAt?'preparing':(o&&o.source==='counter'?'preparing':'done'));
+  return st==='ready'?'done':st;
 }
 function inActiveShift(o){
   var s=activeSession();if(!s)return false;
@@ -2052,7 +2049,6 @@ function ordersForTab(tab){
   var list=state.orders.slice();
   if(tab==='incoming')list=list.filter(function(o){return orderStatus(o)==='pending'});
   else if(tab==='preparing')list=list.filter(function(o){return orderStatus(o)==='preparing'});
-  else if(tab==='ready')list=list.filter(function(o){return orderStatus(o)==='ready'});
   else if(tab==='done'||tab==='transactions')list=list.filter(function(o){return orderStatus(o)==='done'&&inActiveShift(o)});
   else if(tab==='void')list=list.filter(function(o){return orderStatus(o)==='void'||orderStatus(o)==='refunded'});
   else if(tab==='held')return state.tickets;
@@ -2061,7 +2057,7 @@ function ordersForTab(tab){
 }
 function orderTabList(){
   var list=ordersForTab(orderTab);
-  if(['incoming','preparing','ready'].indexOf(orderTab)>-1)return list.sort(function(a,b){
+  if(['incoming','preparing'].indexOf(orderTab)>-1)return list.sort(function(a,b){
     if(!!b.priority!==!!a.priority)return b.priority?1:-1;
     return sortTime(b,a);
   });
@@ -2111,18 +2107,15 @@ function renderOrders(){
     var changeAmt=(o.payments||[]).reduce(function(a,p){return a+num(p.change||0)},0);
     var cashLine=cashAmt?'<div class="tiny">Cash '+money(cashAmt)+' · Change '+money(changeAmt)+'</div>':'';
     var paidNow=orderPaid(o);
-    var primaryKey=unpaid?'pay':(st==='pending'?'kitchen':(st==='preparing'?'ready':(st==='ready'?'done':'')));
+    var primaryKey=unpaid?'pay':(st==='pending'?'kitchen':(st==='preparing'?'done':''));
     var primary=primaryKey==='pay'?'<button class="btn primary" data-pay="'+esc(o.uid)+'" type="button">Payment</button>':
       primaryKey==='kitchen'?'<button class="btn dark" data-print-order="'+esc(o.uid)+'" type="button">Kitchen Ticket</button>':
-      primaryKey==='ready'?'<button class="btn" data-status="ready" type="button">Mark ready</button>':
       primaryKey==='done'?'<button class="btn dark" data-status="done" type="button">Done</button>':'';
     var more='<button class="btn sm" data-detail="'+esc(o.uid)+'" type="button">Details</button>';
     if(st==='pending'&&primaryKey!=='kitchen')more+='<button class="btn sm" data-print-order="'+esc(o.uid)+'" type="button">Kitchen ticket</button>';
-    if(st==='preparing'&&primaryKey!=='ready')more+='<button class="btn sm" data-status="ready" type="button">Mark ready</button>';
-    if(st==='ready'&&primaryKey!=='done')more+='<button class="btn sm" data-status="done" type="button">Done</button>';
     more+=paidNow?'<button class="btn sm danger" data-void="'+esc(o.uid)+'" data-perm="void" type="button">Void</button><button class="btn sm danger" data-refund="'+esc(o.uid)+'" data-perm="refund" type="button">Refund</button>':'<button class="btn sm danger" data-dismiss-order="'+esc(o.uid)+'" type="button">Dismiss</button>';
-    if(!['pending','ready','done','void','refunded'].includes(st))more+='<button class="btn sm" data-print-order="'+esc(o.uid)+'" type="button">Kitchen ticket</button>';
-    if(!['ready','done','void','refunded'].includes(st))more+='<button class="btn sm" data-priority="'+esc(o.uid)+'" type="button">'+(o.priority?'Remove priority':'Priority')+'</button>';
+    if(!['pending','done','void','refunded'].includes(st))more+='<button class="btn sm" data-print-order="'+esc(o.uid)+'" type="button">Kitchen ticket</button>';
+    if(!['done','void','refunded'].includes(st))more+='<button class="btn sm" data-priority="'+esc(o.uid)+'" type="button">'+(o.priority?'Remove priority':'Priority')+'</button>';
     return '<div class="queue-row order-card order-'+esc(st)+(['void','refunded'].includes(st)?' voided':'')+'" data-uid="'+esc(o.uid)+'">'+
       '<div class="order-top"><b class="oid">'+orderNo(o)+'</b>'+tags+'<span class="elapsed">'+age+' min</span></div>'+
       '<div class="order-items">'+itemLines+'</div>'+
@@ -2149,6 +2142,7 @@ function applyRemoteStatus(p,silent){
   var o=state.orders.find(function(x){return String(x.uid)===String(p.uid)});
   if(!o)return;
   var st=String(p.status),at=p.statusAt||new Date().toISOString(),terminal=['done','void','refunded'];
+  if(st==='ready')st='done';
   if(o.status===st&&!(st==='done'&&o.source!=='counter'&&!o.paidAt))return;
   if(o.statusAt&&new Date(at).getTime()<new Date(o.statusAt).getTime())return;
   if(terminal.indexOf(o.status)>-1&&terminal.indexOf(st)<0)return;
@@ -2430,7 +2424,7 @@ function kitchenHtml(o){
   return '<div class="receipt"><div class="rh"><b>KITCHEN TICKET</b><br>'+esc(state.shop.name)+'</div>'+
     '<div class="rr"><span>'+orderNo(o)+'</span><span>'+new Date(o.ts).toLocaleTimeString('en-PH')+'</span></div>'+
     '<div class="rr"><span>'+esc(o.mode||'')+(o.table?' · Table '+esc(o.table):'')+'</span><span>'+(o.priority?'PRIORITY':'')+'</span></div>'+
-    '<hr>'+['pending','preparing','ready','done'].map(function(s){return '<div>[ '+s.toUpperCase()+' ]</div>'}).join('')+
+    '<hr>'+['pending','preparing','done'].map(function(s){return '<div>[ '+s.toUpperCase()+' ]</div>'}).join('')+
     '<hr>'+(o.items||[]).map(function(i){return '<div style="font-size:16px"><b>'+num(i.qty)+' × '+esc(i.name)+'</b></div><div>'+esc(i.note||'')+'</div>'}).join('')+
     (o.notes?'<div style="margin-top:8px"><b>NOTE: '+esc(o.notes)+'</b></div>':'')+'</div>';
 }
@@ -3209,7 +3203,7 @@ on('opTendered','input',renderOrderPay);
 on('opQuick','click',function(e){var b=e.target.closest('[data-opquick]');if(!b)return;$('opTendered').value=num(b.dataset.opquick);renderOrderPay()});
 on('opConfirm','click',confirmOrderPay);
 on('printKitchenAll','click',async function(){
-  var list=state.orders.filter(function(o){return ['pending','preparing','ready'].indexOf(orderStatus(o))>-1});
+  var list=state.orders.filter(function(o){return ['pending','preparing'].indexOf(orderStatus(o))>-1});
   if(!list.length){toast('No active kitchen tickets');return}
   if(window.__kapetidNativePrinterConnected||btChar||serialWriter){for(var i=0;i<list.length;i++){await printKitchenDevice(list[i])}return}
   printArea(list.map(kitchenHtml).join('<div style="page-break-after:always"></div>'),true);
