@@ -189,8 +189,13 @@
   .section-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--brown-3);margin:16px 0 8px;font-weight:700}
   .size-chips{display:flex;gap:8px}
   .size-chips button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--paper);color:var(--muted);font-size:12px}
+  .sheet-actions .btn:disabled,.btn.primary:disabled{opacity:.55;filter:saturate(.7)}
   .size-chips button.on{background:var(--tan);border-color:var(--tan);color:var(--paper);font-weight:700}
   .about{font-size:13px;line-height:1.55;color:var(--brown-3);margin:0;font-weight:700}
+  .bundle-box{margin:2px 0 4px}
+  .bundle-slot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0}
+  .bundle-slot span{font-size:12px;font-weight:700;color:var(--brown-3)}
+  .bundle-slot select{flex:1;max-width:210px;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:var(--cream);color:var(--ink);font:700 12px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--brown-3) 50%),linear-gradient(135deg,var(--brown-3) 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:26px}
   .volume-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
   .volume-row span{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:14px}
 
@@ -366,7 +371,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-14-1730';window.__BUILD=BUILD;
+  var BUILD='v2026-12-15-1900';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -593,6 +598,7 @@
     <div class="detail-meta"><span class="price" id="detailPrice">₱0</span><span class="unit" id="detailUnit">1 pc</span></div>
     <p class="section-label" id="serveLabel">Serve</p>
     <div class="size-chips" id="detailSizes"></div>
+    <div class="bundle-box" id="detailBundle" hidden></div>
     <p class="section-label">About</p>
     <p class="about" id="detailAbout">—</p>
     <div class="volume-row"><span>Quantity</span>
@@ -819,9 +825,9 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     {id:"mini-red-velvet",name:"Mini Red Velvet",cat:"minicookies",price:25,img:"assets/photos/products/red-velvet-cookie.jpg",unitLabel:"1 pc",desc:"Small bite cookie — Red Velvet."},
     {id:"mini-chocolate-madness",name:"Mini Chocolate Madness",cat:"minicookies",price:25,img:"assets/photos/products/choc-madness-cookie.jpg",unitLabel:"1 pc",desc:"Small bite cookie — Chocolate Madness."},
     {id:"mini-biscoff",name:"Mini Biscoff",cat:"minicookies",price:25,img:"assets/photos/products/biscoff-cookie.jpg",unitLabel:"1 pc",desc:"Small bite cookie — Biscoff."},
-    {id:"barkada-starter",name:"Barkada Starter",cat:"barkada",price:299,img:"assets/photos/products/barkada-starter.jpg",unitLabel:"Good for 2",desc:"2 Milk Tea + 1 French Fries + 1 Nachos."},
-    {id:"coffee-tambay",name:"Coffee Tambay",cat:"barkada",price:399,img:"assets/photos/products/coffee-tambay.jpg",unitLabel:"Good for 2",desc:"2 Iced Spanish Latte + 1 French Fries + 1 Nachos."},
-    {id:"barkada-of-four",name:"Barkada of Four",cat:"barkada",price:499,img:"assets/photos/products/barkada-of-four.jpg",unitLabel:"Good for 4",desc:"4 Milk Tea + 1 French Fries + 1 Nachos."},
+    {id:"barkada-starter",name:"Barkada Starter",cat:"barkada",price:299,img:"assets/photos/products/barkada-starter.jpg",unitLabel:"Good for 2",desc:"2 Milk Tea (choose flavor) + 1 French Fries + 1 Nachos."},
+    {id:"coffee-tambay",name:"Coffee Tambay",cat:"barkada",price:399,img:"assets/photos/products/coffee-tambay.jpg",unitLabel:"Good for 2",desc:"2 Iced Coffee (Spanish Latte / Cappuccino / Caramel Macchiato) + 1 French Fries + 1 Nachos."},
+    {id:"barkada-of-four",name:"Barkada of Four",cat:"barkada",price:499,img:"assets/photos/products/barkada-of-four.jpg",unitLabel:"Good for 4",desc:"4 Milk Tea (choose flavor) + 1 French Fries + 1 Nachos."},
   ];
   var GROUPS={snacks:'Snacks',
     coffee:'Coffee',noncoffee:'Non-Coffee',bestseller:'Best Seller',frappe:'Frappe',refresher:'Refresher',milktea:'Milktea',
@@ -896,7 +902,9 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     var dl=$('dineLabel');if(dl)dl.textContent='Dine in · Table '+tableNo;
     renderTableSession();
   }
-  var detailId=null,detailVariant=null,detailQty=1;
+  var detailId=null,detailVariant=null,detailQty=1,bundleSel=[],detailUnavailable=false;
+  var BUNDLE={'barkada-starter':{slots:2,kind:'milktea',label:'Milk Tea'},'coffee-tambay':{slots:2,kind:'coffee',label:'Iced Coffee'},'barkada-of-four':{slots:4,kind:'milktea',label:'Milk Tea'}};
+  var COFFEE_FLAVORS=['spanish-latte','cappuccino','caramel-macchiato'];
   var myUids=[],knownOrders=[],statusMap={},currentOrder=null,readyAck=[],preparingAck=[];
   var pollBusy=false,sending=false,pollingStarted=false,toastTimer=null,submit=null;
 
@@ -1087,7 +1095,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
         var m=null;
         rp.forEach(function(x){if(!m&&(String(x.id)===String(p.id)||x.name===p.name))m=x});
         if(!m)return;
-        if(typeof m.desc==='string'&&m.desc.trim())p.desc=m.desc.trim();
+        if(typeof m.desc==='string'&&m.desc.trim()&&p.cat!=='barkada')p.desc=m.desc.trim();
         if(typeof m.img==='string'&&m.img.trim())p.img=m.img.trim();
         var pid=m.photo||m.photoId;
         if(pid&&photos.some(function(x){return x.id===pid}))p.photoId=pid;
@@ -1184,8 +1192,9 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     var p=null;products.forEach(function(x){if(String(x.id)===String(id))p=x});
     if(!p)return;
     var na=!drinkAvail(p);
+    detailUnavailable=na;
     $('buyBtn').disabled=na;$('buyBtn').textContent=na?'Not Available':'Buy now';
-    detailId=id;detailVariant=p.iced!=null?'Iced':null;detailQty=1;
+    detailId=id;detailVariant=null;detailQty=1;bundleSel=[];
     $('detailHero').src=heroFor(p);
     $('detailName').textContent=p.name;
     $('detailAbout').textContent=aboutFor(p);
@@ -1198,17 +1207,40 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   function renderDetail(){
     var p=null;products.forEach(function(x){if(String(x.id)===String(detailId))p=x});
     if(!p)return;
-    var has=p.iced!=null;
+    var has=p.iced!=null,need=has&&!detailVariant;
     var unit=has?(detailVariant==='Iced'?num(p.iced):num(p.price)):num(p.price);
-    $('detailPrice').textContent=money(unit);
+    $('detailPrice').textContent=need?(money(p.price)+'–'+money(p.iced)):money(unit);
     $('detailQty').textContent=detailQty;
-    $('detailUnit').textContent=has?detailVariant:(p.unitLabel||'');
+    $('detailUnit').textContent=need?'Pumili ng Hot o Iced':(has?detailVariant:(p.unitLabel||''));
+    renderBundle(p);
+    var bcfg=BUNDLE[p.id];
+    var missing=false;
+    if(bcfg){var got=0;for(var bi=0;bi<bcfg.slots;bi++){if(bundleSel[bi])got++}missing=got<bcfg.slots}
+    $('buyBtn').disabled=detailUnavailable||need||!!missing;
+    $('buyBtn').textContent=detailUnavailable?'Not Available':(need?'Select Hot or Iced':(missing?'Select flavors':'Buy now'));
     if(has){
       $('detailSizes').innerHTML=[['Hot',p.price],['Iced',p.iced]].map(function(v){
         var on=v[0]===detailVariant;
         return '<button type="button" data-variant="'+v[0]+'" aria-pressed="'+on+'" class="'+(on?'on':'')+'">'+v[0]+' '+money(v[1])+'</button>';
       }).join('');
     }
+  }
+  function renderBundle(p){
+    var box=$('detailBundle');if(!box)return;
+    var cfg=BUNDLE[p.id];
+    if(!cfg){box.hidden=true;box.innerHTML='';return}
+    var list=cfg.kind==='coffee'
+      ? COFFEE_FLAVORS.map(function(id){return products.filter(function(x){return String(x.id)===id})[0]}).filter(Boolean)
+      : products.filter(function(x){return x.cat==='milktea'});
+    var html='<p class="section-label">Piliin ang '+cfg.label+' · '+cfg.slots+' cups</p>';
+    for(var i=0;i<cfg.slots;i++){
+      var sel=bundleSel[i]||'';
+      html+='<div class="bundle-slot"><span>'+cfg.label+' '+(i+1)+'</span><select data-slot="'+i+'">'+
+        '<option value="">Select flavor</option>'+
+        list.map(function(x){return '<option value="'+esc(x.name)+'"'+(sel===x.name?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+
+        '</select></div>';
+    }
+    box.innerHTML=html;box.hidden=false;
   }
   function lineUnit(it){return num(it.price)}
   function lineTotal(it){return lineUnit(it)*it.qty}
@@ -1219,7 +1251,9 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     if(pp&&!drinkAvail(pp)){toast(pp.name+' — Not Available');return}
     var p=null;products.forEach(function(x){if(String(x.id)===String(id))p=x});
     if(!p)return;
-    if(p.iced!=null){if(variant!=='Hot')variant='Iced'}else{variant=null}
+    if(p.iced!=null){
+      if(variant!=='Hot'&&variant!=='Iced'){toast('Pumili muna ng Hot o Iced');openDetail(p.id);return}
+    }else if(!BUNDLE[p.id]){variant=null}
     var unit=p.iced!=null?(variant==='Iced'?num(p.iced):num(p.price)):num(p.price);
     var found=null;
     cart.forEach(function(it){if(it.id===p.id&&(it.variant||null)===(variant||null))found=it});
@@ -1270,7 +1304,13 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   if(wifiBtn)wifiBtn.addEventListener('click',copyWifiPass);
   $('searchInput').addEventListener('input',function(e){menuTab='menu';searchTerm=e.target.value.trim();renderMenu()});
   $('grid').addEventListener('click',function(e){
-    if(e.target.closest('.card-add')){e.stopPropagation();addItem(e.target.closest('.card-add').dataset.add,null,1);return}
+    if(e.target.closest('.card-add')){
+      e.stopPropagation();
+      var pid=e.target.closest('.card-add').dataset.add;
+      var pp=products.filter(function(x){return String(x.id)===String(pid)})[0];
+      if(pp&&(pp.iced!=null||BUNDLE[pp.id])){openDetail(pid);return}
+      addItem(pid,null,1);return;
+    }
     var card=e.target.closest('.card');
     if(card)openDetail(card.dataset.open);
   });
@@ -1278,6 +1318,12 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     if(e.key!=='Enter')return;
     var card=e.target.closest('.card');
     if(card)openDetail(card.dataset.open);
+  });
+  var bundleBox=$('detailBundle');
+  if(bundleBox)bundleBox.addEventListener('change',function(e){
+    var s=e.target.closest('select[data-slot]');if(!s)return;
+    bundleSel[Number(s.dataset.slot)]=s.value;
+    renderDetail();
   });
   $('detailSizes').addEventListener('click',function(e){
     var b=e.target.closest('button[data-variant]');if(!b)return;
@@ -1290,7 +1336,15 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   });
   $('buyBtn').addEventListener('click',function(){
     if(!detailId)return;
-    addItem(detailId,detailVariant,detailQty);
+    var p=products.filter(function(x){return String(x.id)===String(detailId)})[0];
+    if(!p)return;
+    var variant=detailVariant;
+    if(BUNDLE[p.id]){
+      var got=0;for(var bi=0;bi<BUNDLE[p.id].slots;bi++){if(bundleSel[bi])got++}
+      if(got<BUNDLE[p.id].slots){toast('Pumili ng flavor para sa bawat drink');return}
+      variant=bundleSel.slice(0,BUNDLE[p.id].slots).join(' / ');
+    }
+    addItem(detailId,variant,detailQty);
     $('detailSheet').hidden=true;
     openCheckout();
   });
