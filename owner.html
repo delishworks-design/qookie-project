@@ -235,7 +235,7 @@ function renderAll(){
   var active=sessions.find(function(s){return !s.closedAt});
   $('kpis').innerHTML=[
     ['Sales',money(daySum),'ok'],['Orders',dayList.length,''],['Avg / order',money(dayList.length?daySum/dayList.length:0),'info'],
-    ['Est. profit',money(profit),''],['Cash',money(cash),'ok'],['Digital',money(digital),'info'],
+    ['Est. profit',money(profit),''],['Cash',money(cash),'ok'],['GCash',money(digital),'info'],
     ['7-day sales',money(weekSum),''],['Open session',active?'Yes':'No','']
   ].map(function(x,i){return '<div class="kpi '+(i===0?'primary ':'')+x[2]+'"><span>'+x[0]+'</span><b>'+x[1]+'</b>'+(i===0?'<small>'+esc(picked.toLocaleDateString('en-PH',{month:'short',day:'numeric'}))+(unpaid>0?' · '+money(unpaid)+' unpaid':'')+'</small>':'')+'</div>'}).join('');
 
@@ -244,8 +244,7 @@ function renderAll(){
     days.push({label:d.toLocaleDateString('en-PH',{weekday:'short',day:'numeric'}),value:orders.filter(function(o){return valid(o)&&dayKey(o.ts)===k}).reduce(function(a,o){return a+amount(o)},0),color:PALETTE[i%PALETTE.length]})}
   $('weekDonut').innerHTML=donutHtml(days,money(weekSum),'7-day total','No sales in these 7 days.');
 
-  var payRows=[{label:'Cash',value:cash,color:PALETTE[1]},{label:'Digital',value:digital,color:PALETTE[2]}];
-  if(unpaid>0)payRows.push({label:'Unpaid',value:unpaid,color:PALETTE[3]});
+  var payRows=[{label:'Cash',value:cash,color:PALETTE[1]},{label:'GCash',value:digital,color:PALETTE[2]}];
   $('payDonut').innerHTML=donutHtml(payRows,money(daySum),'day sales');
 
   var cats={};
