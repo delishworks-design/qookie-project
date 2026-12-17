@@ -84,7 +84,7 @@
   .calbar input[type=date]{border:0;background:transparent;font-size:16px;font-weight:700;width:100%;min-height:28px;padding:0;outline:none}
   .navbtn{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
   .todaybtn{height:44px;padding:0 11px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;cursor:pointer;color:var(--accent)}
-  .seldate{display:block;font-size:13px;color:var(--muted);font-weight:600}
+  .seldate{display:block;font-size:21px;letter-spacing:-.03em;color:var(--ink);font-weight:800}
   .donut{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center}
   .donut svg{width:150px;height:150px;display:block}
   .donut .leg{display:flex;flex-direction:column;gap:7px;min-width:0}
@@ -124,11 +124,10 @@
     <button class="active" type="button" data-side="home"><i>▤</i>Overview</button>
     <button type="button" data-side="refresh"><i>↻</i>Refresh</button>
     <button type="button" data-side="settings"><i>⚙</i>Settings</button>
-    <div class="foot">Overview only · KAPEtid</div>
   </aside>
-  <div class="bar"><b>KAPEtid</b><small>Owner</small><span class="spacer"></span><span class="tag">Overview only</span></div>
+  <div class="bar"><b>KAPEtid</b><small>Owner</small><span class="spacer"></span></div>
   <main>
-    <div class="head"><div><h1>CEO Overview</h1><span class="seldate" id="selDate"></span></div><span class="spacer"></span><span class="muted" id="asOf"></span></div>
+    <div class="head"><div><span class="seldate" id="selDate"></span></div><span class="spacer"></span><span class="muted" id="asOf"></span></div>
     <div class="calbar">
       <button class="navbtn" id="dPrev" type="button" aria-label="Previous day">‹</button>
       <label class="datepick"><span>Sales date</span><input id="dPick" type="date"></label>
