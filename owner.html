@@ -94,6 +94,12 @@
   .legrow b{font-variant-numeric:tabular-nums;font-weight:700}
   .legrow small{color:var(--muted);font-size:10px;margin-left:4px;font-variant-numeric:tabular-nums}
   @media(max-width:440px){.donut{grid-template-columns:124px 1fr;gap:10px}.donut svg{width:124px;height:124px}}
+  .rings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+  .ring{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 6px 22px rgba(42,27,18,.05);min-width:0}
+  .ring svg{width:92px;height:92px;display:block}
+  .ring span{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;text-align:center;line-height:1.3}
+  .ring small{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+  @media(max-width:440px){.rings{gap:8px}.ring{padding:8px 4px 6px}.ring svg{width:82px;height:82px}}
 </style>
 </head>
 <body>
@@ -129,13 +135,14 @@
       <div class="card"><h2><i>◔</i> Payment mix</h2><div id="payDonut"></div></div>
       <div class="card"><h2><i>◔</i> Sales by category</h2><div id="catDonut"></div></div>
       <div class="card"><h2><i>◔</i> Order type</h2><div id="modeDonut"></div></div>
-      <div class="card"><h2><i>₱</i> Cash movement</h2><div id="cash"></div></div>
+      <div class="card"><h2><i>◔</i> Sales by hour</h2><div id="hourDonut"></div></div>
+      <div class="card"><h2><i>◔</i> Cash movement</h2><div id="cashDonut"></div><div id="cash"></div></div>
     </div>
     <div class="section">Products &amp; stock</div>
     <div class="grid">
       <div class="card"><h2><i>★</i> Best sellers</h2><div id="bestDonut"></div><div id="best"></div></div>
       <div class="card"><h2><i>≡</i> Transactions · selected day</h2><div id="recent"></div></div>
-      <div class="card"><h2><i>!</i> Out of stock</h2><div id="stockouts"></div></div>
+      <div class="card"><h2><i>◔</i> Stock status</h2><div id="stockDonut"></div><div id="stockouts"></div></div>
     </div>
   </main>
 </div>
@@ -205,6 +212,11 @@ function donutHtml(rows,center,sub,empty){
   }).join('');
   return '<div class="donut">'+svg+'<div class="leg">'+leg+'</div></div>';
 }
+function ringHtml(pct,val,lbl,sub,color){
+  pct=Math.max(0,Math.min(1,Number(pct)||0));
+  var r=42,c=2*Math.PI*r;
+  return '<div class="ring"><svg viewBox="0 0 110 110" role="img" aria-label="'+esc(lbl)+'"><circle cx="55" cy="55" r="'+r+'" fill="none" stroke="#EFE5D8" stroke-width="11"/><circle cx="55" cy="55" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+(pct*c).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 55 55)"/><text x="55" y="60" text-anchor="middle" font-size="13" font-weight="800" fill="#2A1B12">'+esc(val)+'</text></svg><span>'+esc(lbl)+'</span><small>'+esc(sub||'')+'</small></div>';
+}
 var selDate=ymd(new Date()),lastOrders=[],lastSessions=[],lastSt={};
 function setDate(v){
   if(!v)return;
@@ -232,12 +244,19 @@ function renderAll(){
   var weekStart=new Date(picked.getFullYear(),picked.getMonth(),picked.getDate()-6);
   var weekList=orders.filter(function(o){var t=new Date(o.ts);return valid(o)&&t>=weekStart&&t<new Date(picked.getFullYear(),picked.getMonth(),picked.getDate()+1)});
   var weekSum=weekList.reduce(function(a,o){return a+amount(o)},0);
-  var active=sessions.find(function(s){return !s.closedAt});
-  $('kpis').innerHTML=[
-    ['Sales',money(daySum),'ok'],['Orders',dayList.length,''],['Avg / order',money(dayList.length?daySum/dayList.length:0),'info'],
-    ['Est. profit',money(profit),''],['Cash',money(cash),'ok'],['GCash',money(digital),'info'],
-    ['7-day sales',money(weekSum),''],['Open session',active?'Yes':'No','']
-  ].map(function(x,i){return '<div class="kpi '+(i===0?'primary ':'')+x[2]+'"><span>'+x[0]+'</span><b>'+x[1]+'</b>'+(i===0?'<small>'+esc(picked.toLocaleDateString('en-PH',{month:'short',day:'numeric'}))+(unpaid>0?' · '+money(unpaid)+' unpaid':'')+'</small>':'')+'</div>'}).join('');
+  var weekOrders=weekList.length;
+  var weekAvg=weekOrders?weekSum/weekOrders:0;
+  var dayAvg=dayList.length?daySum/dayList.length:0;
+  var cashDigital=cash+digital||1;
+  var pctOf=function(a,b){return b>0?a/b:0};
+  $('kpis').className='rings';
+  $('kpis').innerHTML=
+    ringHtml(pctOf(daySum,weekSum),money(daySum),'Sales',Math.round(pctOf(daySum,weekSum)*100)+'% of 7 days','#C98E52')+
+    ringHtml(pctOf(dayList.length,weekOrders),String(dayList.length),'Orders',Math.round(pctOf(dayList.length,weekOrders)*100)+'% of 7 days','#5A7A4A')+
+    ringHtml(pctOf(dayAvg,weekAvg),money(dayAvg),'Avg / order','7-day avg '+money(weekAvg),'#3B6E8C')+
+    ringHtml(pctOf(profit,daySum),money(profit),'Est. profit',Math.round(pctOf(profit,daySum)*100)+'% margin','#8E6C88')+
+    ringHtml(pctOf(cash,cashDigital),money(cash),'Cash',Math.round(pctOf(cash,cashDigital)*100)+'% of paid','#5A7A4A')+
+    ringHtml(pctOf(digital,cashDigital),money(digital),'GCash',Math.round(pctOf(digital,cashDigital)*100)+'% of paid','#3B6E8C');
 
   var days=[];
   for(var i=6;i>=0;i--){var d=new Date(picked.getFullYear(),picked.getMonth(),picked.getDate()-i),k=ymd(d);
@@ -263,7 +282,16 @@ function renderAll(){
 
   var daySess=sessions.filter(function(s){return ymd(s.openedAt)===selDate});
   var shownSess=(daySess.length?daySess:sessions).slice(0,6);
-  $('cash').innerHTML=shownSess.length?(daySess.length?'':'<p class="muted" style="margin:0 0 8px">No session on this date — showing latest.</p>')+shownSess.map(function(s){return '<div class="row"><span>'+new Date(s.openedAt).toLocaleDateString('en-PH',{month:'short',day:'numeric'})+' '+new Date(s.openedAt).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})+' '+(s.closedAt?'Closed':'Open')+'</span><span>'+money((s.cashIn||[]).reduce(function(a,x){return a+Number(x.amount||0)},0)-(s.cashOut||[]).reduce(function(a,x){return a+Number(x.amount||0)},0))+'</span></div>'}).join(''):'<p class="muted">No cash sessions yet.</p>';
+  var inAmt=(shownSess.length?shownSess:sessions).reduce(function(a,s){return a+(s.cashIn||[]).reduce(function(x,y){return x+Number(y.amount||0)},0)},0);
+  var outAmt=(shownSess.length?shownSess:sessions).reduce(function(a,s){return a+(s.cashOut||[]).reduce(function(x,y){return x+Number(y.amount||0)},0)},0);
+  $('cashDonut').innerHTML=donutHtml([{label:'Cash in',value:inAmt,color:PALETTE[1]},{label:'Cash out',value:outAmt,color:PALETTE[3]}],money(inAmt-outAmt),'net','No cash movement yet.');
+  $('cash').innerHTML=shownSess.length?(daySess.length?'':'<p class="muted" style="margin:8px 0 6px">No session on this date — showing latest.</p>')+shownSess.map(function(s){return '<div class="row"><span>'+new Date(s.openedAt).toLocaleDateString('en-PH',{month:'short',day:'numeric'})+' '+new Date(s.openedAt).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})+' '+(s.closedAt?'Closed':'Open')+'</span><span>'+money((s.cashIn||[]).reduce(function(a,x){return a+Number(x.amount||0)},0)-(s.cashOut||[]).reduce(function(a,x){return a+Number(x.amount||0)},0))+'</span></div>'}).join(''):'<p class="muted">No cash sessions yet.</p>';
+
+  var hours={};
+  dayList.forEach(function(o){var h=new Date(o.ts).getHours();hours[h]=(hours[h]||0)+amount(o)});
+  var hourKeys=Object.keys(hours).map(Number).sort(function(a,b){return a-b});
+  var hourRows=hourKeys.map(function(h,i){var d=new Date(2000,0,1,h);return {label:d.toLocaleTimeString('en-PH',{hour:'numeric'}),value:hours[h],color:PALETTE[i%PALETTE.length]}});
+  $('hourDonut').innerHTML=donutHtml(hourRows,money(daySum),'day sales','No sales on this date.');
 
   var by={};dayList.forEach(function(o){(o.items||[]).forEach(function(i){var k=i.name;by[k]=by[k]||{qty:0,amt:0};by[k].qty+=Number(i.qty)||0;by[k].amt+=(Number(i.unit)||Number(i.price)||0)*(Number(i.qty)||0)})});
   var allBest=Object.keys(by).map(function(k){return {name:k,qty:by[k].qty,amt:by[k].amt}}).sort(function(a,b){return b.amt-a.amt});
@@ -277,7 +305,10 @@ function renderAll(){
   $('recent').innerHTML=dayList.length?dayList.slice(0,12).map(function(o){return '<div class="row"><span>'+new Date(o.ts).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})+' · '+pad(o.id)+' · '+esc(o.customer||'Walk-in')+'</span><span>'+money(o.total)+'</span></div>'}).join(''):'<p class="muted">No transactions on this date.</p>';
 
   var inv=st.inventory||{},outs=Object.keys(inv).filter(function(k){return inv[k]===false}).map(function(k){return k.split('_').map(function(x){return x.charAt(0).toUpperCase()+x.slice(1)}).join(' ')});
-  (st.products||[]).forEach(function(p){if(p.active!==false&&p.stockQty!=null&&Number(p.stockQty)<=0)outs.push(p.name)});
+  var tracked=Object.keys(inv).length;
+  (st.products||[]).forEach(function(p){if(p.active!==false&&p.stockQty!=null){tracked++;if(Number(p.stockQty)<=0)outs.push(p.name)}});
+  var outN=outs.length,inN=Math.max(0,tracked-outN);
+  $('stockDonut').innerHTML=donutHtml([{label:'Available',value:inN,color:PALETTE[1]},{label:'Out of stock',value:outN,color:PALETTE[3]}],String(outN),'out · '+tracked+' tracked','No stock tracking yet.');
   $('stockouts').innerHTML=outs.length?outs.slice(0,12).map(function(n){return '<div class="row"><span>'+esc(n)+'</span><span class="tag" style="color:var(--danger)">Out</span></div>'}).join(''):'<p class="muted">Everything is in stock.</p>';
   $('asOf').textContent='Updated '+new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
 }
