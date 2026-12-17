@@ -78,6 +78,22 @@
   #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#FFFDF9;padding:10px 18px;border-radius:999px;font-size:13px;z-index:60}
   @media(max-width:860px){.kpis{grid-template-columns:1fr 1fr}.kpi.primary{grid-column:span 2}.kpi.primary b{font-size:36px}}
   @media(max-width:560px){.grid,.kpis{grid-template-columns:1fr}.kpi.primary{grid-column:span 1}}
+  .calbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:16px;box-shadow:0 6px 22px rgba(42,27,18,.05)}
+  .calbar .datepick{flex:1;min-width:110px;display:flex;flex-direction:column;gap:1px;border:1px solid var(--line);border-radius:10px;padding:5px 10px;background:var(--bg)}
+  .calbar .datepick span{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .calbar input[type=date]{border:0;background:transparent;font-size:16px;font-weight:700;width:100%;min-height:28px;padding:0;outline:none}
+  .navbtn{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
+  .todaybtn{height:44px;padding:0 11px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;cursor:pointer;color:var(--accent)}
+  .seldate{display:block;font-size:13px;color:var(--muted);font-weight:600}
+  .donut{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center}
+  .donut svg{width:150px;height:150px;display:block}
+  .donut .leg{display:flex;flex-direction:column;gap:7px;min-width:0}
+  .legrow{display:flex;align-items:center;gap:7px;font-size:12px;min-width:0}
+  .legrow i{width:10px;height:10px;border-radius:3px;flex:none;display:block}
+  .legrow .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .legrow b{font-variant-numeric:tabular-nums;font-weight:700}
+  .legrow small{color:var(--muted);font-size:10px;margin-left:4px;font-variant-numeric:tabular-nums}
+  @media(max-width:440px){.donut{grid-template-columns:124px 1fr;gap:10px}.donut svg{width:124px;height:124px}}
 </style>
 </head>
 <body>
@@ -99,17 +115,26 @@
   </aside>
   <div class="bar"><b>KAPEtid</b><small>Owner</small><span class="spacer"></span><span class="tag">Overview only</span><button id="logoutBtn" class="logout" type="button">Log out</button></div>
   <main>
-    <div class="head"><h1>CEO Overview</h1><span class="spacer"></span><span class="muted" id="asOf"></span></div>
+    <div class="head"><div><h1>CEO Overview</h1><span class="seldate" id="selDate"></span></div><span class="spacer"></span><span class="muted" id="asOf"></span></div>
+    <div class="calbar">
+      <button class="navbtn" id="dPrev" type="button" aria-label="Previous day">‹</button>
+      <label class="datepick"><span>Sales date</span><input id="dPick" type="date"></label>
+      <button class="navbtn" id="dNext" type="button" aria-label="Next day">›</button>
+      <button class="todaybtn" id="dToday" type="button">Today</button>
+    </div>
     <div class="kpis" id="kpis"></div>
     <div class="section">Performance</div>
     <div class="grid">
-      <div class="card"><h2><i>▧</i> Daily sales · last 7 days</h2><div class="bars" id="bars"></div></div>
+      <div class="card"><h2><i>◔</i> Sales split · 7 days</h2><div id="weekDonut"></div></div>
+      <div class="card"><h2><i>◔</i> Payment mix</h2><div id="payDonut"></div></div>
+      <div class="card"><h2><i>◔</i> Sales by category</h2><div id="catDonut"></div></div>
+      <div class="card"><h2><i>◔</i> Order type</h2><div id="modeDonut"></div></div>
       <div class="card"><h2><i>₱</i> Cash movement</h2><div id="cash"></div></div>
     </div>
     <div class="section">Products &amp; stock</div>
     <div class="grid">
-      <div class="card"><h2><i>★</i> Best sellers</h2><div id="best"></div></div>
-      <div class="card"><h2><i>≡</i> Recent transactions</h2><div id="recent"></div></div>
+      <div class="card"><h2><i>★</i> Best sellers</h2><div id="bestDonut"></div><div id="best"></div></div>
+      <div class="card"><h2><i>≡</i> Transactions · selected day</h2><div id="recent"></div></div>
       <div class="card"><h2><i>!</i> Out of stock</h2><div id="stockouts"></div></div>
     </div>
   </main>
@@ -154,39 +179,113 @@ document.addEventListener('click',function(e){
   else if(a==='logout')doLogout();
 });
 function valid(o){return ['void','refunded'].indexOf(o.status||'done')===-1}
-function dayKey(ts){return new Date(ts).toDateString()}
+function ymd(d){d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parseYmd(s){var p=String(s).split('-');return new Date(Number(p[0]),Number(p[1])-1,Number(p[2]))}
+function dayKey(ts){return ymd(ts)}
 function amount(o){return Number(o.total)||0}
+function orderPayments(o){return (o&&(o.payments&&o.payments.length?o.payments:(o.payment?[o.payment]:[])))||[]}
+var PALETTE=['#C98E52','#5A7A4A','#3B6E8C','#A33A3A','#D9B382','#8E6C88','#4E8C8A','#B7792A','#8A7462'];
+var CAT_NAMES={coffee:'Coffee',milktea:'Milk Tea',snacks:'Snacks',barkada:'Barkada'};
+var CH_NAMES={table:'Dine in',partner:'Delivery',counter:'Take out'};
+function donutHtml(rows,center,sub,empty){
+  var total=rows.reduce(function(a,d){return a+d.value},0);
+  if(!total)return '<p class="muted">'+esc(empty||'No sales on this date.')+'</p>';
+  var r=54,c=2*Math.PI*r,off=0;
+  var segs=rows.filter(function(d){return d.value>0}).map(function(d){
+    var len=d.value/total*c;
+    var out='<circle cx="70" cy="70" r="'+r+'" fill="none" stroke="'+d.color+'" stroke-width="20" stroke-dasharray="'+len.toFixed(2)+' '+(c-len).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 70 70)"/>';
+    off+=len;return out;
+  }).join('');
+  var svg='<svg viewBox="0 0 140 140" role="img" aria-label="'+esc(center)+'">'+segs+
+    '<text x="70" y="68" text-anchor="middle" font-size="13.5" font-weight="800" fill="#2A1B12">'+esc(center)+'</text>'+
+    '<text x="70" y="84" text-anchor="middle" font-size="9" fill="#8A7462">'+esc(sub||'')+'</text></svg>';
+  var leg=rows.map(function(d){
+    var pct=total?Math.round(d.value/total*100):0;
+    return '<div class="legrow"><i style="background:'+d.color+'"></i><span class="lbl">'+esc(d.label)+'</span><span><b>'+money(d.value)+'</b><small>'+pct+'%</small></span></div>';
+  }).join('');
+  return '<div class="donut">'+svg+'<div class="leg">'+leg+'</div></div>';
+}
+var selDate=ymd(new Date()),lastOrders=[],lastSessions=[],lastSt={};
+function setDate(v){
+  if(!v)return;
+  selDate=v;$('dPick').value=v;
+  renderAll();
+}
+$('dPick').addEventListener('change',function(){setDate(this.value)});
+$('dPrev').addEventListener('click',function(){var d=parseYmd(selDate);d.setDate(d.getDate()-1);setDate(ymd(d))});
+$('dNext').addEventListener('click',function(){var d=parseYmd(selDate);d.setDate(d.getDate()+1);setDate(ymd(d))});
+$('dToday').addEventListener('click',function(){setDate(ymd(new Date()))});
+function renderAll(){
+  var orders=lastOrders,sessions=lastSessions,st=lastSt,now=new Date();
+  var picked=parseYmd(selDate),today=ymd(now);
+  $('dPick').value=selDate;
+  $('selDate').textContent=picked.toLocaleDateString('en-PH',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+(selDate===today?' · Today':'');
+  var dayList=orders.filter(function(o){return valid(o)&&dayKey(o.ts)===selDate}).sort(function(a,b){return new Date(b.ts)-new Date(a.ts)});
+  var daySum=dayList.reduce(function(a,o){return a+amount(o)},0);
+  var profit=dayList.reduce(function(a,o){return a+(Number(o.profit)||0)},0);
+  var cash=0,digital=0,unpaid=0;
+  dayList.forEach(function(o){
+    var ps=orderPayments(o);
+    if(!ps.length&&!(o.paidAt||o.paymentStatus==='paid')){unpaid+=amount(o);return}
+    ps.forEach(function(p){var v=Number(p.amount)||0;if(String(p.type||'').toLowerCase()==='cash')cash+=v;else digital+=v});
+  });
+  var weekStart=new Date(picked.getFullYear(),picked.getMonth(),picked.getDate()-6);
+  var weekList=orders.filter(function(o){var t=new Date(o.ts);return valid(o)&&t>=weekStart&&t<new Date(picked.getFullYear(),picked.getMonth(),picked.getDate()+1)});
+  var weekSum=weekList.reduce(function(a,o){return a+amount(o)},0);
+  var active=sessions.find(function(s){return !s.closedAt});
+  $('kpis').innerHTML=[
+    ['Sales',money(daySum),'ok'],['Orders',dayList.length,''],['Avg / order',money(dayList.length?daySum/dayList.length:0),'info'],
+    ['Est. profit',money(profit),''],['Cash',money(cash),'ok'],['Digital',money(digital),'info'],
+    ['7-day sales',money(weekSum),''],['Open session',active?'Yes':'No','']
+  ].map(function(x,i){return '<div class="kpi '+(i===0?'primary ':'')+x[2]+'"><span>'+x[0]+'</span><b>'+x[1]+'</b>'+(i===0?'<small>'+esc(picked.toLocaleDateString('en-PH',{month:'short',day:'numeric'}))+(unpaid>0?' · '+money(unpaid)+' unpaid':'')+'</small>':'')+'</div>'}).join('');
+
+  var days=[];
+  for(var i=6;i>=0;i--){var d=new Date(picked.getFullYear(),picked.getMonth(),picked.getDate()-i),k=ymd(d);
+    days.push({label:d.toLocaleDateString('en-PH',{weekday:'short',day:'numeric'}),value:orders.filter(function(o){return valid(o)&&dayKey(o.ts)===k}).reduce(function(a,o){return a+amount(o)},0),color:PALETTE[i%PALETTE.length]})}
+  $('weekDonut').innerHTML=donutHtml(days,money(weekSum),'7-day total','No sales in these 7 days.');
+
+  var payRows=[{label:'Cash',value:cash,color:PALETTE[1]},{label:'Digital',value:digital,color:PALETTE[2]}];
+  if(unpaid>0)payRows.push({label:'Unpaid',value:unpaid,color:PALETTE[3]});
+  $('payDonut').innerHTML=donutHtml(payRows,money(daySum),'day sales');
+
+  var cats={};
+  dayList.forEach(function(o){(o.items||[]).forEach(function(it){
+    var k=it.cat||'others',amt=(Number(it.unit)||Number(it.price)||0)*(Number(it.qty)||0);
+    cats[k]=cats[k]||{qty:0,full:0};cats[k].full+=amt;
+  })});
+  var catTotal=Object.keys(cats).reduce(function(a,k){return a+cats[k].full},0);
+  var catRows=Object.keys(cats).map(function(k,i){var nm=CAT_NAMES[k]||(k.charAt(0).toUpperCase()+k.slice(1));return {label:nm,value:cats[k].full,color:PALETTE[i%PALETTE.length]}}).sort(function(a,b){return b.value-a.value});
+  $('catDonut').innerHTML=donutHtml(catRows,money(catTotal||daySum),'item sales');
+
+  var modes={};
+  dayList.forEach(function(o){var m=o.mode||CH_NAMES[o.channel]||'Other';modes[m]=(modes[m]||0)+amount(o)});
+  var modeRows=Object.keys(modes).map(function(k,i){return {label:k,value:modes[k],color:PALETTE[i%PALETTE.length]}}).sort(function(a,b){return b.value-a.value});
+  $('modeDonut').innerHTML=donutHtml(modeRows,money(daySum),'orders');
+
+  var daySess=sessions.filter(function(s){return ymd(s.openedAt)===selDate});
+  var shownSess=(daySess.length?daySess:sessions).slice(0,6);
+  $('cash').innerHTML=shownSess.length?(daySess.length?'':'<p class="muted" style="margin:0 0 8px">No session on this date — showing latest.</p>')+shownSess.map(function(s){return '<div class="row"><span>'+new Date(s.openedAt).toLocaleDateString('en-PH',{month:'short',day:'numeric'})+' '+new Date(s.openedAt).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})+' '+(s.closedAt?'Closed':'Open')+'</span><span>'+money((s.cashIn||[]).reduce(function(a,x){return a+Number(x.amount||0)},0)-(s.cashOut||[]).reduce(function(a,x){return a+Number(x.amount||0)},0))+'</span></div>'}).join(''):'<p class="muted">No cash sessions yet.</p>';
+
+  var by={};dayList.forEach(function(o){(o.items||[]).forEach(function(i){var k=i.name;by[k]=by[k]||{qty:0,amt:0};by[k].qty+=Number(i.qty)||0;by[k].amt+=(Number(i.unit)||Number(i.price)||0)*(Number(i.qty)||0)})});
+  var allBest=Object.keys(by).map(function(k){return {name:k,qty:by[k].qty,amt:by[k].amt}}).sort(function(a,b){return b.amt-a.amt});
+  var top=allBest.slice(0,5),restAmt=allBest.slice(5).reduce(function(a,x){return a+x.amt},0);
+  var bestRows=top.map(function(x,i){return {label:x.name+' ×'+x.qty,value:x.amt,color:PALETTE[i%PALETTE.length]}});
+  if(restAmt>0)bestRows.push({label:'Others',value:restAmt,color:PALETTE[8]});
+  var bestTotal=top.reduce(function(a,x){return a+x.amt},restAmt);
+  $('bestDonut').innerHTML=donutHtml(bestRows,money(bestTotal),'item sales');
+  $('best').innerHTML=allBest.length?'<table><thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Amount</th></tr></thead><tbody>'+allBest.slice(0,8).map(function(x){return '<tr><td>'+esc(x.name)+'</td><td class="num">'+x.qty+'</td><td class="num">'+money(x.amt)+'</td></tr>'}).join('')+'</tbody></table>':'<p class="muted">No sales this date.</p>';
+
+  $('recent').innerHTML=dayList.length?dayList.slice(0,12).map(function(o){return '<div class="row"><span>'+new Date(o.ts).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})+' · '+pad(o.id)+' · '+esc(o.customer||'Walk-in')+'</span><span>'+money(o.total)+'</span></div>'}).join(''):'<p class="muted">No transactions on this date.</p>';
+
+  var inv=st.inventory||{},outs=Object.keys(inv).filter(function(k){return inv[k]===false}).map(function(k){return k.split('_').map(function(x){return x.charAt(0).toUpperCase()+x.slice(1)}).join(' ')});
+  (st.products||[]).forEach(function(p){if(p.active!==false&&p.stockQty!=null&&Number(p.stockQty)<=0)outs.push(p.name)});
+  $('stockouts').innerHTML=outs.length?outs.slice(0,12).map(function(n){return '<div class="row"><span>'+esc(n)+'</span><span class="tag" style="color:var(--danger)">Out</span></div>'}).join(''):'<p class="muted">Everything is in stock.</p>';
+  $('asOf').textContent='Updated '+new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
+}
 function load(){
   return fetch(RAW+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-    var orders=(j&&(j.orders||(j.state&&j.state.orders)))||[],st=(j&&j.state)||{},sessions=st.cashSessions||[];
-    var now=new Date(),today=dayKey(now),weekStart=new Date(now.getTime()-6*86400000);
-    var todayList=orders.filter(function(o){return valid(o)&&dayKey(o.ts)===today});
-    var weekList=orders.filter(function(o){return valid(o)&&new Date(o.ts)>=weekStart});
-    var todaySum=todayList.reduce(function(a,o){return a+amount(o)},0),weekSum=weekList.reduce(function(a,o){return a+amount(o)},0);
-    var cashIn=sessions.reduce(function(a,s){return a+(s.cashIn||[]).reduce(function(x,y){return x+(Number(y.amount)||0)},0)},0);
-    var cashOut=sessions.reduce(function(a,s){return a+(s.cashOut||[]).reduce(function(x,y){return x+(Number(y.amount)||0)},0)},0);
-    var active=sessions.find(function(s){return !s.closedAt});
-    var profit=weekList.reduce(function(a,o){return a+(Number(o.profit)||0)},0);
-    $('kpis').innerHTML=[
-      ['Today sales',money(todaySum),'ok'],['Orders today',todayList.length,''],['Weekly sales',money(weekSum),'info'],
-      ['Cash in',money(cashIn),'ok'],['Cash out',money(cashOut),'danger'],['Est. profit',money(profit),''],
-      ['Avg / order',money(weekList.length?weekSum/weekList.length:0),''],['Open session',active?'Yes':'No','']
-    ].map(function(x,i){return '<div class="kpi '+(i===0?'primary ':'')+x[2]+'"><span>'+x[0]+'</span><b>'+x[1]+'</b>'+(i===0?'<small>Updated just now</small>':'')+'</div>'}).join('');
-    var days=[];
-    for(var i=6;i>=0;i--){var d=new Date(now.getTime()-i*86400000),k=dayKey(d);days.push({label:d.toLocaleDateString('en-PH',{weekday:'short'}),total:orders.filter(function(o){return valid(o)&&dayKey(o.ts)===k}).reduce(function(a,o){return a+amount(o)},0)})}
-    var max=Math.max.apply(null,days.map(function(d){return d.total}).concat([1]));
-    $('bars').innerHTML=days.map(function(d){return '<div class="barcol"><b>'+money(d.total)+'</b><i style="height:'+Math.max(2,Math.round(d.total/max*110))+'px"></i><small>'+d.label+'</small></div>'}).join('');
-    var sess=sessions.slice(0,6);
-    $('cash').innerHTML=sess.length?sess.map(function(s){return '<div class="row"><span>'+new Date(s.openedAt).toLocaleDateString('en-PH')+' '+(s.closedAt?'Closed':'Open')+'</span><span>'+money((s.cashIn||[]).reduce(function(a,x){return a+Number(x.amount||0)},0)- (s.cashOut||[]).reduce(function(a,x){return a+Number(x.amount||0)},0))+'</span></div>'}).join(''):'<p class="muted">No cash sessions yet.</p>';
-    var by={};weekList.forEach(function(o){(o.items||[]).forEach(function(i){var k=i.name;by[k]=by[k]||{qty:0,amt:0};by[k].qty+=Number(i.qty)||0;by[k].amt+=(Number(i.unit)||Number(i.price)||0)*(Number(i.qty)||0)})});
-    var best=Object.keys(by).map(function(k){return {name:k,qty:by[k].qty,amt:by[k].amt}}).sort(function(a,b){return b.qty-a.qty}).slice(0,8);
-    $('best').innerHTML=best.length?'<table><thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Amount</th></tr></thead><tbody>'+best.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td class="num">'+x.qty+'</td><td class="num">'+money(x.amt)+'</td></tr>'}).join('')+'</tbody></table>':'<p class="muted">No sales this week.</p>';
-    var recent=orders.slice().sort(function(a,b){return new Date(b.ts)-new Date(a.ts)}).slice(0,8);
-    $('recent').innerHTML=recent.length?recent.map(function(o){return '<div class="row"><span>'+pad(o.id)+' · '+esc(o.customer||'Walk-in')+'</span><span>'+money(o.total)+'</span></div>'}).join(''):'<p class="muted">No transactions yet.</p>';
-    var inv=st.inventory||{},outs=Object.keys(inv).filter(function(k){return inv[k]===false}).map(function(k){return k.split('_').map(function(x){return x.charAt(0).toUpperCase()+x.slice(1)}).join(' ')});
-    (st.products||[]).forEach(function(p){if(p.active!==false&&p.stockQty!=null&&Number(p.stockQty)<=0)outs.push(p.name)});
-    $('stockouts').innerHTML=outs.length?outs.slice(0,12).map(function(n){return '<div class="row"><span>'+esc(n)+'</span><span class="tag" style="color:var(--danger)">Out</span></div>'}).join(''):'<p class="muted">Everything is in stock.</p>';
-    $('asOf').textContent='Updated '+new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
+    lastOrders=(j&&(j.orders||(j.state&&j.state.orders)))||[];lastSt=(j&&j.state)||{};lastSessions=lastSt.cashSessions||[];
+    renderAll();
   }).catch(function(){});
 }
 function pad(n){return '#'+String(n).padStart(3,'0')}
