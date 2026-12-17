@@ -22,6 +22,8 @@
   .head-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .pill{background:color-mix(in srgb,var(--accent) 16%,var(--paper));color:#8A5B28;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:999px}
   .updated{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .stale{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#FBEFEF;border:1px solid #E6C7C7;color:#7A2A2A;font-size:12px;line-height:1.45}
+  .stale b{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
   .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
   .kpi.primary{grid-column:span 2;background:linear-gradient(135deg,#C98E52,#A96F38);color:#FFFDF9;border-color:transparent;box-shadow:0 10px 26px rgba(169,111,56,.28)}
   .kpi.primary span{color:#FBEBDD}
@@ -140,6 +142,7 @@
   <div class="bar"><b>KAPEtid</b><span class="spacer"></span></div>
   <main>
     <div class="head"><div><span class="eyebrow" id="selWeekday">—</span><h1 id="selDate">—</h1></div><div class="head-meta"><span class="pill" id="todayBadge" hidden>Today</span><span class="updated" id="asOf"></span></div></div>
+    <div class="stale" id="staleBar" hidden></div>
     <div class="calbar">
       <button class="navbtn" id="dPrev" type="button" aria-label="Previous day">‹</button>
       <label class="datepick"><span>Sales date</span><input id="dPick" type="date"></label>
@@ -245,7 +248,7 @@ function ringHtml(pct,val,lbl,sub,color){
   var r=42,c=2*Math.PI*r;
   return '<div class="ring"><svg viewBox="0 0 110 110" role="img" aria-label="'+esc(lbl)+'"><circle cx="55" cy="55" r="'+r+'" fill="none" stroke="#EFE5D8" stroke-width="11"/><circle cx="55" cy="55" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+(pct*c).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 55 55)"/><text x="55" y="60" text-anchor="middle" font-size="13" font-weight="800" fill="#2A1B12">'+esc(val)+'</text></svg><span>'+esc(lbl)+'</span><small>'+esc(sub||'')+'</small></div>';
 }
-var selDate=ymd(new Date()),lastOrders=[],lastSessions=[],lastSt={};
+var selDate=ymd(new Date()),lastOrders=[],lastSessions=[],lastSt={},lastSyncedAt=0;
 function setDate(v){
   if(!v)return;
   selDate=v;$('dPick').value=v;
@@ -340,11 +343,22 @@ function renderAll(){
   var outN=outs.length,inN=Math.max(0,tracked-outN);
   $('stockDonut').innerHTML=donutHtml([{label:'Available',value:inN,color:PALETTE[1]},{label:'Out of stock',value:outN,color:PALETTE[3]}],String(outN),'out · '+tracked+' tracked','No stock tracking yet.');
   $('stockouts').innerHTML=outs.length?outs.slice(0,12).map(function(n){return '<div class="row"><span>'+esc(n)+'</span><span class="tag" style="color:var(--danger)">Out</span></div>'}).join(''):'<p class="muted">Everything is in stock.</p>';
+  var sb=$('staleBar');
+  if(lastSyncedAt){
+    var ageMin=Math.floor((Date.now()-lastSyncedAt)/60000);
+    var syncedTxt=new Date(lastSyncedAt).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+    if(ageMin>15){
+      var ageTxt=ageMin<60?ageMin+' min ago':(ageMin<1440?Math.floor(ageMin/60)+' hr ago':Math.floor(ageMin/1440)+' day'+(Math.floor(ageMin/1440)>1?'s':'')+' ago');
+      sb.innerHTML='<b>Sales data is stale</b>Last POS sync: '+esc(syncedTxt)+' ('+ageTxt+'). Recent orders are not included yet. In the POS app go to Settings → Sync → Sync now.';
+      sb.hidden=false;
+    }else sb.hidden=true;
+  }else sb.hidden=true;
   $('asOf').textContent='Updated '+new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
 }
 function load(){
   return fetch(RAW+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
     lastOrders=(j&&(j.orders||(j.state&&j.state.orders)))||[];lastSt=(j&&j.state)||{};lastSessions=lastSt.cashSessions||[];
+    lastSyncedAt=Number((j&&(j.updatedAt||(j.state&&j.state.updatedAt)))||0)||0;
     renderAll();
   }).catch(function(){});
 }
