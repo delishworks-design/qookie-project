@@ -563,7 +563,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-15-1935';window.__BUILD=BUILD;
+  var BUILD='v2026-12-18-1510';window.__BUILD=BUILD;
   function toast(msg,ms){try{var t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},ms||2100)}catch(e){}}
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
@@ -622,8 +622,8 @@
           }
         }catch(e){}
         updaterSet(0,'Starting download…','Downloading update');
-        upd.installApk({url:apk}).then(function(){unhook();updaterDone('Tap Install in the Android prompt.',true)}).catch(function(e){
-          unhook();var msg=String((e&&e.message)||e||'unknown error');updaterDone(msg,false);
+        upd.installApk({url:apk,sha256:window.__latestApkSha||''}).then(function(){unhook();updaterDone('Tap Install in the Android prompt.',true)}).catch(function(e){
+          unhook();var msg=String((e&&e.message)||e||'unknown error');updaterDone(msg+' Opening download in browser…',false);try{openExternal(apk)}catch(_){}
         });
         return;
       }
@@ -639,7 +639,7 @@
     fetch(remote,{cache:'no-store',mode:'cors'}).then(function(r){if(!r.ok)throw new Error('http');return r.json()}).then(function(j){
       if(!j||!j.build)return force&&toast('Could not check for updates');
       if(j.build===BUILD){ if(force)toast('You are on the latest version ('+BUILD+')'); return; }
-      window.__latestApk=j.apk||'';
+      window.__latestApk=j.apk||'';window.__latestApkSha=j.sha256||'';
       if(force){toast('Update found: '+j.build); setTimeout(function(){openUpdate(j.build,j.url)},400); return;}
       showUpdateBanner(j.build,j.url);
     }).catch(function(){ if(force)toast('Could not check for updates'); });
