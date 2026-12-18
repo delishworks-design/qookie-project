@@ -8,11 +8,11 @@ android {
     namespace "com.kapetid.pos"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.kapetid.pos"
+        applicationId "com.kapetid.pos2"
         minSdk rootProject.ext.minSdkVersion
         targetSdk rootProject.ext.targetSdkVersion
-        versionCode 300506415
-        versionName "1.0.1615"
+        versionCode 300506425
+        versionName "1.0.1625"
     }
     signingConfigs {
         if (ksPropsFile.exists()) {
