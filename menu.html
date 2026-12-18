@@ -862,7 +862,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   function repoName(){return getLs(REPO_KEY)||REPO_DEFAULT}
   function rawUrl(){return 'https://raw.githubusercontent.com/'+repoName()+'/main/data.json?t='+Date.now()}
 
-  var products=[],photos=[],inventory={},activeCat='coffee',menuTab='menu',searchTerm='',cart=[],checkoutStep=1,orderMode=null,payMethod='counter';
+  var products=[],photos=[],inventory={},activeCat='all',menuTab='menu',searchTerm='',cart=[],checkoutStep=1,orderMode=null,payMethod='counter';
   var tableNo='', TABLE_TTL=2*60*60*1000, tableTs=0, tableRenewOn=false;
   var establishment='', urlEstablishment='', shopInfo=null, partnerShops=[], lastShopSig='';
   try{
@@ -1136,6 +1136,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   }
   function aboutFor(p){return p.desc||'Made to order.'}
   function inCat(p){
+    if(activeCat==='all')return true;
     if(activeCat==='pastry')return PASTRY_CATS.indexOf(p.cat)>-1;
     return p.cat===activeCat;
   }
