@@ -1406,14 +1406,25 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       if(pl)pl.hidden=true;
       if(cn)cn.hidden=false;
       if(payMethod!=='counter')payMethod='counter';
-    }else{
-      orderMode=tableNo?'Dine in':'Take out';
+      if($('checkoutTitle'))$('checkoutTitle').textContent='Delivery · '+establishment;
+    }else if(tableNo){
+      orderMode='Dine in';
       if(mo)mo.hidden=true;
+      if(po)po.hidden=false;
+      if(pl)pl.hidden=true;
+      if(cn)cn.hidden=true;
+      if(onBtn)onBtn.hidden=false;
+      if(coBtn)coBtn.textContent='Pay at counter';
+      if($('checkoutTitle'))$('checkoutTitle').textContent='Dine in · Table '+tableNo;
+    }else{
+      if(!orderMode||orderMode==='Delivery')orderMode='Take out';
+      if(mo)mo.hidden=false;
       if(po)po.hidden=false;
       if(pl)pl.hidden=false;
       if(cn)cn.hidden=true;
       if(onBtn)onBtn.hidden=false;
       if(coBtn)coBtn.textContent='Pay at counter';
+      if($('checkoutTitle'))$('checkoutTitle').textContent='Dine in or take out';
     }
     var opts=$('modeOpts').querySelectorAll('[data-mode]');
     for(var i=0;i<opts.length;i++)opts[i].classList.toggle('on',opts[i].dataset.mode===orderMode);
