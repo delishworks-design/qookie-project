@@ -179,7 +179,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-18-1703',RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
+var BUILD='v2026-12-18-1722',RAW='https://raw.githubusercontent.com/delishworks-design/qookie-project-data/main/data.json';
 var updatePrompted=false;function showUpdateBanner(build){if(updatePrompted)return;updatePrompted=true;var bar=document.createElement('div');bar.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#2A1B12;color:#fff;padding:12px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:14px/1.4 system-ui';bar.innerHTML='<span style="flex:1">New update <b>'+build+'</b></span><button id="uNow" style="border:0;background:#B7792A;color:#fff;padding:8px 12px;border-radius:8px;font-weight:700">Update</button>';document.body.appendChild(bar);bar.querySelector('#uNow').onclick=function(){var u=new URL(location.href);u.searchParams.set('v',build);location.replace(u.toString())};}
 function checkUpdate(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD)showUpdateBanner(j.build)}).catch(function(){})}
 setTimeout(checkUpdate,5000);setInterval(checkUpdate,60000);
@@ -198,13 +198,14 @@ $('pass').addEventListener('keydown',function(e){if(e.key==='Enter')login()});
 function doLogout(){localStorage.removeItem('qookie.auth.v1');localStorage.removeItem('qookie.owner');$('app').hidden=true;$('login').hidden=false;$('user').value='Kapetidadmin';$('pass').value='';$('loginErr').hidden=true}
 function openSettings(){$('setSheet').hidden=false}
 function closeSettings(){$('setSheet').hidden=true}
-$('dockRefresh').addEventListener('click',function(){var b=this;if(b.classList.contains('spin'))return;b.classList.add('spin');var done=function(){b.classList.remove('spin');toast('Refreshed')};var pr=load();if(pr&&pr.then)pr.then(done,function(){b.classList.remove('spin')});else setTimeout(done,500)});
+$('dockRefresh').addEventListener('click',function(){var b=this;if(b.classList.contains('spin'))return;b.classList.add('spin');var done=function(ok){b.classList.remove('spin');toast(ok===false?'Sync failed':'Synced')};var pr=load();if(pr&&pr.then)pr.then(done,function(){b.classList.remove('spin')});else setTimeout(done,500)});
 $('dockSettings').addEventListener('click',openSettings);
 $('setClose').addEventListener('click',closeSettings);
 $('setPrint').addEventListener('click',function(){closeSettings();setTimeout(function(){window.print()},40)});
 $('setLogout').addEventListener('click',function(){closeSettings();doLogout()});
 $('setSheet').addEventListener('click',function(e){if(e.target===this)closeSettings()});
 function goHome(){window.scrollTo({top:0,behavior:'smooth'});load()}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&!$('app').hidden)load()});
 $('dockHome').addEventListener('click',goHome);
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-side]');if(!b)return;
@@ -344,13 +345,33 @@ function renderAll(){
   var outN=outs.length,inN=Math.max(0,tracked-outN);
   $('stockDonut').innerHTML=donutHtml([{label:'Available',value:inN,color:PALETTE[1]},{label:'Out of stock',value:outN,color:PALETTE[3]}],String(outN),'out · '+tracked+' tracked','No stock tracking yet.');
   $('stockouts').innerHTML=outs.length?outs.slice(0,12).map(function(n){return '<div class="row"><span>'+esc(n)+'</span><span class="tag" style="color:var(--danger)">Out</span></div>'}).join(''):'<p class="muted">Everything is in stock.</p>';
-  $('asOf').textContent='Updated '+new Date().toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
+}
+var API='https://api.github.com/repos/delishworks-design/qookie-project-data/contents/data.json';
+var ETAG_KEY='qookie.owner.data.etag',dataEtag='',lastOk=0;
+try{dataEtag=localStorage.getItem(ETAG_KEY)||''}catch(e){}
+function decodeB64(str){var bin=atob(String(str||'').replace(/\s/g,''));return new TextDecoder().decode(Uint8Array.from(bin,function(c){return c.charCodeAt(0)}))}
+function syncTime(ts){return new Date(ts).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})}
+function syncOk(){lastOk=Date.now();$('asOf').textContent='Synced '+syncTime(lastOk)}
+function syncFail(){$('asOf').textContent='Sync failed'+(lastOk?' · last '+syncTime(lastOk):'')}
+function applyCloud(j){
+  lastOrders=(j&&(j.orders||(j.state&&j.state.orders)))||[];lastSt=(j&&j.state)||{};lastSessions=lastSt.cashSessions||[];
+  renderAll();
 }
 function load(){
-  return fetch(RAW+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-    lastOrders=(j&&(j.orders||(j.state&&j.state.orders)))||[];lastSt=(j&&j.state)||{};lastSessions=lastSt.cashSessions||[];
-    renderAll();
-  }).catch(function(){});
+  if(!navigator.onLine){$('asOf').textContent='Offline'+(lastOk?' · last '+syncTime(lastOk):'');return Promise.resolve(false)}
+  var headers={Accept:'application/vnd.github+json'};
+  if(dataEtag)headers['If-None-Match']=dataEtag;
+  return fetch(API,{cache:'no-store',headers:headers}).then(function(r){
+    if(r.status===304){return null}
+    if(r.status===403||!r.ok)throw new Error('api '+r.status);
+    var ne=r.headers.get('ETag');if(ne){dataEtag=ne;try{localStorage.setItem(ETAG_KEY,ne)}catch(e){}}
+    return r.json().then(function(j){return JSON.parse(decodeB64(j.content))});
+  }).catch(function(){
+    return fetch(RAW+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('raw '+r.status);return r.json()});
+  }).then(function(j){
+    if(j)applyCloud(j);
+    syncOk();return true;
+  }).catch(function(){syncFail();return false});
 }
 function pad(n){return '#'+String(n).padStart(3,'0')}
 if(localStorage.getItem('qookie.auth.v1')==='1'||localStorage.getItem('qookie.owner')==='1'){localStorage.setItem('qookie.auth.v1','1');$('login').hidden=true;$('app').hidden=false;load()}

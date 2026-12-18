@@ -11,8 +11,8 @@ android {
         applicationId "com.kapetid.pos2"
         minSdk rootProject.ext.minSdkVersion
         targetSdk rootProject.ext.targetSdkVersion
-        versionCode 300506463
-        versionName "1.0.1703"
+        versionCode 300506482
+        versionName "1.0.1722"
     }
     signingConfigs {
         if (ksPropsFile.exists()) {
