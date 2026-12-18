@@ -136,6 +136,23 @@
   .card-stat{border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:14px}
   .card-stat b{display:block;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-weight:700;font-size:28px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
   .card-stat span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .rep-calbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:14px}
+  .rep-calbar input[type=date]{flex:1;min-width:150px;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-size:15px;font-weight:700;color:var(--ink)}
+  .rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+  .ring{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+  .ring svg{width:84px;height:84px;display:block}
+  .ring span{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;text-align:center;line-height:1.3}
+  .ring small{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:center}
+  .donut{display:grid;grid-template-columns:132px 1fr;gap:12px;align-items:center}
+  .donut svg{width:132px;height:132px;display:block}
+  .donut .leg{display:flex;flex-direction:column;gap:7px;min-width:0}
+  .legrow{display:flex;align-items:center;gap:7px;font-size:12px;min-width:0}
+  .legrow i{width:10px;height:10px;border-radius:3px;flex:none;display:block}
+  .legrow .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .legrow b{font-variant-numeric:tabular-nums}
+  .legrow small{color:var(--muted);font-size:10px;margin-left:4px;font-variant-numeric:tabular-nums}
+  @media(max-width:480px){.donut{grid-template-columns:112px 1fr;gap:10px}.donut svg{width:112px;height:112px}}
+
   .form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
   #productOverlay .form-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
   #productOverlay .form-row>div{min-width:0}
@@ -563,7 +580,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-18-1645';window.__BUILD=BUILD;
+  var BUILD='v2026-12-18-1703';window.__BUILD=BUILD;
   function toast(msg,ms){try{var t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},ms||2100)}catch(e){}}
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
@@ -804,22 +821,22 @@
       </section>
 
       <section id="view-reports" class="view" hidden>
-        <div class="view-head"><h2>Reports</h2></div>
-        <div class="chips" id="reportRange">
-          <button class="chip on" type="button" data-range="today">Today</button>
-          <button class="chip" type="button" data-range="7">7 days</button>
-          <button class="chip" type="button" data-range="30">30 days</button>
-          <button class="chip" type="button" data-range="all">All time</button>
+        <div class="view-head"><h2>Reports</h2><span class="spacer"></span><span class="muted tiny" id="repDateLbl"></span></div>
+        <div class="rep-calbar">
+          <button class="btn sm" id="repPrev" type="button" aria-label="Previous day">‹</button>
+          <input type="date" id="repDate" aria-label="Sales date">
+          <button class="btn sm" id="repNext" type="button" aria-label="Next day">›</button>
+          <button class="btn sm" id="repToday" type="button">Today</button>
         </div>
-        <div id="reportCards" class="grid3"></div>
+        <div id="reportCards" class="rings"></div>
         <div class="grid2" style="margin-top:14px">
-          <div class="panel"><h3>Best sellers</h3><div id="bestSellers"></div></div>
+          <div class="panel"><h3>Best sellers</h3><div id="bestSellers"></div><div id="bestSellersTable"></div></div>
           <div class="panel"><h3>Category sales</h3><div id="categorySales"></div></div>
           <div class="panel"><h3>Discounts &amp; credits</h3><div id="discountReport"></div></div>
           <div class="panel"><h3>Channel sales</h3><div id="channelReport"></div></div>
           <div class="panel"><h3>Payment mix</h3><div id="paymentReport"></div></div>
           <div class="panel"><h3>Customers</h3><div id="customerReport"></div></div>
-          <div class="panel" style="grid-column:1/-1"><h3>Customer feedback <span class="muted tiny" id="fbAvg"></span></h3><div id="feedbackList"></div></div>
+          <div class="panel" style="grid-column:1/-1"><h3>Customer feedback <span class="muted tiny" id="fbAvg"></span></h3><div id="fbDonut"></div><div id="feedbackList" style="margin-top:10px"></div></div>
         </div>
       </section>
 
@@ -960,6 +977,7 @@
 <div class="overlay" id="paymentOverlay" hidden><div class="sheet">
   <div class="sheet-head"><h2>Payment</h2><button class="close-x" data-close="paymentOverlay" type="button">×</button></div>
   <div class="big-amount" id="payTotal">₱0</div>
+  <p class="tiny" id="payPromoNote" style="text-align:center;margin:-6px 0 8px;color:var(--ok);font-weight:700" hidden></p>
   <div class="pay-grid" id="payMethods">
     <button class="pay-opt on" type="button" data-method="cash">Cash</button>
     <button class="pay-opt" type="button" data-method="card">Card</button>
@@ -1085,7 +1103,8 @@
 <div class="overlay" id="orderPayOverlay" hidden><div class="sheet">
   <div class="sheet-head"><h2>Payment confirmation</h2><button class="close-x" data-close="orderPayOverlay" type="button">×</button></div>
   <div class="big-amount" id="opAmount">₱0</div>
-  <p class="tiny" style="text-align:center;margin-top:-6px">Total due</p>
+  <p class="tiny" style="text-align:center;margin-top:-6px" id="opDueLabel">Total due</p>
+  <p class="tiny" id="opDiscountInfo" style="text-align:center;margin:4px 0 0;color:var(--ok);font-weight:700" hidden></p>
   <div class="pay-grid" id="opMethods">
     <button class="pay-opt on" type="button" data-method="cash">Cash</button>
     <button class="pay-opt" type="button" data-method="card">Card</button>
@@ -2270,55 +2289,100 @@ function renderPicker(){
   var list=state.customers.filter(function(c){return !q||(c.name+' '+(c.phone||'')).toLowerCase().indexOf(q)>-1});
   $('pickerList').innerHTML=list.map(function(c){return '<button class="btn" style="width:100%;margin-bottom:6px;text-align:left" data-pick="'+esc(c.id)+'" type="button">'+esc(c.name)+(c.phone?' · '+esc(c.phone):'')+' · credit '+money(customerCredit(c))+'</button>'}).join('')||'<p class="muted">No customers yet.</p>';
 }
+var reportDate=ymdd(new Date());
+function ymdd(d){d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function repColors(){return ['#C98E52','#5A7A4A','#3B6E8C','#A33A3A','#D9B382','#8E6C88','#4E8C8A','#B7792A','#8A7462']}
+function repDonut(rows,center,sub,empty){
+  var total=rows.reduce(function(a,d){return a+d.value},0);
+  if(!total)return '<p class="muted">'+esc(empty||'No sales for this date.')+'</p>';
+  var r=48,c=2*Math.PI*r,off=0;
+  var segs=rows.filter(function(d){return d.value>0}).map(function(d){var len=d.value/total*c;var o='<circle cx="62" cy="62" r="'+r+'" fill="none" stroke="'+d.color+'" stroke-width="17" stroke-dasharray="'+len.toFixed(2)+' '+(c-len).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 62 62)"/>';off+=len;return o}).join('');
+  var svg='<svg viewBox="0 0 124 124" role="img" aria-label="'+esc(center)+'">'+segs+'<text x="62" y="61" text-anchor="middle" font-size="12.5" font-weight="800" fill="#2A1B12">'+esc(center)+'</text><text x="62" y="75" text-anchor="middle" font-size="8.5" fill="#8A7462">'+esc(sub||'')+'</text></svg>';
+  var leg=rows.map(function(d){var pct=total?Math.round(d.value/total*100):0;return '<div class="legrow"><i style="background:'+d.color+'"></i><span class="lbl">'+esc(d.label)+'</span><span><b>'+money(d.value)+'</b><small>'+pct+'%</small></span></div>'}).join('');
+  return '<div class="donut">'+svg+'<div class="leg">'+leg+'</div></div>';
+}
+function repRing(pct,val,lbl,sub,color){
+  pct=Math.max(0,Math.min(1,Number(pct)||0));
+  var r=36,c=2*Math.PI*r;
+  return '<div class="ring"><svg viewBox="0 0 92 92" role="img" aria-label="'+esc(lbl)+'"><circle cx="46" cy="46" r="'+r+'" fill="none" stroke="#EFE5D8" stroke-width="9"/><circle cx="46" cy="46" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+(pct*c).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 46 46)"/><text x="46" y="50" text-anchor="middle" font-size="11" font-weight="800" fill="#2A1B12">'+esc(val)+'</text></svg><span>'+esc(lbl)+'</span><small>'+esc(sub||'')+'</small></div>';
+}
 function reportOrders(){
-  var r=reportRange,now=Date.now();
   return state.orders.filter(function(o){
     if(['void','refunded'].indexOf(orderStatus(o))>-1)return false;
-    if(r==='all')return true;
-    if(r==='today')return new Date(o.ts).toDateString()===new Date().toDateString();
-    return now-new Date(o.ts).getTime()<=Number(r)*86400000;
+    return ymdd(o.ts)===reportDate;
   });
 }
 function sumOrders(list){return list.reduce(function(s,o){return s+num(o.total)},0)}
+var CUP_CATS=['coffee','milktea','milk tea','frappe','refresher','noncoffee','non-coffee','non coffee','barkada','hot','iced'];
+function isCupItem(it){var c=String((it&&(it.cat||it.category||it.group))||'').toLowerCase().replace(/[_-]+/g,' ');return CUP_CATS.indexOf(c)>-1}
+function countCups(list){return list.reduce(function(s,o){return s+(o.items||[]).reduce(function(a,i){return a+(isCupItem(i)?num(i.qty):0)},0)},0)}
 function renderReports(){
-  var list=reportOrders(),total=sumOrders(list),voids=state.orders.filter(function(o){return orderStatus(o)==='void'||orderStatus(o)==='refunded'});
+  var list=reportOrders(),total=sumOrders(list),P=repColors();
+  var picked=reportDate.split('-');var pdate=new Date(+picked[0],+picked[1]-1,+picked[2]);
+  var today=ymdd(new Date());
+  if($('repDate'))$('repDate').value=reportDate;
+  if($('repDateLbl'))$('repDateLbl').textContent=pdate.toLocaleDateString('en-PH',{weekday:'short',year:'numeric',month:'short',day:'numeric'})+(reportDate===today?' · Today':'');
+  var weekStart=new Date(pdate.getFullYear(),pdate.getMonth(),pdate.getDate()-6),weekEnd=new Date(pdate.getFullYear(),pdate.getMonth(),pdate.getDate()+1);
+  var weekList=state.orders.filter(function(o){var t=new Date(o.ts);return ['void','refunded'].indexOf(orderStatus(o))===-1&&t>=weekStart&&t<weekEnd});
+  var weekTotal=sumOrders(weekList),weekCount=weekList.length,dayCount=list.length;
+  var dayAvg=dayCount?total/dayCount:0,weekAvg=weekCount?weekTotal/weekCount:0;
   var profit=list.reduce(function(s,o){return s+num(o.profit)},0);
-  $('reportCards').innerHTML=[
-    ['Sales',money(total)],['Orders',list.length],['Average',money(list.length?total/list.length:0)],
-    ['Est. profit',money(profit)],['Void / refund',voids.length],['Items sold',list.reduce(function(s,o){return s+(o.items||[]).reduce(function(a,i){return a+num(i.qty)},0)},0)]
-  ].map(function(x){return '<div class="card-stat"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join('');
+  var items=list.reduce(function(s,o){return s+(o.items||[]).reduce(function(a,i){return a+num(i.qty)},0)},0);
+  var itemsWeek=weekList.reduce(function(s,o){return s+(o.items||[]).reduce(function(a,i){return a+num(i.qty)},0)},0);
+  var cups=countCups(list),cupsWeek=countCups(weekList);
+  var voids=state.orders.filter(function(o){return ['void','refunded'].indexOf(orderStatus(o))>-1&&ymdd(o.ts)===reportDate}).length;
+  var po=function(a,b){return b>0?a/b:0};
+  $('reportCards').innerHTML=
+    repRing(po(total,weekTotal),money(total),'Sales',Math.round(po(total,weekTotal)*100)+'% of 7d','#C98E52')+
+    repRing(po(dayCount,weekCount),String(dayCount),'Orders',Math.round(po(dayCount,weekCount)*100)+'% of 7d','#5A7A4A')+
+    repRing(po(dayAvg,weekAvg),money(dayAvg),'Average','7d avg '+money(weekAvg),'#3B6E8C')+
+    repRing(po(profit,total),money(profit),'Est. profit',Math.round(po(profit,total)*100)+'% margin','#8E6C88')+
+    repRing(po(dayCount,dayCount+voids),String(voids),'Void / refund',dayCount+voids?'of '+(dayCount+voids)+' orders':'none','#A33A3A')+
+    repRing(po(items,itemsWeek),String(items),'Items sold',Math.round(po(items,itemsWeek)*100)+'% of 7d','#B7792A')+
+    repRing(po(cups,cupsWeek),String(cups),'Cups sold',Math.round(po(cups,cupsWeek)*100)+'% of 7d','#C98E52');
+
   var byItem={};list.forEach(function(o){(o.items||[]).forEach(function(i){var k=i.name;byItem[k]=byItem[k]||{qty:0,amt:0};byItem[k].qty+=num(i.qty);byItem[k].amt+=num(i.unit!=null?i.unit:i.price)*num(i.qty)})});
-  var best=Object.keys(byItem).map(function(k){return {name:k,qty:byItem[k].qty,amt:byItem[k].amt}}).sort(function(a,b){return b.qty-a.qty}).slice(0,10);
-  $('bestSellers').innerHTML=best.length?'<table><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Amount</th></tr></thead><tbody>'+best.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td class="num">'+x.qty+'</td><td class="num">'+money(x.amt)+'</td></tr>'}).join('')+'</tbody></table>':'<p class="muted">No sales.</p>';
+  var allBest=Object.keys(byItem).map(function(k){return {name:k,qty:byItem[k].qty,amt:byItem[k].amt}}).sort(function(a,b){return b.amt-a.amt});
+  var top=allBest.slice(0,5),rest=allBest.slice(5).reduce(function(a,x){return a+x.amt},0);
+  var bestRows=top.map(function(x,i){return {label:x.name+' ×'+x.qty,value:x.amt,color:P[i%P.length]}});
+  if(rest>0)bestRows.push({label:'Others',value:rest,color:P[8]});
+  $('bestSellers').innerHTML=repDonut(bestRows,money(total),'day sales');
+  $('bestSellersTable').innerHTML=allBest.length?'<table style="margin-top:8px"><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Amount</th></tr></thead><tbody>'+allBest.slice(0,8).map(function(x){return '<tr><td>'+esc(x.name)+'</td><td class="num">'+x.qty+'</td><td class="num">'+money(x.amt)+'</td></tr>'}).join('')+'</tbody></table>':'';
+
   var byCat={};list.forEach(function(o){(o.items||[]).forEach(function(i){var p=state.products.find(function(x){return x.name===i.name});var c=p?(p.group||p.cat):(i.cat||'other');byCat[c]=(byCat[c]||0)+num(i.unit!=null?i.unit:i.price)*num(i.qty)})});
-  $('categorySales').innerHTML=Object.keys(byCat).map(function(c){return '<div class="tot-row"><span>'+esc(c)+'</span><span>'+money(byCat[c])+'</span></div>'}).join('')||'<p class="muted">No sales.</p>';
-  var byChan={};
-  list.forEach(function(o){var ch=orderChannel(o);var x=byChan[ch.key]=byChan[ch.key]||{label:ch.label,n:0,amt:0};x.n++;x.amt+=num(o.total)});
-  $('channelReport').innerHTML=['counter','table','partner'].map(function(k){
-    var x=byChan[k]||{label:{counter:'Over the counter',table:'Table',partner:'Partner shop'}[k],n:0,amt:0};
-    return '<div class="tot-row"><span>'+esc(x.label)+(x.n?' <span class="muted">· '+x.n+'</span>':'')+'</span><span>'+money(x.amt)+'</span></div>';
-  }).join('');
+  var catRows=Object.keys(byCat).map(function(c,i){return {label:c.charAt(0).toUpperCase()+c.slice(1),value:byCat[c],color:P[i%P.length]}}).sort(function(a,b){return b.value-a.value});
+  $('categorySales').innerHTML=repDonut(catRows,money(total),'day sales');
+
+  var byChan={};list.forEach(function(o){var ch=orderChannel(o);byChan[ch.key]=(byChan[ch.key]||0)+num(o.total)});
+  var chanRows=[{key:'counter',label:'Over the counter'},{key:'table',label:'Table'},{key:'partner',label:'Partner shop'},{key:'online',label:'Online'}].map(function(c,i){return {label:c.label,value:byChan[c.key]||0,color:P[i]}}).filter(function(x){return x.value>0});
+  $('channelReport').innerHTML=repDonut(chanRows,money(total),'day sales');
+
   var pm=paymentSplit(list);
-  var payRows='<div class="tot-row"><span>Cash</span><span>'+money(pm.cash)+'</span></div>'+
-    '<div class="tot-row"><span>Digital / card</span><span>'+money(pm.digital)+'</span></div>';
-  if(pm.credit)payRows+='<div class="tot-row"><span>Credit (unpaid)</span><span>'+money(pm.credit)+'</span></div>';
-  if(pm.other)payRows+='<div class="tot-row"><span>Other</span><span>'+money(pm.other)+'</span></div>';
-  var gap=num(total)-(pm.cash+pm.digital+pm.credit+pm.other);
-  if(gap>0.5)payRows+='<div class="tot-row"><span>No payment record</span><span>'+money(gap)+'</span></div>';
-  $('paymentReport').innerHTML=payRows;
-  var discounts=list.reduce(function(s,o){return s+num(o.discount||0)},0);
-  $('discountReport').innerHTML='<div class="tot-row"><span>Discounts given</span><span>'+money(discounts)+'</span></div>'+
-    '<div class="tot-row"><span>Credit sales</span><span>'+money(list.filter(function(o){return (o.payments||[]).some(function(p){return p.type==='credit'})}).reduce(function(s,o){return s+num(o.total)},0))+'</span></div>'+
-    '<div class="tot-row"><span>Refunded</span><span>'+money(state.orders.filter(function(o){return orderStatus(o)==='refunded'}).reduce(function(s,o){return s+num(o.total)},0))+'</span></div>';
+  var payRows=[{label:'Cash',value:pm.cash,color:'#5A7A4A'},{label:'GCash',value:pm.digital,color:'#3B6E8C'},{label:'Credit',value:pm.credit,color:'#A33A3A'},{label:'Other',value:pm.other,color:'#8E6C88'}].filter(function(x){return x.value>0});
+  $('paymentReport').innerHTML=repDonut(payRows,money(pm.cash+pm.digital+pm.credit+pm.other),'paid');
+
+  var discSum=list.reduce(function(a,o){return a+num(o.discount||0)},0);
+  var creditSales=list.filter(function(o){return orderPayments(o).some(function(p){return p.type==='credit'})}).reduce(function(a,o){return a+num(o.total)},0);
+  var refunded=list.reduce(function(a,o){return a+(orderStatus(o)==='refunded'?num(o.total):0)},0);
+  var dcRows=[{label:'Discounts',value:discSum,color:'#C98E52'},{label:'Credit sales',value:creditSales,color:'#A33A3A'},{label:'Refunded',value:refunded,color:'#8E6C88'}].filter(function(x){return x.value>0});
+  $('discountReport').innerHTML=repDonut(dcRows,money(discSum+creditSales+refunded),'total','No discounts or credits for this date.');
+
+  var byCust={};list.forEach(function(o){var c=o.customer||'Walk-in';byCust[c]=(byCust[c]||0)+num(o.total)});
+  var custAll=Object.keys(byCust).map(function(c){return {name:c,amt:byCust[c]}}).sort(function(a,b){return b.amt-a.amt});
+  var ctop=custAll.slice(0,5),crest=custAll.slice(5).reduce(function(a,x){return a+x.amt},0);
+  var custRows=ctop.map(function(x,i){return {label:x.name,value:x.amt,color:P[i%P.length]}});
+  if(crest>0)custRows.push({label:'Others',value:crest,color:P[8]});
+  $('customerReport').innerHTML=repDonut(custRows,money(total),'day sales');
+
   var fb=(state.feedback||[]).slice().sort(function(a,b){return new Date(b.ts||0)-new Date(a.ts||0)});
   var avg=fb.length?fb.reduce(function(s,x){return s+num(x.stars)},0)/fb.length:0;
   if($('fbAvg'))$('fbAvg').textContent=fb.length?('· '+avg.toFixed(1)+' / 5 · '+fb.length+' rating'+(fb.length===1?'':'s')):'';
+  var dist=[5,4,3,2,1].map(function(st,i){return {label:st+' star'+(st>1?'s':''),value:fb.filter(function(x){return Math.round(num(x.stars))===st}).length,color:P[(5-st)%P.length]}});
+  if($('fbDonut'))$('fbDonut').innerHTML=fb.length?repDonut(dist,String(fb.length),'ratings','No ratings yet.'):'<p class="muted">No ratings yet. Customers can rate from their order ticket.</p>';
   if($('feedbackList'))$('feedbackList').innerHTML=fb.length?'<div style="display:flex;flex-direction:column;gap:10px">'+fb.slice(0,10).map(function(x){
     var st=Math.max(0,Math.min(5,Math.round(num(x.stars))));
     return '<div style="border-bottom:1px solid var(--line);padding-bottom:8px"><div style="display:flex;gap:8px;align-items:baseline"><b style="color:#C08A2E;letter-spacing:1px">'+'★'.repeat(st)+'<span style="color:#D9C8B4">'+'★'.repeat(5-st)+'</span></b><span class="tiny muted">'+esc(x.order||'')+' · '+(x.ts?new Date(x.ts).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'')+'</span></div>'+(x.text?'<div class="tiny" style="margin-top:2px">'+esc(x.text)+'</div>':'')+'</div>';
-  }).join('')+'</div>':'<p class="muted">No ratings yet. Customers can rate from their order ticket.</p>';
-  var byCust={};list.forEach(function(o){var c=o.customer||'Walk-in';byCust[c]=(byCust[c]||0)+num(o.total)});
-  $('customerReport').innerHTML=Object.keys(byCust).sort(function(a,b){return byCust[b]-byCust[a]}).slice(0,8).map(function(c){return '<div class="tot-row"><span>'+esc(c)+'</span><span>'+money(byCust[c])+'</span></div>'}).join('');
+  }).join('')+'</div>':'';
 }
 function deviceId(){var k='qookie.device.id',v='';try{v=localStorage.getItem(k)||''}catch(e){}if(!v){v='dev-'+Math.random().toString(36).slice(2,8);try{localStorage.setItem(k,v)}catch(e){}}return v}
 function deviceLabel(){var s='';try{s=localStorage.getItem('qookie.device.label')||''}catch(e){}if(!s){var u=navigator.userAgent||'';s=/iPad/i.test(u)||(/Macintosh/i.test(u)&&navigator.maxTouchPoints>1)?'iPad':/iPhone|iPod/i.test(u)?'iPhone':/Android/i.test(u)?'Android device':'Browser';try{localStorage.setItem('qookie.device.label',s)}catch(e){}}return s}
@@ -2666,13 +2730,14 @@ function cbReopen(code,amount){
   }
 }
 function renderPayment(){
-  var total=cartTotal();
+  var cartRaw=cartTotal(),promo=promoFive(cartRaw),total=promo.due;
   $('payTotal').textContent=money(total);
+  if($('payPromoNote')){$('payPromoNote').hidden=!(promo.disc>0);$('payPromoNote').textContent=promo.disc>0?('5% discount −'+money(promo.disc)+' (regular '+money(cartRaw)+')'):''}
   if($('orderDiscount'))$('orderDiscount').checked=ticket.discountType==='pct'&&num(ticket.discount)===20;
   if($('partnerDiscount'))$('partnerDiscount').checked=ticket.discountType==='pct'&&num(ticket.discount)===10;
   var taxRate=ticket.taxOverride&&ticket.taxRate!=null?num(ticket.taxRate):num(state.shop.taxRate);
   if($('taxOverrideLabel'))$('taxOverrideLabel').textContent='Override tax for this order ('+taxRate+'%)';
-  if($('payBreakdown'))$('payBreakdown').textContent='Subtotal '+money(cartSubtotal())+' · Discount −'+money(cartItemDiscount()+cartOrderDiscount())+' · Tax ('+taxRate+'%) '+money(cartTax())+' · Total '+money(total);
+  if($('payBreakdown'))$('payBreakdown').textContent='Subtotal '+money(cartSubtotal())+' · Discount −'+money(cartItemDiscount()+cartOrderDiscount())+' · Tax ('+taxRate+'%) '+money(cartTax())+' · Total '+money(total)+(promo.disc>0?' · 5% off −'+money(promo.disc):'');
   $$('#payMethods .pay-opt').forEach(function(b){b.classList.toggle('on',b.dataset.method===payMethod)});
   $('payCashBlock').hidden=payMethod!=='cash';$('payAmountBlock').hidden=payMethod==='cash'||payMethod==='credit'||payMethod==='cashback';$('payCreditBlock').hidden=payMethod!=='credit';
   $('payCashbackBlock').hidden=payMethod!=='cashback';
@@ -2689,7 +2754,7 @@ function renderPayment(){
   $('paymentsList').innerHTML=payments.length?payments.map(function(p,i){return '<span class="tag">'+esc(p.type==='cashback-code'?('Code '+p.code):p.type)+' '+money(p.amount)+' <button type="button" data-del-pay="'+i+'" style="border:0;background:none">×</button></span>'}).join(''):'';
 }
 function addPayment(){
-  var total=cartTotal(),paid=payments.reduce(function(s,p){return s+num(p.amount)},0),remaining=num(total-paid),amt=remaining,change=0;
+  var total=promoFive(cartTotal()).due,paid=payments.reduce(function(s,p){return s+num(p.amount)},0),remaining=num(total-paid),amt=remaining,change=0;
   if(payMethod==='cash'){
     var tendered=num($('payTendered').value)||remaining;
     amt=Math.min(tendered,remaining);
@@ -2717,7 +2782,7 @@ function addPayment(){
 }
 function completePayment(){
   if(!cart.length)return;
-  var total=cartTotal(),paid=payments.reduce(function(s,p){return s+num(p.amount)},0);
+  var cartRaw=cartTotal(),promo=promoFive(cartRaw),total=promo.due,paid=payments.reduce(function(s,p){return s+num(p.amount)},0);
   if(paid<total-0.005){toast('Need '+money(total-paid)+' more');return}
   var session=activeSession(),nowTs=new Date().toISOString();
   var order={
@@ -2725,7 +2790,7 @@ function completePayment(){
     total:num(total),profit:num(total-cartCost()),ts:nowTs,status:'preparing',statusAt:nowTs,
     customer:ticket.customer||'',customerId:ticket.customerId,source:'counter',channel:'counter',
     mode:ticket.mode||'Dine in',notes:$('orderNotes').value.trim(),table:'',
-    subtotal:num(cartSubtotal()),discount:num(cartItemDiscount()+cartOrderDiscount()),tax:num(cartTax()),
+    subtotal:num(cartSubtotal()),discount:Math.round((num(cartItemDiscount()+cartOrderDiscount())+promo.disc)*100)/100,tax:num(cartTax()),payDiscount:promo.disc,payDiscountApplied:promo.disc>0,
     payments:clone(payments),cashierId:currentUserId,sessionId:session?session.id:'',ticketId:ticket.id||''
   };
   state.orders.unshift(order);state.seq++;
@@ -2764,11 +2829,28 @@ function completePayment(){
   audit('status preparing',order.uid);
   if(state.settings&&state.settings.drawerOnSale)openDrawer();
 }
+function promoFive(n){
+  n=num(n);var disc=Math.round(n*5)/100;disc=Math.round(disc*100)/100;
+  return {orig:n,disc:disc,due:Math.round((n-disc)*100)/100};
+}
+function payDueInfo(o){
+  var orig=num(o.total);
+  if(o&&o.payDiscountApplied)return {orig:orig,disc:0,due:orig};
+  return promoFive(orig);
+}
+function renderPayAmount(o){
+  var info=payDueInfo(o);
+  $('opAmount').textContent=money(info.due);
+  $('opDueLabel').textContent=info.disc>0?'Total due · 5% off applied':'Total due';
+  var di=$('opDiscountInfo');
+  if(di){di.hidden=!(info.disc>0);di.textContent=info.disc>0?('Regular '+money(info.orig)+' − 5% discount '+money(info.disc)):''}
+  return info;
+}
 function openOrderPay(o){
   if(!o)return;
   detailOrder=o;payMethod='cash';payments=[];opCodeApplied=null;
-  $('opAmount').textContent=money(o.total);
-  $('opTendered').value=num(o.total);
+  var info=renderPayAmount(o);
+  $('opTendered').value=info.due;
   renderOrderPay();openModal('orderPayOverlay');
 }
 function renderOrderPay(){
@@ -2777,7 +2859,8 @@ function renderOrderPay(){
   var q=$('opQuick');
   if(!q.dataset.built){q.innerHTML=[100,200,500,1000].map(function(v){return '<button class="btn sm" type="button" data-opquick="'+v+'">'+money(v)+'</button>'}).join('');q.dataset.built='1'}
   $$('#opMethods .pay-opt').forEach(function(b){b.classList.toggle('on',b.dataset.method===payMethod)});
-  var t=num($('opTendered').value),chg=payMethod==='cash'?Math.max(0,t-num(o.total)):0;
+  var info=renderPayAmount(o);
+  var t=num($('opTendered').value),chg=payMethod==='cash'?Math.max(0,t-info.due):0;
   $('opChange').textContent='Change: '+money(chg);
   var ocb=o.customerId?state.customers.find(function(c){return c.id===o.customerId}):null;
   var ocbEl=$('opCashbackInfo');
@@ -2787,7 +2870,7 @@ function renderOrderPay(){
 function confirmOrderPay(){
   var o=detailOrder;if(!o)return;
   o=state.orders.find(function(x){return String(x.uid)===String(o.uid)})||o;detailOrder=o;
-  var amount=num(o.total),tendered=num($('opTendered').value)||amount;
+  var pinfo=payDueInfo(o),amount=pinfo.due,tendered=num($('opTendered').value)||amount;
   var ocust=o.customerId?state.customers.find(function(c){return c.id===o.customerId}):null;
   if(payMethod==='cashback-code'){
     if(!opCodeApplied){toast('Apply a cashback code first');return}
@@ -2801,6 +2884,7 @@ function confirmOrderPay(){
     ocust.ledger=ocust.ledger||[];ocust.ledger.push({ts:new Date().toISOString(),type:'cashback-used',amount:amount,note:'Order '+pad(o.id)});
     state.customersUpdatedAt=Date.now();
   }
+  if(pinfo.disc>0){o.payDiscount=pinfo.disc;o.payDiscountApplied=true;o.total=pinfo.due;o.discount=Math.round((num(o.discount)+pinfo.disc)*100)/100}
   o.paidAt=new Date().toISOString();o.paymentStatus='paid';
   o.payment=payMethod==='cashback-code'?{type:'cashback-code',amount:amount,code:opCodeApplied.code,by:currentUserId}:{type:payMethod,amount:amount,tendered:tendered,change:Math.max(0,tendered-amount),by:currentUserId};
   o.payments=[o.payment];
@@ -3300,7 +3384,11 @@ on('deleteCustomerBtn','click',function(){
   addTrash('customers',editingCustomer);state.customers=state.customers.filter(function(x){return x.id!==editingCustomer});save();renderCustomers();closeModal('customerOverlay');toast('Customer deleted');
 });
 on('customerLedger','click',function(e){if(e.target.closest('#ledgerAdd'))ledgerMove('credit');if(e.target.closest('#ledgerPay'))ledgerMove('payment')});
-on('reportRange','click',function(e){var b=e.target.closest('[data-range]');if(!b)return;reportRange=b.dataset.range;this.querySelectorAll('.chip').forEach(function(x){x.classList.toggle('on',x===b)});renderReports()});
+function repShift(days){var pp=reportDate.split('-'),d=new Date(+pp[0],+pp[1]-1,+pp[2]);d.setDate(d.getDate()+days);reportDate=ymdd(d);renderReports()}
+on('repPrev','click',function(){repShift(-1)});
+on('repNext','click',function(){repShift(1)});
+on('repToday','click',function(){reportDate=ymdd(new Date());renderReports()});
+on('repDate','change',function(){if(this.value){reportDate=this.value;renderReports()}});
 on('cashSessionCard','click',function(e){
   if(e.target.closest('#startSessionBtn')){
     if(activeSession()){toast('A shift is already open on '+esc(activeSession().device||'another device'));renderCash();return}
