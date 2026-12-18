@@ -1,0 +1,4 @@
+
+# signing secrets
+capacitor-app/android/release.jks
+capacitor-app/android/keystore.properties

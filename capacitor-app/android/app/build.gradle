@@ -1,5 +1,9 @@
 apply plugin: 'com.android.application'
 
+def ksPropsFile = rootProject.file("keystore.properties")
+def ksProps = new Properties()
+if (ksPropsFile.exists()) ksProps.load(new FileInputStream(ksPropsFile))
+
 android {
     namespace "com.kapetid.pos"
     compileSdk rootProject.ext.compileSdkVersion
@@ -7,12 +11,26 @@ android {
         applicationId "com.kapetid.pos"
         minSdk rootProject.ext.minSdkVersion
         targetSdk rootProject.ext.targetSdkVersion
-        versionCode 3662830
-        versionName "1.0.1510"
+        versionCode 300506415
+        versionName "1.0.1615"
+    }
+    signingConfigs {
+        if (ksPropsFile.exists()) {
+            release {
+                storeFile rootProject.file(ksProps['storeFile'])
+                storePassword ksProps['storePassword']
+                keyAlias ksProps['keyAlias']
+                keyPassword ksProps['keyPassword']
+            }
+        }
     }
     buildTypes {
+        debug {
+            if (ksPropsFile.exists()) signingConfig signingConfigs.release
+        }
         release {
             minifyEnabled false
+            if (ksPropsFile.exists()) signingConfig signingConfigs.release
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
