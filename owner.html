@@ -348,8 +348,10 @@ function renderAll(){
   $('stockouts').innerHTML=outs.length?outs.slice(0,12).map(function(n){return '<div class="row"><span>'+esc(n)+'</span><span class="tag" style="color:var(--danger)">Out</span></div>'}).join(''):'<p class="muted">Everything is in stock.</p>';
 }
 var API='https://api.github.com/repos/delishworks-design/qookie-project-data/contents/data.json';
-var ETAG_KEY='qookie.owner.data.etag',dataEtag='',lastOk=0;
+var ETAG_KEY='qookie.owner.data.etag',DATA_KEY='qookie.owner.data.cache',dataEtag='',lastOk=0;
 try{dataEtag=localStorage.getItem(ETAG_KEY)||''}catch(e){}
+function readDataCache(){try{var s=localStorage.getItem(DATA_KEY);return s?JSON.parse(s):null}catch(e){return null}}
+function writeDataCache(d){try{localStorage.setItem(DATA_KEY,JSON.stringify(d))}catch(e){}}
 function decodeB64(str){var bin=atob(String(str||'').replace(/\s/g,''));return new TextDecoder().decode(Uint8Array.from(bin,function(c){return c.charCodeAt(0)}))}
 function syncTime(ts){return new Date(ts).toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})}
 function syncOk(){lastOk=Date.now();$('asOf').textContent=(rtReady?'Live ':'Synced ')+syncTime(lastOk)}
@@ -405,20 +407,30 @@ function applyCloud(j){
   lastOrders=list;lastSt=(j&&j.state)||{};lastSessions=lastSt.cashSessions||[];
   renderAll();
 }
-function load(){
-  if(!navigator.onLine){$('asOf').textContent='Offline'+(lastOk?' · last '+syncTime(lastOk):'');return Promise.resolve(false)}
+function apiGet(useEtag){
   var headers={Accept:'application/vnd.github+json'};
-  if(dataEtag)headers['If-None-Match']=dataEtag;
+  if(useEtag&&dataEtag)headers['If-None-Match']=dataEtag;
   return fetch(API,{cache:'no-store',headers:headers}).then(function(r){
-    if(r.status===304){return null}
+    if(r.status===304)return {notModified:true};
     if(r.status===403||!r.ok)throw new Error('api '+r.status);
     var ne=r.headers.get('ETag');if(ne){dataEtag=ne;try{localStorage.setItem(ETAG_KEY,ne)}catch(e){}}
-    return r.json().then(function(j){return JSON.parse(decodeB64(j.content))});
+    return r.json().then(function(j){var d=JSON.parse(decodeB64(j.content));writeDataCache(d);return {data:d}});
+  });
+}
+function load(){
+  if(!navigator.onLine){$('asOf').textContent='Offline'+(lastOk?' · last '+syncTime(lastOk):'');return Promise.resolve(false)}
+  return apiGet(true).then(function(res){
+    if(res&&res.notModified){
+      var cached=readDataCache();
+      if(cached)return {data:cached};
+      return apiGet(false);
+    }
+    return res;
   }).catch(function(){
-    return fetch(RAW+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('raw '+r.status);return r.json()});
-  }).then(function(j){
-    if(j)applyCloud(j);
-    syncOk();return true;
+    return fetch(RAW+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('raw '+r.status);return r.json()}).then(function(j){return {data:j}});
+  }).then(function(res){
+    if(!res||!res.data)throw new Error('no data');
+    applyCloud(res.data);syncOk();return true;
   }).catch(function(){syncFail();return false});
 }
 function pad(n){return '#'+String(n).padStart(3,'0')}
