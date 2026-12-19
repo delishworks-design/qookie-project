@@ -597,7 +597,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-19-1653';window.__BUILD=BUILD;
+  var BUILD='v2026-12-19-1942';window.__BUILD=BUILD;
   function toast(msg,ms){try{var t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},ms||2100)}catch(e){}}
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
@@ -2584,8 +2584,67 @@ function enc(str){
 function devEnc(str){return enc(String(str).replace(/₱/g,'PHP ').replace(/[‘’]/g,"'").replace(/[“”]/g,'"'))}
 function concatBytes(parts){var n=parts.reduce(function(s,p){return s+p.length},0),out=new Uint8Array(n),o=0;parts.forEach(function(p){out.set(p,o);o+=p.length});return out}
 function drawerBytes(){return new Uint8Array([27,112,0,25,250])}
+var receiptLogo={src:'',bytes:null,promise:null};
+function escposRaster(cv){
+  var w=cv.width,h=cv.height,ctx=cv.getContext('2d'),data=ctx.getImageData(0,0,w,h).data;
+  var wb=Math.ceil(w/8),out=new Uint8Array(8+wb*h),p=8;
+  out[0]=29;out[1]=118;out[2]=48;out[3]=0;
+  out[4]=wb&255;out[5]=(wb>>8)&255;out[6]=h&255;out[7]=(h>>8)&255;
+  for(var y=0;y<h;y++){
+    for(var bx=0;bx<wb;bx++){
+      var b=0;
+      for(var bit=0;bit<8;bit++){
+        var x=bx*8+bit;
+        if(x<w){
+          var i=(y*w+x)*4,a=data[i+3]/255;
+          var lum=0.299*(data[i]*a+255*(1-a))+0.587*(data[i+1]*a+255*(1-a))+0.114*(data[i+2]*a+255*(1-a));
+          if(lum<150)b|=0x80>>bit;
+        }
+      }
+      out[p++]=b;
+    }
+  }
+  return out;
+}
+function buildReceiptLogo(src){
+  return new Promise(function(resolve){
+    var img=new Image(),done=false;
+    function finish(bytes){if(done)return;done=true;resolve(bytes)}
+    img.crossOrigin='anonymous';
+    img.onload=function(){
+      try{
+        var paper=384,maxW=256,maxH=128;
+        var scale=Math.min(maxW/img.width,maxH/img.height,1);
+        var dw=Math.max(1,Math.round(img.width*scale)),dh=Math.max(1,Math.round(img.height*scale));
+        var cv=document.createElement('canvas');cv.width=paper;cv.height=dh;
+        var ctx=cv.getContext('2d');
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,paper,dh);
+        ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+        ctx.drawImage(img,Math.floor((paper-dw)/2),0,dw,dh);
+        finish(escposRaster(cv));
+      }catch(e){console.warn('Receipt logo raster failed',e);finish(null)}
+    };
+    img.onerror=function(){console.warn('Receipt logo failed to load',src);finish(null)};
+    img.src=src;
+  });
+}
+function ensureReceiptLogo(){
+  var src=(state.shop&&state.shop.logo)||'assets/kapetid-logo.png';
+  if(receiptLogo.src===src&&receiptLogo.bytes)return Promise.resolve(receiptLogo.bytes);
+  if(receiptLogo.src===src&&receiptLogo.promise)return receiptLogo.promise;
+  receiptLogo={src:src,bytes:null,promise:null};
+  receiptLogo.promise=buildReceiptLogo(src).then(function(bytes){
+    if(receiptLogo.src===src){receiptLogo.bytes=bytes;if(!bytes)receiptLogo.promise=null}
+    return bytes;
+  });
+  return receiptLogo.promise;
+}
 function receiptBytes(o){
-  var parts=[new Uint8Array([27,64]),devEnc(state.shop.name+'\n'+(state.shop.header||'')+'\n------------------------------\n')];
+  var logo=(state.shop&&state.shop.logo)||'assets/kapetid-logo.png';
+  var logoBytes=receiptLogo.src===logo?receiptLogo.bytes:null;
+  var parts=[new Uint8Array([27,64])];
+  if(logoBytes)parts.push(logoBytes,new Uint8Array([10]));
+  parts.push(new Uint8Array([27,97,1]),devEnc(state.shop.name+'\n'+(state.shop.header||'')+'\n'),new Uint8Array([27,97,0]),devEnc('------------------------------\n'));
   (o.items||[]).forEach(function(i){parts.push(devEnc(num(i.qty)+'x '+i.name+(i.variant?' ('+i.variant+')':'')+'\n   '+money((i.unit!=null?i.unit:num(i.price))*num(i.qty))+'\n'))});
   var pays=(o.payments&&o.payments.length?o.payments:(o.payment?[o.payment]:[]));
   var cash=pays.filter(function(p){return p.type==='cash'}),others=pays.filter(function(p){return p.type!=='cash'&&p.type!=='cashback'});
@@ -2729,7 +2788,7 @@ async function printReceiptDevice(o){
   if(!o)return;
   if(nativePlugin()&&!(await ensureNativePrinter())){toast('Printer not connected — Settings → Connect paired SPP printer');return}
   if(window.__kapetidNativePrinterConnected||btChar||serialWriter){
-    try{await deviceWrite(receiptBytes(o));toast('Receipt printed');return}catch(e){toast('Print failed: '+((e&&e.message)||e));return}
+    try{await ensureReceiptLogo();await deviceWrite(receiptBytes(o));toast('Receipt printed');return}catch(e){toast('Print failed: '+((e&&e.message)||e));return}
   }
   printArea(receiptHtml(o),true);
 }
@@ -2745,10 +2804,11 @@ async function autoPrintReceipt(o){
   if(!o)return;
   if(!(nativePlugin()||btChar||serialWriter))return;
   if(nativePlugin()&&!(await ensureNativePrinter())){toast('Receipt not printed — printer not connected');return}
-  try{await deviceWrite(receiptBytes(o));toast('Receipt printed')}
+  try{await ensureReceiptLogo();await deviceWrite(receiptBytes(o));toast('Receipt printed')}
   catch(e){toast('Print failed: '+((e&&e.message)||e))}
 }
-function escpos(o){
+async function escpos(o){
+  await ensureReceiptLogo();
   downloadBlob(new Blob([receiptBytes(o)],{type:'application/octet-stream'}),'escpos-'+orderNo(o)+'.bin');
   toast('ESC/POS file downloaded');
 }
@@ -3702,7 +3762,7 @@ setInterval(function(){if(authed)autoCompleteStaleOrders()},60000);
 setInterval(function(){if(authed)sbHeartbeat()},30000);
 
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}
-window.addEventListener('load',function(){if(nativePlugin()&&savedPrinterAddress()){setTimeout(function(){if(!window.__kapetidNativePrinterConnected)ensureNativePrinter()},1200)}});
+window.addEventListener('load',function(){ensureReceiptLogo();if(nativePlugin()&&savedPrinterAddress()){setTimeout(function(){if(!window.__kapetidNativePrinterConnected)ensureNativePrinter()},1200)}});
 setInterval(function(){var c=$('clock');if(c)c.textContent=new Date().toLocaleString('en-PH',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})},1000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){if(authed)sbHeartbeat();pullSync(false)}});
 var swX=0,swY=0,swMode='';
