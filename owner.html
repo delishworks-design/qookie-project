@@ -106,6 +106,54 @@
   .legrow b{font-variant-numeric:tabular-nums;font-weight:700}
   .legrow small{color:var(--muted);font-size:10px;margin-left:4px;font-variant-numeric:tabular-nums}
   @media(max-width:440px){.donut{grid-template-columns:124px 1fr;gap:10px}.donut svg{width:124px;height:124px}}
+  /* analytics */
+  .an-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:6px;scrollbar-width:none}
+  .an-tabs::-webkit-scrollbar{display:none}
+  .an-tab{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+  .an-tab.on{background:var(--accent);color:#FFFDF9;border-color:var(--accent)}
+  .an-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  .an-kpi{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:16px;box-shadow:0 6px 22px rgba(42,27,18,.05)}
+  .an-kpi span{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;font-weight:700}
+  .an-kpi b{display:block;font-size:28px;letter-spacing:-.04em;margin-top:4px;font-variant-numeric:tabular-nums}
+  .an-kpi small{display:block;font-size:11px;color:var(--muted);margin-top:6px;line-height:1.35}
+  .an-kpi.good b{color:var(--ok)}.an-kpi.bad b{color:var(--danger)}.an-kpi.info b{color:var(--info)}
+  .an-kpi.primary{background:linear-gradient(135deg,#C98E52,#A96F38);color:#FFFDF9;border-color:transparent}
+  .an-kpi.primary span,.an-kpi.primary small{color:#FBEBDD}
+  .an-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .an-card{border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:20px;margin-bottom:16px;box-shadow:0 6px 22px rgba(42,27,18,.05)}
+  .an-card h2{font-size:20px;margin:0 0 6px;letter-spacing:-.03em;display:flex;align-items:center;gap:8px}
+  .an-card h2 i{font-style:normal;color:var(--accent)}
+  .an-card .sub{font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.45}
+  .an-note{font-size:12px;color:var(--muted);line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+  .an-table{width:100%;border-collapse:collapse;font-size:12px}
+  .an-table th,.an-table td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+  .an-table th{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;white-space:nowrap}
+  .an-table td.num,.an-table th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .an-table input,.an-table select{width:100%;min-width:72px;min-height:34px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--bg);font-size:12px;color:var(--ink)}
+  .an-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .an-btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;color:var(--ink)}
+  .an-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .an-btn.danger{color:var(--danger);border-color:#E6C7C7;background:#FBEFEF}
+  .an-btn.sm{min-height:30px;padding:0 10px;font-size:10px}
+  .an-row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:10px}
+  .an-field{display:flex;flex-direction:column;gap:4px;min-width:120px;flex:1}
+  .an-field span{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .an-field input,.an-field select{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);font-size:13px;color:var(--ink)}
+  .an-bars{display:flex;align-items:flex-end;gap:8px;height:180px;padding-top:10px;overflow-x:auto}
+  .an-barcol{flex:1;min-width:28px;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+  .an-barcol i{width:100%;max-width:40px;background:var(--accent);border-radius:6px 6px 0 0;min-height:2px;display:block}
+  .an-barcol small{font-size:9px;color:var(--muted);white-space:nowrap}
+  .an-barcol b{font-size:9px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .an-metric{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .an-metric b{font-variant-numeric:tabular-nums}
+  .an-progress{height:10px;background:#EFE5D8;border-radius:999px;overflow:hidden;margin-top:8px}
+  .an-progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#D9B382);border-radius:999px}
+  .an-progress.good i{background:linear-gradient(90deg,#6E9460,#5A7A4A)}
+  .an-badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:700;background:var(--bg);color:var(--muted)}
+  .scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  @media(max-width:860px){.an-kpis{grid-template-columns:1fr 1fr}.an-grid{grid-template-columns:1fr}}
+  @media(max-width:560px){.an-kpis{grid-template-columns:1fr 1fr}.an-kpi b{font-size:22px}}
+
   .rings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
   .ring{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 6px 22px rgba(42,27,18,.05);min-width:0}
   .ring svg{width:92px;height:92px;display:block}
@@ -134,11 +182,13 @@
   <aside class="owner-side">
     <div class="brand">KAPEtid</div>
     <button class="active" type="button" data-side="home"><i><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg></i>Overview</button>
+    <button type="button" data-side="analytics"><i><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16V9"/><path d="M12 20V4"/><path d="M17 20v-7"/></svg></i>Business Analytics</button>
     <button type="button" data-side="refresh"><i><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></i>Refresh</button>
     <button type="button" data-side="settings"><i><svg viewBox="0 0 24 24"><path d="M4 6h7M15 6h5M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="13" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></i>Settings</button>
   </aside>
   <div class="bar"><b>KAPEtid</b><span class="spacer"></span></div>
   <main>
+    <div id="overviewView">
     <div class="head"><div><span class="eyebrow" id="selWeekday">—</span><h1 id="selDate">—</h1></div><div class="head-meta"><span class="pill" id="todayBadge" hidden>Today</span><span class="updated" id="asOf"></span></div></div>
     <div class="calbar">
       <button class="navbtn" id="dPrev" type="button" aria-label="Previous day">‹</button>
@@ -162,12 +212,42 @@
       <div class="card"><h2><i>≡</i> Transactions · selected day</h2><div id="recent"></div></div>
       <div class="card"><h2><i>◔</i> Stock status</h2><div id="stockDonut"></div><div id="stockouts"></div></div>
     </div>
+    </div>
+    <div id="analyticsView" hidden>
+      <div class="head"><div><span class="eyebrow">Owner only</span><h1>Business Analytics</h1></div><div class="head-meta"><span class="pill" id="anRangeLabel">This Month</span><span class="updated" id="anAsOf">Loading…</span></div></div>
+      <div class="an-tabs" id="anTabs">
+        <button class="an-tab on" type="button" data-an="overview">Overview</button>
+        <button class="an-tab" type="button" data-an="profit">Product Profitability</button>
+        <button class="an-tab" type="button" data-an="recipes">Recipes &amp; Costing</button>
+        <button class="an-tab" type="button" data-an="expenses">Expenses</button>
+        <button class="an-tab" type="button" data-an="breakeven">Break-even</button>
+        <button class="an-tab" type="button" data-an="performance">Sales Performance</button>
+        <button class="an-tab" type="button" data-an="targets">Targets</button>
+      </div>
+      <div class="calbar an-filterbar">
+        <label class="datepick"><span>Date range</span>
+          <select id="anRange" style="border:0;background:transparent;font-size:15px;font-weight:700;width:100%;min-height:28px;outline:none;color:var(--ink)">
+            <option value="today">Today</option>
+            <option value="yesterday">Yesterday</option>
+            <option value="week">This Week</option>
+            <option value="month" selected>This Month</option>
+            <option value="lastmonth">Last Month</option>
+            <option value="custom">Custom Range</option>
+          </select>
+        </label>
+        <label class="datepick"><span>From</span><input id="anFrom" type="date"></label>
+        <label class="datepick"><span>To</span><input id="anTo" type="date"></label>
+        <button class="todaybtn" id="anApply" type="button">Apply</button>
+      </div>
+      <div id="anBody"><p class="muted">Loading analytics…</p></div>
+    </div>
   </main>
 </div>
 <div class="owner-dock">
-  <button id="dockHome" class="active" type="button"><i><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg></i><span>Overview</span></button>
-  <button id="dockRefresh" type="button"><i><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></i><span>Refresh</span></button>
-  <button id="dockSettings" type="button"><i><svg viewBox="0 0 24 24"><path d="M4 6h7M15 6h5M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="13" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></i><span>Settings</span></button>
+  <button id="dockHome" class="active" type="button" data-dock="home"><i><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg></i><span>Overview</span></button>
+  <button id="dockAnalytics" type="button" data-dock="analytics"><i><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16V9"/><path d="M12 20V4"/><path d="M17 20v-7"/></svg></i><span>Analytics</span></button>
+  <button id="dockRefresh" type="button" data-dock="refresh"><i><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></i><span>Refresh</span></button>
+  <button id="dockSettings" type="button" data-dock="settings"><i><svg viewBox="0 0 24 24"><path d="M4 6h7M15 6h5M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="13" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></i><span>Settings</span></button>
 </div>
 <div id="setSheet" class="sheet" hidden><div class="sheet-box">
   <h2>Settings</h2>
@@ -184,12 +264,13 @@ var updatePrompted=false;function showUpdateBanner(build){if(updatePrompted)retu
 function checkUpdate(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD)showUpdateBanner(j.build)}).catch(function(){})}
 setTimeout(checkUpdate,5000);setInterval(checkUpdate,60000);
 var $=function(id){return document.getElementById(id)};
+var $all=function(sel){return Array.prototype.slice.call(document.querySelectorAll(sel))};
 function money(n){n=Number(n)||0;return '₱'+n.toLocaleString('en-PH',{minimumFractionDigits:0,maximumFractionDigits:2})}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},2200)}
 function login(){
   if($('user').value.trim()==='Kapetidadmin'&&$('pass').value==='Kapetidadmin123'){
-    localStorage.setItem('qookie.auth.v1','1');localStorage.setItem('qookie.owner','1');$('login').hidden=true;$('app').hidden=false;rtConnect();load();return;
+    localStorage.setItem('qookie.auth.v1','1');localStorage.setItem('qookie.owner','1');$('login').hidden=true;$('app').hidden=false;anBind();rtConnect();load();anCloudPull();return;
   }
   $('loginErr').hidden=false;
 }
@@ -204,14 +285,27 @@ $('setClose').addEventListener('click',closeSettings);
 $('setPrint').addEventListener('click',function(){closeSettings();setTimeout(function(){window.print()},40)});
 $('setLogout').addEventListener('click',function(){closeSettings();doLogout()});
 $('setSheet').addEventListener('click',function(e){if(e.target===this)closeSettings()});
-function goHome(){window.scrollTo({top:0,behavior:'smooth'});load()}
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&!$('app').hidden){rtConnect();load()}});
-window.addEventListener('online',function(){rtConnect();load()});
+var ownerView='overview';
+function setOwnerView(v){
+  ownerView=v;
+  $('overviewView').hidden=v!=='overview';
+  $('analyticsView').hidden=v!=='analytics';
+  $all('[data-side]').forEach(function(b){b.classList.toggle('active',b.dataset.side===v)});
+  $all('[data-dock]').forEach(function(b){b.classList.toggle('active',b.dataset.dock===v)});
+  if(v==='analytics'){ window.scrollTo({top:0,behavior:'smooth'}); renderAnalytics(); anCloudPull(); }
+}
+function goHome(){setOwnerView('overview');window.scrollTo({top:0,behavior:'smooth'});load()}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&!$('app').hidden){rtConnect();load(); if(ownerView==='analytics') anCloudPull();}});
+window.addEventListener('online',function(){rtConnect();load(); if(ownerView==='analytics') anCloudPull();});
 $('dockHome').addEventListener('click',goHome);
+$('dockAnalytics').addEventListener('click',function(){setOwnerView('analytics')});
+$('dockRefresh').addEventListener('click',function(){load();toast('Refreshed')});
+$('dockSettings').addEventListener('click',function(){openSettings()});
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-side]');if(!b)return;
   var a=b.dataset.side;
   if(a==='home')goHome();
+  else if(a==='analytics') setOwnerView('analytics');
   else if(a==='refresh'){load();toast('Refreshed')}
   else if(a==='settings')openSettings();
 });
@@ -247,6 +341,261 @@ function ringHtml(pct,val,lbl,sub,color){
   var r=42,c=2*Math.PI*r;
   return '<div class="ring"><svg viewBox="0 0 110 110" role="img" aria-label="'+esc(lbl)+'"><circle cx="55" cy="55" r="'+r+'" fill="none" stroke="#EFE5D8" stroke-width="11"/><circle cx="55" cy="55" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+(pct*c).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 55 55)"/><text x="55" y="60" text-anchor="middle" font-size="13" font-weight="800" fill="#2A1B12">'+esc(val)+'</text></svg><span>'+esc(lbl)+'</span><small>'+esc(sub||'')+'</small></div>';
 }
+
+/* ===== BUSINESS ANALYTICS (owner-only) ===== */
+var SB_URL='https://vggaswbjsmyvfheofnnj.supabase.co';
+var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZnZ2Fzd2Jqc215dmZoZW9mbm5qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE2MzU5MDgsImV4cCI6MjEwNzIxMTkwOH0.5iV_nWSia3LaKSjTqoQtb8e3ZcAvJd8K3Vhg8b9Dwx4';
+var SB_QREF='dqdpm6rx4pch';
+var SB_QKU='b74f06cf-0b89-4af2-9b5a-bc9d62d0bd53';
+var sbAt='',sbAtExp=0;
+async function sbToken(){
+  if(sbAt&&Date.now()<sbAtExp) return sbAt;
+  var r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:SB_QREF})});
+  if(!r.ok) throw new Error('Supabase auth failed');
+  var j=await r.json(); sbAt=j.access_token; sbAtExp=Date.now()+(Number(j.expires_in||3600)-60)*1000; return sbAt;
+}
+async function sbGetConfig(){
+  var at=await sbToken();
+  var r=await fetch(SB_URL+'/rest/v1/kapetid_analytics_config?select=doc,updated_at&user_id=eq.'+SB_QKU,{headers:{apikey:SB_KEY,Authorization:'Bearer '+at}});
+  if(!r.ok) throw new Error('config read '+r.status);
+  var a=await r.json(); return a[0]||null;
+}
+async function sbSaveConfig(doc){
+  var at=await sbToken();
+  var body={user_id:SB_QKU,doc:doc,updated_at:new Date().toISOString()};
+  var r=await fetch(SB_URL+'/rest/v1/kapetid_analytics_config?on_conflict=user_id',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+at,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify(body)});
+  if(!r.ok){ // fallback patch
+    var r2=await fetch(SB_URL+'/rest/v1/kapetid_analytics_config?user_id=eq.'+SB_QKU,{method:'PATCH',headers:{apikey:SB_KEY,Authorization:'Bearer '+at,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({doc:doc,updated_at:new Date().toISOString()})});
+    if(!r2.ok) throw new Error('config save '+r2.status);
+    return (await r2.json())[0]||null;
+  }
+  return (await r.json())[0]||null;
+}
+async function sbSaveSnapshot(snapshot,reason){
+  try{
+    var at=await sbToken();
+    await fetch(SB_URL+'/rest/v1/kapetid_cost_snapshots',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+at,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({user_id:SB_QKU,snapshot:snapshot,reason:reason||'update'})});
+  }catch(e){ console.warn('snapshot save failed',e); }
+}
+async function sbLoadSnapshots(limit){
+  try{
+    var at=await sbToken();
+    var r=await fetch(SB_URL+'/rest/v1/kapetid_cost_snapshots?select=id,snapshot,reason,created_at&user_id=eq.'+SB_QKU+'&order=created_at.desc&limit='+(limit||120),{headers:{apikey:SB_KEY,Authorization:'Bearer '+at}});
+    if(!r.ok) return [];
+    var a=await r.json(); return (a||[]).reverse().map(function(x){return Object.assign({},x.snapshot||{},{id:x.id,at:x.created_at,reason:x.reason});});
+  }catch(e){ return []; }
+}
+
+var AN_KEY='qookie.owner.analytics.v1';
+var AN_DEFAULT={
+  version:1,
+  ingredients:{
+    coffee_beans:{name:'Coffee Beans',purchasePrice:1090,purchaseQty:1000,purchaseUnit:'g',notes:'1kg bag; 18g per espresso shot (36g output)'},
+    milk:{name:'Fresh Milk',purchasePrice:94,purchaseQty:1000,purchaseUnit:'ml',notes:'94 per liter; hot 200ml / iced 180ml'},
+    syrup_standard:{name:'Syrup (standard/flavored)',purchasePrice:1400,purchaseQty:2000,purchaseUnit:'ml',notes:'1400 per 2L; standard recipe 30ml'},
+    condensed_milk:{name:'Condensed Milk',purchasePrice:65,purchaseQty:390,purchaseUnit:'g',notes:'65 per 390g; Spanish Latte 30g (adjust by measured density)'},
+    caramel_sauce:{name:'Caramel Sauce',purchasePrice:1400,purchaseQty:2000,purchaseUnit:'ml',notes:'1400 per 2L; Caramel Macchiato 30ml'},
+    chocolate_sauce:{name:'Chocolate Sauce',purchasePrice:160,purchaseQty:250,purchaseUnit:'ml',notes:'Set actual price/qty'},
+    hazelnut_syrup:{name:'Hazelnut Syrup',purchasePrice:150,purchaseQty:250,purchaseUnit:'ml',notes:'Set actual price/qty'},
+    vanilla_syrup:{name:'Vanilla Syrup',purchasePrice:150,purchaseQty:250,purchaseUnit:'ml',notes:'Set actual price/qty'},
+    salted_caramel_sauce:{name:'Salted Caramel Sauce',purchasePrice:170,purchaseQty:250,purchaseUnit:'ml',notes:'Set actual price/qty'},
+    white_choc_sauce:{name:'White Chocolate Sauce',purchasePrice:180,purchaseQty:250,purchaseUnit:'ml',notes:'Set actual price/qty'},
+    biscoff_sauce:{name:'Biscoff Sauce',purchasePrice:180,purchaseQty:250,purchaseUnit:'ml',notes:'Set actual price/qty'},
+    matcha_powder:{name:'Matcha Powder',purchasePrice:180,purchaseQty:200,purchaseUnit:'g',notes:'Set actual price/qty'},
+    milk_tea_powder:{name:'Milk Tea Powder',purchasePrice:309,purchaseQty:1000,purchaseUnit:'g',notes:'309/kg; 40g per serving'},
+    black_tea:{name:'Black Tea',purchasePrice:299,purchaseQty:1000,purchaseUnit:'g',notes:'299/kg; 20g per 1.2L brew; 200ml brewed tea serving'},
+    tapioca_pearls:{name:'Tapioca Pearls (dry)',purchasePrice:229,purchaseQty:1000,purchaseUnit:'g',notes:'229/kg; initial 30g dry (editable)'},
+    ice:{name:'Ice',purchasePrice:70,purchaseQty:1000,purchaseUnit:'g',notes:'70 per sack. Set sack weight (g) and serving grams.'},
+    cup_coffee:{name:'Coffee Packaging/Cup',purchasePrice:10,purchaseQty:1,purchaseUnit:'pcs',notes:'Coffee packaging allowance 10 per cup'},
+    cup_milktea:{name:'Milk Tea Packaging/Cup',purchasePrice:5,purchaseQty:1,purchaseUnit:'pcs',notes:'Milk tea packaging allowance 5 per cup'}
+  },
+  recipes:{
+    americano:{name:'Americano',category:'coffee',variants:{hot:{price:60,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]},iced:{price:60,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'ice',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]}}},
+    cappuccino:{name:'Cappuccino',category:'coffee',variants:{hot:{price:100,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:200,unit:'ml'},{ing:'cup_coffee',qty:1,unit:'pcs'}]},iced:{price:120,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:180,unit:'ml'},{ing:'ice',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]}}},
+    'cafe-mocha':{name:'Cafe Mocha',category:'coffee',variants:{hot:{price:120,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:200,unit:'ml'},{ing:'chocolate_sauce',qty:30,unit:'ml'},{ing:'cup_coffee',qty:1,unit:'pcs'}]},iced:{price:140,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:180,unit:'ml'},{ing:'chocolate_sauce',qty:30,unit:'ml'},{ing:'ice',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]}}},
+    'hazelnut-mocha':{name:'Hazel Nut Mocha',category:'coffee',variants:{hot:{price:120,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:200,unit:'ml'},{ing:'chocolate_sauce',qty:30,unit:'ml'},{ing:'hazelnut_syrup',qty:7.5,unit:'ml'},{ing:'cup_coffee',qty:1,unit:'pcs'}]},iced:{price:140,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:180,unit:'ml'},{ing:'chocolate_sauce',qty:30,unit:'ml'},{ing:'hazelnut_syrup',qty:7.5,unit:'ml'},{ing:'ice',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]}}},
+    'salted-caramel-latte':{name:'Salted Caramel Latte',category:'coffee',variants:{hot:{price:100,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:200,unit:'ml'},{ing:'salted_caramel_sauce',qty:30,unit:'ml'},{ing:'cup_coffee',qty:1,unit:'pcs'}]},iced:{price:120,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:180,unit:'ml'},{ing:'salted_caramel_sauce',qty:30,unit:'ml'},{ing:'ice',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]}}},
+    'caramel-macchiato':{name:'Caramel Macchiato',category:'coffee',variants:{hot:{price:100,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:200,unit:'ml'},{ing:'caramel_sauce',qty:30,unit:'ml'},{ing:'vanilla_syrup',qty:7.5,unit:'ml'},{ing:'cup_coffee',qty:1,unit:'pcs'}]},iced:{price:120,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:180,unit:'ml'},{ing:'caramel_sauce',qty:30,unit:'ml'},{ing:'vanilla_syrup',qty:7.5,unit:'ml'},{ing:'ice',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]}}},
+    'spanish-latte':{name:'Spanish Latte',category:'coffee',variants:{hot:{price:80,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:200,unit:'ml'},{ing:'condensed_milk',qty:30,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]},iced:{price:100,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:180,unit:'ml'},{ing:'condensed_milk',qty:30,unit:'g'},{ing:'ice',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]}}},
+    'dirty-matcha-latte':{name:'Dirty Matcha Latte',category:'coffee',variants:{hot:{price:120,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:200,unit:'ml'},{ing:'matcha_powder',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]},iced:{price:160,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:180,unit:'ml'},{ing:'matcha_powder',qty:0,unit:'g'},{ing:'ice',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]}}},
+    'toffee-nut':{name:'Toffee Nut',category:'coffee',variants:{hot:{price:160,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:200,unit:'ml'},{ing:'syrup_standard',qty:30,unit:'ml'},{ing:'cup_coffee',qty:1,unit:'pcs'}]},iced:{price:180,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:180,unit:'ml'},{ing:'syrup_standard',qty:30,unit:'ml'},{ing:'ice',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]}}},
+    'biscoff-latte':{name:'Biscoff Latte',category:'coffee',variants:{hot:{price:160,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:200,unit:'ml'},{ing:'biscoff_sauce',qty:0,unit:'ml'},{ing:'cup_coffee',qty:1,unit:'pcs'}]},iced:{price:180,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:180,unit:'ml'},{ing:'biscoff_sauce',qty:0,unit:'ml'},{ing:'ice',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]}}}
+  },
+  expenses:[
+    {id:'ex-rent',name:'Rent',category:'Fixed',amount:18000,recurring:true,day:1,paymentDate:'',active:true},
+    {id:'ex-water',name:'Water',category:'Utilities',amount:1200,recurring:true,day:1,paymentDate:'',active:true},
+    {id:'ex-elec',name:'Electricity',category:'Utilities',amount:2000,recurring:true,day:1,paymentDate:'',active:true},
+    {id:'ex-wifi',name:'WiFi',category:'Utilities',amount:1700,recurring:true,day:1,paymentDate:'',active:true},
+    {id:'ex-labor',name:'Labor',category:'Labor',amount:20000,recurring:true,day:1,paymentDate:'',active:true}
+  ],
+  expenseHistory:[],
+  targets:{dailySales:0,dailyCups:0,monthlyRevenue:0,monthlyProfit:0},
+  costSnapshots:[],
+  settings:{iceSackGrams:0,iceServingGrams:0},
+  updatedAt:0
+};
+function anClone(x){return JSON.parse(JSON.stringify(x))}
+function anNowIso(){return new Date().toISOString()}
+function anDefault(){var d=anClone(AN_DEFAULT); d.updatedAt=Date.now(); var snap=anSnapshot(d); snap.at='2026-01-01T00:00:00+08:00'; snap.reason='default'; d.costSnapshots=[snap]; return d}
+function anMergeDefaults(cfg){
+  var d=anClone(AN_DEFAULT); cfg=cfg&&typeof cfg==='object'?cfg:{};
+  cfg.version=1;
+  cfg.ingredients=Object.assign({},d.ingredients,cfg.ingredients||{});
+  Object.keys(d.ingredients).forEach(function(k){cfg.ingredients[k]=Object.assign({},d.ingredients[k],(cfg.ingredients||{})[k]||{})});
+  cfg.recipes=Object.assign({},d.recipes,cfg.recipes||{});
+  Object.keys(d.recipes).forEach(function(k){ if(!cfg.recipes[k]) cfg.recipes[k]=anClone(d.recipes[k]); else { cfg.recipes[k].name=cfg.recipes[k].name||d.recipes[k].name; cfg.recipes[k].category=cfg.recipes[k].category||d.recipes[k].category; cfg.recipes[k].variants=Object.assign({},d.recipes[k].variants,(cfg.recipes[k].variants||{})); } });
+  cfg.expenses=Array.isArray(cfg.expenses)&&cfg.expenses.length?cfg.expenses:d.expenses;
+  cfg.expenseHistory=Array.isArray(cfg.expenseHistory)?cfg.expenseHistory:[];
+  cfg.targets=Object.assign({},d.targets,cfg.targets||{});
+  cfg.costSnapshots=Array.isArray(cfg.costSnapshots)?cfg.costSnapshots:[];
+  cfg.settings=Object.assign({},d.settings,cfg.settings||{});
+  cfg.updatedAt=Number(cfg.updatedAt||0);
+  return cfg;
+}
+function anLoadLocal(){
+  try{var raw=localStorage.getItem(AN_KEY); if(!raw){var d=anDefault(); localStorage.setItem(AN_KEY,JSON.stringify(d)); return d;} return anMergeDefaults(JSON.parse(raw));}
+  catch(e){ return anDefault(); }
+}
+var anCfg=anLoadLocal();
+var anState={tab:'overview',range:'month',from:'',to:'',syncing:false,lastSync:''};
+function anSaveLocal(){ try{localStorage.setItem(AN_KEY,JSON.stringify(anCfg))}catch(e){} }
+function anSnapshot(cfg){ return {id:'cs_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),at:anNowIso(),ingredients:anClone(cfg.ingredients),recipes:anClone(cfg.recipes),settings:anClone(cfg.settings||{})}; }
+function anEnsureSnapshot(reason){
+  var last=anCfg.costSnapshots[anCfg.costSnapshots.length-1];
+  var snap=anSnapshot(anCfg); snap.reason=reason||'update';
+  if(last && JSON.stringify(last.ingredients)===JSON.stringify(snap.ingredients) && JSON.stringify(last.recipes)===JSON.stringify(snap.recipes)) return null;
+  anCfg.costSnapshots.push(snap); if(anCfg.costSnapshots.length>120) anCfg.costSnapshots=anCfg.costSnapshots.slice(-120);
+  return snap;
+}
+function anSnapshotFor(dateStr){
+  var end=new Date((dateStr||ymd(new Date()))+'T23:59:59+08:00').getTime();
+  var pick=null; (anCfg.costSnapshots||[]).forEach(function(s){var t=new Date(s.at||0).getTime(); if(t<=end) pick=s;});
+  return pick||{ingredients:anCfg.ingredients,recipes:anCfg.recipes,settings:anCfg.settings||{}};
+}
+async function anCloudPull(){
+  try{
+    anState.syncing=true; renderAnalyticsStatus();
+    var remote=await sbGetConfig();
+    if(remote && remote.doc){
+      var rdoc=anMergeDefaults(remote.doc);
+      var rts=new Date(remote.updated_at||rdoc.updatedAt||0).getTime()||Number(rdoc.updatedAt||0);
+      var lts=Number(anCfg.updatedAt||0);
+      if(rts>=lts){ anCfg=rdoc; anCfg.updatedAt=rts; anSaveLocal(); }
+      else { await anCloudPush(false); }
+    } else {
+      await anCloudPush(true);
+    }
+    // load snapshots from cloud if local empty
+    if(!anCfg.costSnapshots || anCfg.costSnapshots.length<2){
+      var snaps=await sbLoadSnapshots(120);
+      if(snaps.length){ anCfg.costSnapshots=snaps; anSaveLocal(); }
+    }
+    anState.lastSync=new Date().toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'});
+  }catch(e){ console.warn('analytics cloud pull',e); anState.lastSync='offline'; }
+  finally{ anState.syncing=false; renderAnalyticsStatus(); if(ownerView==='analytics') renderAnalytics(); }
+}
+async function anCloudPush(pushSnapshot){
+  try{
+    anCfg.updatedAt=Date.now();
+    anSaveLocal();
+    await sbSaveConfig(anCfg);
+    if(pushSnapshot){ await sbSaveSnapshot(anSnapshot(anCfg),'sync'); }
+    anState.lastSync=new Date().toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'});
+  }catch(e){ console.warn('analytics cloud push',e); toast('Saved locally; cloud sync pending'); }
+}
+function renderAnalyticsStatus(){ var el=$('anAsOf'); if(!el) return; /* updated in render */ }
+
+function anMoney(n){n=Number(n)||0; return '₱'+n.toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function anNum(v){var n=Number(v); return isFinite(n)?n:0;}
+function anId(){return 'id_'+Date.now()+'_'+Math.random().toString(36).slice(2,7)}
+function anEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function anConvertQty(q,from,to){
+  from=String(from||'').toLowerCase(); to=String(to||'').toLowerCase(); q=anNum(q);
+  if(from===to) return q;
+  if(from==='kg'&&to==='g') return q*1000; if(from==='g'&&to==='kg') return q/1000;
+  if(from==='l'&&to==='ml') return q*1000; if(from==='ml'&&to==='l') return q/1000;
+  return q; // unknown conversion: owner must align units
+}
+function anUnitCost(ing){ var q=anNum(ing&&ing.purchaseQty); return q>0? anNum(ing.purchasePrice)/q : 0; }
+function anIngCost(snapshot,ingId,qty,unit){ var ing=(snapshot.ingredients||{})[ingId]; if(!ing) return 0; return anConvertQty(anNum(qty),unit,ing.purchaseUnit) * anUnitCost(ing); }
+function anRecipeVariantCost(snapshot,recipe,variantKey){
+  var v=(recipe.variants||{})[variantKey] || (recipe.variants||{}).default || Object.values(recipe.variants||{})[0] || {items:[],packaging:0,price:0};
+  var ingredientCost=0; var items=(v.items||[]).map(function(it){ var c=anIngCost(snapshot,it.ing,it.qty,it.unit); ingredientCost+=c; return {ing:it.ing,name:(snapshot.ingredients[it.ing]||{}).name||it.ing,qty:anNum(it.qty),unit:it.unit||'',cost:c}; });
+  var packaging=anNum(v.packaging); return {variant:variantKey,price:anNum(v.price),items:items,ingredientCost:ingredientCost,packaging:packaging,total:ingredientCost+packaging};
+}
+function anResolveVariant(recipe,item){
+  var v=String(item.variant||item.size||'').toLowerCase();
+  if(v.indexOf('hot')>-1) return 'hot'; if(v.indexOf('iced')>-1||v.indexOf('cold')>-1) return 'iced';
+  var vars=Object.keys((recipe&&recipe.variants)||{}); if(vars.length===1) return vars[0]; if(vars.indexOf('default')>-1) return 'default';
+  var price=anNum(item.unit||item.price), best=vars[0]||'default', diff=1e18;
+  vars.forEach(function(k){var d=Math.abs(anNum((recipe.variants[k]||{}).price)-price); if(d<diff){diff=d;best=k;}});
+  return best;
+}
+function anCompletedOrders(){
+  return (lastOrders||[]).filter(function(o){
+    var st=String(o.status||'done').toLowerCase();
+    if(['void','refunded','cancelled','canceled','pending','unpaid'].indexOf(st)>-1) return false;
+    var paid = !!(o.paidAt || o.paymentStatus==='paid' || (o.payments&&o.payments.length) || st==='done' || st==='completed' || st==='served' || st==='claimed');
+    return paid;
+  });
+}
+function anOrderNetSales(o){
+  var total=anNum(o.total); var refund=anNum(o.refundAmount||o.refundedAmount||0);
+  if(String(o.status||'').toLowerCase()==='refunded') refund=total||refund;
+  var net=total-refund; if(net<0) net=0;
+  var discount=anNum(o.discount||0);
+  var gross=net+discount+refund; // gross before discounts/refunds (display only)
+  return {gross:gross,refund:refund,discount:discount,net:net};
+}
+function anRangeDates(range,from,to){
+  var now=new Date(); var start,end;
+  if(range==='today'){start=new Date(now.getFullYear(),now.getMonth(),now.getDate()); end=new Date(start);} 
+  else if(range==='yesterday'){end=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1); start=new Date(end);} 
+  else if(range==='week'){end=new Date(now.getFullYear(),now.getMonth(),now.getDate()); start=new Date(end); start.setDate(start.getDate()-6);} 
+  else if(range==='month'){start=new Date(now.getFullYear(),now.getMonth(),1); end=new Date(now.getFullYear(),now.getMonth(),now.getDate());} 
+  else if(range==='lastmonth'){start=new Date(now.getFullYear(),now.getMonth()-1,1); end=new Date(now.getFullYear(),now.getMonth(),0);} 
+  else {start=parseYmd(from||ymd(now)); end=parseYmd(to||ymd(now));}
+  if(end<start){var tmp=start; start=end; end=tmp;} start.setHours(0,0,0,0); end.setHours(23,59,59,999); return {start:start,end:end};
+}
+function anInRange(ts,range){var t=new Date(ts).getTime(); return t>=range.start.getTime()&&t<=range.end.getTime();}
+function anPrevRange(range){ var days=Math.round((range.end-range.start)/86400000)+1; var end=new Date(range.start); end.setDate(end.getDate()-1); end.setHours(23,59,59,999); var start=new Date(end); start.setDate(start.getDate()-(days-1)); start.setHours(0,0,0,0); return {start:start,end:end}; }
+function anLineKey(it){ return String(it.id||it.productId||it.name||'item'); }
+function isCupItemName(name,cat){ var c=String(cat||'').toLowerCase(); if(c==='drinks'||c==='drink'||c==='coffee'||c==='noncoffee'||c==='frappe'||c==='milktea'||c==='soda'||c==='refreshers'||c==='refresher') return true; var n=String(name||'').toLowerCase(); return /(latte|americano|cappuccino|mocha|macchiato|coffee|frappe|milktea|milk tea|tea|soda|matcha|chocolate|float|smoothie|refresher)/.test(n); }
+function anAnalyze(range){
+  var snap=anSnapshotFor(ymd(range.end));
+  var orders=anCompletedOrders().filter(function(o){return anInRange(o.ts,range)});
+  var prevOrders=anCompletedOrders().filter(function(o){return anInRange(o.ts,anPrevRange(range))});
+  function build(olist,ss){
+    var gross=0,net=0,refund=0,discount=0,cost=0,cups=0,tx=0;
+    var byProduct={},byCat={},byPay={},byDay={},byHour={};
+    olist.forEach(function(o){
+      var m=anOrderNetSales(o); gross+=m.gross; net+=m.net; refund+=m.refund; discount+=m.discount; tx++;
+      var dk=ymd(o.ts); byDay[dk]=(byDay[dk]||0)+m.net;
+      var hr=new Date(o.ts).getHours(); byHour[hr]=(byHour[hr]||0)+m.net;
+      var pays=orderPayments(o); if(pays.length){pays.forEach(function(p){var k=String(p.type||'other').toLowerCase(); byPay[k]=(byPay[k]||0)+anNum(p.amount);});} else { byPay['unpaid']=(byPay['unpaid']||0)+m.net; }
+      (o.items||[]).forEach(function(it){
+        var qty=Math.max(0,anNum(it.qty)); if(!qty) return;
+        var lineGross=anNum(it.unit||it.price)*qty;
+        var lineDisc = it.discountType==='pct' ? lineGross*anNum(it.discount)/100 : anNum(it.discount);
+        var lineNet=Math.max(0,lineGross-lineDisc);
+        var share = m.gross>0 ? (lineGross/m.gross) : 0;
+        lineNet = Math.max(0, lineNet - (anNum(o.discount||0)*share));
+        var pid=anLineKey(it);
+        var recipe=(ss.recipes||{})[pid] || (ss.recipes||{})[String(it.id||'')] || null;
+        var vkey = recipe ? anResolveVariant(recipe,it) : 'default';
+        var rc = recipe ? anRecipeVariantCost(ss,recipe,vkey) : {total:anNum(it.cost||0),ingredientCost:anNum(it.cost||0),packaging:0,price:anNum(it.unit||it.price)};
+        var unitCost = rc.total; var lineCost = unitCost*qty; cost += lineCost;
+        var cat=String(it.cat||it.category||(recipe&&recipe.category)||'other').toLowerCase();
+        if(isCupItemName(it.name,cat)) cups+=qty;
+        if(!byProduct[pid]) byProduct[pid]={id:pid,name:it.name||pid,category:cat,units:0,sales:0,cost:0,packaging:0,contribution:0,priceSum:0,recipe:!!recipe};
+        byProduct[pid].units+=qty; byProduct[pid].sales+=lineNet; byProduct[pid].cost+=lineCost; byProduct[pid].packaging+=anNum(rc.packaging||0)*qty; byProduct[pid].contribution+=lineNet-lineCost; byProduct[pid].priceSum+=anNum(it.unit||it.price)*qty;
+      });
+    });
+    var products=Object.keys(byProduct).map(function(k){var p=byProduct[k]; p.avgPrice=p.units?p.priceSum/p.units:0; p.avgCost=p.units?p.cost/p.units:0; p.avgPackaging=p.units?p.packaging/p.units:0; p.avgContrib=p.units?p.contribution/p.units:0; p.margin=p.sales?(p.contribution/p.sales*100):0; return p;}).sort(function(a,b){return b.sales-a.sales;});
+    return {gross:gross,net:net,refund:refund,discount:discount,cost:cost,contribution:net-cost,tx:tx,cups:cups,avgTx:tx?net/tx:0,products:products,byCat:byCat,byPay:byPay,byDay:byDay,byHour:byHour};
+  }
+  var cur=build(orders,snap); cur.prev=build(prevOrders,snap); cur.orders=orders; cur.range=range; cur.snapshot=snap; return cur;
+}
 var selDate=ymd(new Date()),lastOrders=[],lastSessions=[],lastSt={};
 var CUP_CATS=['coffee','milktea','milk tea','frappe','refresher','noncoffee','non-coffee','non coffee','barkada','hot','iced'];
 function isCupItem(it){var c=String((it&&(it.cat||it.category||it.group))||'').toLowerCase().replace(/[_-]+/g,' ');return CUP_CATS.indexOf(c)>-1}
@@ -260,6 +609,224 @@ $('dPick').addEventListener('change',function(){setDate(this.value)});
 $('dPrev').addEventListener('click',function(){var d=parseYmd(selDate);d.setDate(d.getDate()-1);setDate(ymd(d))});
 $('dNext').addEventListener('click',function(){var d=parseYmd(selDate);d.setDate(d.getDate()+1);setDate(ymd(d))});
 $('dToday').addEventListener('click',function(){setDate(ymd(new Date()))});
+
+function anSetRange(v){ anState.range=v; var r=anRangeDates(v,anState.from,anState.to); $('anFrom').value=ymd(r.start); $('anTo').value=ymd(r.end); var opt=$('anRange').options[$('anRange').selectedIndex]; $('anRangeLabel').textContent=opt?opt.textContent:v; renderAnalytics(); }
+function anCurrentRange(){ var from=$('anFrom').value||ymd(new Date()); var to=$('anTo').value||from; return anRangeDates($('anRange').value||anState.range||'month',from,to); }
+function anFmtRange(r){ return parseYmd(ymd(r.start)).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})+' – '+parseYmd(ymd(r.end)).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}); }
+function anMetric(l,v){ return '<div class="an-metric"><span>'+anEsc(l)+'</span><b>'+anEsc(v)+'</b></div>'; }
+function anDelta(cur,prev){ if(!prev) return '<small>No previous-period data</small>'; var diff=cur-prev; var pct=prev?(diff/Math.abs(prev)*100):0; var up=diff>=0; return '<small style="color:'+(up?'var(--ok)':'var(--danger)')+'">'+(up?'▲ ':'▼ ')+Math.abs(pct).toFixed(1)+'% vs previous ('+anMoney(prev)+')</small>'; }
+function anBars(byDay){ var keys=Object.keys(byDay||{}).sort(); if(!keys.length) return '<p class="muted">No completed sales in this range.</p>'; var max=Math.max.apply(null,keys.map(function(k){return byDay[k]}).concat([1])); return '<div class="an-bars">'+keys.map(function(k){var h=Math.max(2,Math.round((byDay[k]/max)*140)); var d=parseYmd(k); return '<div class="an-barcol"><b>'+anEsc(anMoney(byDay[k]).replace('₱',''))+'</b><i style="height:'+h+'px"></i><small>'+anEsc(d.toLocaleDateString('en-PH',{month:'short',day:'numeric'}))+'</small></div>';}).join('')+'</div>'; }
+function anMonthlyExpenses(cfg,monthDate){ var m=monthDate?new Date(monthDate):new Date(); var y=m.getFullYear(),mo=m.getMonth(); var monthKey=y+'-'+String(mo+1).padStart(2,'0'); var rows=(cfg.expenses||[]).map(function(x){ var amt=anNum(x.amount); var counts = x.recurring ? x.active!==false : (x.paymentDate && x.paymentDate.slice(0,7)===monthKey); return Object.assign({},x,{monthAmount:counts?amt:0,counts:counts}); }); var total=rows.reduce(function(a,x){return a+anNum(x.monthAmount)},0); return {total:total,rows:rows,monthKey:monthKey}; }
+
+function renderAnalytics(){
+  if(!$('analyticsView') || $('analyticsView').hidden) return;
+  if(!$('anFrom').value||!$('anTo').value) { var r=anRangeDates(anState.range||'month'); $('anFrom').value=ymd(r.start); $('anTo').value=ymd(r.end); }
+  var range=anCurrentRange();
+  var a=anAnalyze(range);
+  var label=(function(){var o=$('anRange').options[$('anRange').selectedIndex]; return o?o.textContent:'Range';})();
+  $('anRangeLabel').textContent=label;
+  $('anAsOf').textContent='Based on '+a.tx+' completed orders · '+anFmtRange(range)+(anState.lastSync?' · cloud '+anEsc(anState.lastSync):'');
+  var body=$('anBody');
+  var tab=anState.tab||'overview';
+  $all('.an-tab').forEach(function(b){b.classList.toggle('on',b.dataset.an===tab)});
+  if(tab==='overview') body.innerHTML=anViewOverview(a);
+  else if(tab==='profit') body.innerHTML=anViewProfit(a);
+  else if(tab==='recipes') body.innerHTML=anViewRecipes(a);
+  else if(tab==='expenses') body.innerHTML=anViewExpenses(a);
+  else if(tab==='breakeven') body.innerHTML=anViewBreakEven(a);
+  else if(tab==='performance') body.innerHTML=anViewPerformance(a);
+  else if(tab==='targets') body.innerHTML=anViewTargets(a);
+}
+
+function anViewOverview(a){
+  var month=anAnalyze(anRangeDates('month'));
+  var today=anAnalyze(anRangeDates('today'));
+  var me=anMonthlyExpenses(anCfg, anRangeDates('month').start);
+  var netProfit=month.contribution-me.total;
+  var margin=month.net? (netProfit/month.net*100):0;
+  var cards=[
+    {l:'Total Sales Today',v:anMoney(today.net),s:today.tx+' completed transactions',c:'primary'},
+    {l:'Total Sales This Month',v:anMoney(month.net),s:anDelta(month.net,month.prev.net),c:''},
+    {l:'Cups Sold',v:String(a.cups),s:'In selected range ('+month.cups+' this month)',c:'info'},
+    {l:'Average Transaction Value',v:anMoney(a.avgTx),s:anDelta(a.avgTx,a.prev.avgTx),c:''},
+    {l:'Total Product Costs',v:anMoney(a.cost),s:'Recipe/ingredient costing (historical-safe snapshot)',c:''},
+    {l:'Gross Contribution',v:anMoney(a.contribution),s:'Net sales minus product cost',c:a.contribution>=0?'good':'bad'},
+    {l:'Monthly Operating Expenses',v:anMoney(me.total),s:'Configured monthly expenses',c:''},
+    {l:'Estimated Net Profit',v:anMoney(netProfit),s:'Gross contribution minus monthly operating expenses',c:netProfit>=0?'good':'bad'},
+    {l:'Profit Margin',v:margin.toFixed(1)+'%',s:'Estimated net profit / monthly net sales',c:margin>=0?'good':'bad'}
+  ];
+  return '<div class="an-kpis">'+cards.map(function(c){return '<div class="an-kpi '+c.c+'"><span>'+anEsc(c.l)+'</span><b>'+anEsc(c.v)+'</b><small>'+c.s+'</small></div>';}).join('')+'</div>'
+    +'<div class="an-grid"><div class="an-card"><h2><i>◔</i> Sales Trend</h2><p class="sub">Daily net sales in selected range.</p>'+anBars(a.byDay)+'</div>'
+    +'<div class="an-card"><h2><i>◔</i> Profit Snapshot</h2><p class="sub">Actual POS completed sales only.</p>'
+    +anMetric('Gross sales',anMoney(a.gross))+anMetric('Discounts',anMoney(a.discount))+anMetric('Refunds',anMoney(a.refund))+anMetric('Net sales',anMoney(a.net))+anMetric('Product cost',anMoney(a.cost))+anMetric('Gross contribution',anMoney(a.contribution))
+    +'<div class="an-note">Gross sales is not profit. Gross contribution = net sales − product cost. Estimated net profit = gross contribution − operating expenses. Cancelled/void/refunded/unpaid orders excluded.</div></div></div>';
+}
+function anViewProfit(a){
+  var rows=a.products.slice().sort(function(x,y){return y.contribution-x.contribution;});
+  var body=rows.map(function(p){
+    var ingCost = (p.avgCost||0) - (p.avgPackaging||0);
+    return '<tr><td>'+anEsc(p.name)+'</td><td>'+anEsc(p.category||'')+'</td><td class="num">'+anMoney(p.avgPrice)+'</td><td class="num">'+anMoney(ingCost)+'</td><td class="num">'+anMoney(p.avgPackaging||0)+'</td><td class="num">'+anMoney(p.avgCost)+'</td><td class="num">'+anMoney(p.avgContrib)+'</td><td class="num">'+(p.margin||0).toFixed(1)+'%</td><td class="num">'+p.units.toLocaleString('en-PH')+'</td><td class="num">'+anMoney(p.contribution)+'</td></tr>';
+  }).join('');
+  return '<div class="an-card"><h2><i>₱</i> Product Profitability</h2><p class="sub">Uses actual sold quantity in selected range and costing snapshot for the period end. Edit costing in Recipes &amp; Costing; history is not recalculated silently.</p><div class="scroll-x"><table class="an-table"><thead><tr><th>Product</th><th>Category</th><th class="num">Selling Price</th><th class="num">Ingredient Cost</th><th class="num">Packaging Cost</th><th class="num">Total Unit Cost</th><th class="num">Gross Profit / Cup</th><th class="num">Margin</th><th class="num">Units Sold</th><th class="num">Total Gross Contribution</th></tr></thead><tbody>'+(body||'<tr><td colspan="10" class="muted">No completed sales in this range.</td></tr>')+'</tbody></table></div></div>';
+}
+
+function anViewRecipes(a){
+  var cfg=anCfg; var snap=a.snapshot;
+  var ingRows=Object.keys(cfg.ingredients).map(function(id){var ing=cfg.ingredients[id]; var uc=anUnitCost(ing); return '<tr>'
+    +'<td><input data-ingset="'+anEsc(id)+'" data-k="name" value="'+anEsc(ing.name||id)+'"></td>'
+    +'<td class="num"><input data-ingset="'+anEsc(id)+'" data-k="purchasePrice" type="number" step="0.01" value="'+anEsc(ing.purchasePrice)+'"></td>'
+    +'<td class="num"><input data-ingset="'+anEsc(id)+'" data-k="purchaseQty" type="number" step="0.01" value="'+anEsc(ing.purchaseQty)+'"></td>'
+    +'<td><select data-ingset="'+anEsc(id)+'" data-k="purchaseUnit">'+['g','kg','ml','l','pcs'].map(function(u){return '<option value="'+u+'"'+(ing.purchaseUnit===u?' selected':'')+'>'+u+'</option>';}).join('')+'</select></td>'
+    +'<td class="num">'+anMoney(uc)+'</td>'
+    +'<td><input data-ingset="'+anEsc(id)+'" data-k="notes" value="'+anEsc(ing.notes||'')+'"></td></tr>'; }).join('');
+  var recipeIds=Object.keys(cfg.recipes).sort(function(a,b){return String(cfg.recipes[a].name||a).localeCompare(String(cfg.recipes[b].name||b));});
+  var cards=recipeIds.map(function(pid){return anRecipeCard(cfg,snap,pid);}).join('');
+  return '<div class="an-card"><h2><i>⚙</i> Ingredient Costing</h2><p class="sub">Editable master ingredients. Cost per unit auto-calculates (purchase price / purchase quantity). Unit conversions: g/kg and ml/l. Keep units aligned for accuracy.</p>'
+    +'<div class="an-note">Preloaded KAPEtid defaults: coffee beans ₱1,090/kg (18g shot), milk ₱94/L (hot 200ml / iced 180ml), syrup ₱1,400/2L (30ml), condensed ₱65/390g (30g), caramel sauce ₱1,400/2L (30ml), milk tea powder ₱309/kg (40g), black tea ₱299/kg (20g per 1.2L, 200ml serving), tapioca ₱229/kg (30g dry). Ice sack weight/serving and drink-specific quantities are configurable — set to your actual measure; nothing is invented.</div>'
+    +'<div class="scroll-x"><table class="an-table"><thead><tr><th>Ingredient</th><th class="num">Purchase Price</th><th class="num">Purchase Qty</th><th>Unit</th><th class="num">Cost / Unit</th><th>Notes</th></tr></thead><tbody>'+ingRows+'</tbody></table></div>'
+    +'<div class="an-actions"><button class="an-btn" type="button" data-anact="add-ing">Add Ingredient</button><button class="an-btn primary" type="button" data-anact="save-ingredients">Save Ingredient Costs</button></div></div>'
+    +'<div class="an-card"><h2><i>☕</i> Recipe &amp; Packaging Costing</h2><p class="sub">Product-specific recipes (hot/iced). Edit quantities/packaging/price. Saving creates a costing snapshot so historical reports stay consistent.</p>'
+    +'<div class="an-row"><div class="an-field"><span>Ice sack weight (grams)</span><input id="anIceSackG" type="number" step="1" value="'+anEsc(cfg.settings.iceSackGrams||0)+'"></div><div class="an-field"><span>Ice per serving (grams)</span><input id="anIceServeG" type="number" step="1" value="'+anEsc(cfg.settings.iceServingGrams||0)+'"></div><div class="an-field" style="flex:0"><span>&nbsp;</span><button class="an-btn" type="button" data-anact="save-ice">Save Ice Config</button></div></div>'
+    +cards
+    +'<div class="an-actions"><button class="an-btn" type="button" data-anact="add-recipe">Add Product Recipe</button><button class="an-btn primary" type="button" data-anact="save-recipes">Save Recipes / Costs</button></div>'
+    +'<div class="an-note">Costing snapshots saved: '+(cfg.costSnapshots||[]).length+'. Latest: '+anEsc(((cfg.costSnapshots||[]).slice(-1)[0]||{}).at? new Date((cfg.costSnapshots||[]).slice(-1)[0].at).toLocaleString('en-PH'):'—')+'. Stored locally and synced to Supabase (owner-only).</div></div>';
+}
+function anRecipeCard(cfg,snap,pid){
+  var r=cfg.recipes[pid]; var vars=Object.keys(r.variants||{});
+  return '<details class="an-card" style="padding:14px;margin:10px 0;background:var(--bg)"><summary style="cursor:pointer;font-weight:800">'+anEsc(r.name||pid)+' <span class="an-badge">'+anEsc(r.category||'')+'</span></summary>'
+    +'<div style="margin-top:10px"><div class="an-row"><div class="an-field"><span>Product name</span><input data-rset="'+anEsc(pid)+'" data-k="name" value="'+anEsc(r.name||'')+'"></div><div class="an-field"><span>Category</span><input data-rset="'+anEsc(pid)+'" data-k="category" value="'+anEsc(r.category||'')+'"></div></div>'
+    +vars.map(function(vk){return anVariantEditor(cfg,snap,pid,vk);}).join('')
+    +'<div class="an-actions"><button class="an-btn sm" type="button" data-anact="add-variant" data-pid="'+anEsc(pid)+'">Add Variant</button></div></div></details>';
+}
+function anVariantEditor(cfg,snap,pid,vk){
+  var r=cfg.recipes[pid]; var v=r.variants[vk]||{items:[],packaging:0,price:0}; var calc=anRecipeVariantCost(snap,r,vk);
+  var rows=(v.items||[]).map(function(it,idx){ var c=anIngCost(snap.ingredients,it.ing,it.qty,it.unit); return '<tr>'
+    +'<td><select data-vitem="'+anEsc(pid)+'|'+anEsc(vk)+'|'+idx+'" data-k="ing">'+Object.keys(cfg.ingredients).map(function(id){return '<option value="'+anEsc(id)+'"'+(it.ing===id?' selected':'')+'>'+anEsc(cfg.ingredients[id].name||id)+'</option>';}).join('')+'</select></td>'
+    +'<td class="num"><input data-vitem="'+anEsc(pid)+'|'+anEsc(vk)+'|'+idx+'" data-k="qty" type="number" step="0.01" value="'+anEsc(it.qty)+'"></td>'
+    +'<td><select data-vitem="'+anEsc(pid)+'|'+anEsc(vk)+'|'+idx+'" data-k="unit">'+['g','kg','ml','l','pcs'].map(function(u){return '<option value="'+u+'"'+(it.unit===u?' selected':'')+'>'+u+'</option>';}).join('')+'</select></td>'
+    +'<td class="num">'+anMoney(c)+'</td>'
+    +'<td><button class="an-btn sm danger" type="button" data-anact="del-item" data-pid="'+anEsc(pid)+'" data-vk="'+anEsc(vk)+'" data-idx="'+idx+'">Remove</button></td></tr>'; }).join('');
+  var margin=calc.price?((calc.price-calc.total)/calc.price*100):0;
+  return '<div class="an-card" style="padding:12px;margin:10px 0"><div class="an-row"><div class="an-field"><span>Variant</span><input data-vset="'+anEsc(pid)+'|'+anEsc(vk)+'" data-k="label" value="'+anEsc(vk)+'"></div><div class="an-field"><span>Selling price (₱)</span><input data-vset="'+anEsc(pid)+'|'+anEsc(vk)+'" data-k="price" type="number" step="0.01" value="'+anEsc(v.price)+'"></div><div class="an-field"><span>Extra packaging cost (₱)</span><input data-vset="'+anEsc(pid)+'|'+anEsc(vk)+'" data-k="packaging" type="number" step="0.01" value="'+anEsc(v.packaging)+'"></div></div>'
+    +'<div class="scroll-x"><table class="an-table"><thead><tr><th>Ingredient</th><th class="num">Qty</th><th>Unit</th><th class="num">Cost</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="muted">No ingredients. Add one.</td></tr>')+'</tbody></table></div>'
+    +'<div class="an-actions"><button class="an-btn sm" type="button" data-anact="add-item" data-pid="'+anEsc(pid)+'" data-vk="'+anEsc(vk)+'">Add Ingredient</button></div>'
+    +anMetric('Ingredient cost',anMoney(calc.ingredientCost))+anMetric('Packaging',anMoney(calc.packaging))+anMetric('Total unit cost',anMoney(calc.total))+anMetric('Gross profit / cup',anMoney(calc.price-calc.total))+anMetric('Margin',margin.toFixed(1)+'%')+'</div>';
+}
+function anViewExpenses(a){
+  var cfg=anCfg; var me=anMonthlyExpenses(cfg, anCurrentRange().start);
+  var rows=(cfg.expenses||[]).map(function(x,idx){ return '<tr>'
+    +'<td><input data-exset="'+idx+'" data-k="name" value="'+anEsc(x.name||'')+'"></td>'
+    +'<td><input data-exset="'+idx+'" data-k="category" value="'+anEsc(x.category||'')+'"></td>'
+    +'<td class="num"><input data-exset="'+idx+'" data-k="amount" type="number" step="0.01" value="'+anEsc(x.amount)+'"></td>'
+    +'<td><input data-exset="'+idx+'" data-k="paymentDate" type="date" value="'+anEsc(x.paymentDate||'')+'"></td>'
+    +'<td style="text-align:center"><input data-exset="'+idx+'" data-k="recurring" type="checkbox" '+(x.recurring?'checked':'')+'></td>'
+    +'<td style="text-align:center"><input data-exset="'+idx+'" data-k="active" type="checkbox" '+(x.active!==false?'checked':'')+'></td>'
+    +'<td><button class="an-btn sm danger" type="button" data-anact="del-expense" data-idx="'+idx+'">Delete</button></td></tr>'; }).join('');
+  var hist=(cfg.expenseHistory||[]).slice().reverse().slice(0,20).map(function(h){ return '<div class="an-metric"><span>'+anEsc((h.at?new Date(h.at).toLocaleString('en-PH'):'')+' · '+(h.action||'')+' · '+(h.name||''))+'</span><b>'+anMoney(h.amount||0)+'</b></div>'; }).join('');
+  return '<div class="an-card"><h2><i>₱</i> Operating Expenses</h2><p class="sub">Monthly operating expenses used for break-even and estimated net profit. Initial KAPEtid values preloaded and editable. Not hardcoded in calculations.</p>'
+    +anMetric('Monthly total (selected month)',anMoney(me.total))
+    +'<div class="scroll-x"><table class="an-table"><thead><tr><th>Expense</th><th>Category</th><th class="num">Monthly Amount</th><th>Payment Date</th><th>Recurring</th><th>Active</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+    +'<div class="an-actions"><button class="an-btn" type="button" data-anact="add-expense">Add Expense</button><button class="an-btn primary" type="button" data-anact="save-expenses">Save Expenses</button></div></div>'
+    +'<div class="an-card"><h2><i>≡</i> Expense History</h2><p class="sub">Recent expense changes.</p>'+(hist||'<p class="muted">No expense history yet.</p>')+'</div>';
+}
+function anViewBreakEven(a){
+  var range=anCurrentRange(); var me=anMonthlyExpenses(anCfg, range.start);
+  var daysInMonth=new Date(range.start.getFullYear(), range.start.getMonth()+1, 0).getDate();
+  var sold=a.cups||0; var contrib=a.contribution||0; var avgContribPerCup = sold>0 ? (contrib/sold) : 0;
+  if(avgContribPerCup<=0 && a.products.length){ var tu=a.products.reduce(function(s,p){return s+p.units;},0); var tc=a.products.reduce(function(s,p){return s+p.contribution;},0); avgContribPerCup = tu?tc/tu:0; }
+  var fixed=me.total; var reqMonthlyCups = avgContribPerCup>0 ? Math.ceil(fixed/avgContribPerCup) : 0;
+  var reqDailyCups = daysInMonth? Math.ceil(reqMonthlyCups/daysInMonth):0;
+  var avgSalePerCup = sold>0 ? (a.net/sold) : (a.avgTx||0);
+  var reqDailySales = reqDailyCups*avgSalePerCup;
+  var mtd=anAnalyze(anRangeDates('month')); var dayOfMonth=Math.min(daysInMonth,new Date().getDate()); var pace=dayOfMonth>0?(mtd.cups/dayOfMonth):0;
+  var remainingCups=Math.max(0, reqMonthlyCups-mtd.cups); var daysToBE = pace>0? Math.ceil(remainingCups/pace):null;
+  var beDate=null; if(daysToBE!=null){ beDate=new Date(); beDate.setDate(beDate.getDate()+daysToBE); }
+  function target(profit){ var cupsNeeded=avgContribPerCup>0?Math.ceil((fixed+profit)/avgContribPerCup):0; return {cups:cupsNeeded,daily:daysInMonth?Math.ceil(cupsNeeded/daysInMonth):0,sales:cupsNeeded*avgSalePerCup}; }
+  var t10=target(10000),t20=target(20000),t30=target(30000);
+  var warning = avgContribPerCup<=0 ? '<div class="an-note" style="border-color:#E6C7C7;background:#FBEFEF;color:var(--danger)">No contribution data yet. Record completed sales and set product recipes/costs to calculate break-even.</div>' : '';
+  return '<div class="an-card"><h2><i>◎</i> Break-even Calculator</h2><p class="sub">Uses actual product sales mix and weighted average gross contribution per cup. No fixed assumed profit.</p>'+warning
+    +anMetric('Monthly fixed expenses',anMoney(fixed))+anMetric('Avg gross contribution / cup',anMoney(avgContribPerCup))+anMetric('Cups sold (selected range)',sold.toLocaleString('en-PH'))
+    +anMetric('Required monthly cups (break-even)', reqMonthlyCups? reqMonthlyCups.toLocaleString('en-PH')+' cups':'—')
+    +anMetric('Required daily cups', reqDailyCups? reqDailyCups.toLocaleString('en-PH')+' cups/day':'—')
+    +anMetric('Required daily sales', reqDailySales? anMoney(reqDailySales)+'/day':'—')
+    +anMetric('Break-even date estimate', beDate? beDate.toLocaleDateString('en-PH',{month:'long',day:'numeric',year:'numeric'}) : (remainingCups<=0 && reqMonthlyCups>0 ? 'Already reached this month pace' : 'Set sales/cost data'))
+    +'<div class="an-note">Formula: Break-even cups = Monthly Fixed Expenses / Weighted Average Gross Contribution Per Cup. Avg contribution uses actual sold mix: total gross contribution / cups sold.</div></div>'
+    +'<div class="an-grid"><div class="an-card"><h2><i>🎯</i> Profit Targets</h2><p class="sub">Cups/sales needed at current average contribution and average sale per cup.</p>'
+    +anMetric('₱10,000 profit', t10.cups? (t10.cups.toLocaleString('en-PH')+' cups / '+t10.daily+'/day / '+anMoney(t10.sales)+'/day'):'—')
+    +anMetric('₱20,000 profit', t20.cups? (t20.cups.toLocaleString('en-PH')+' cups / '+t20.daily+'/day / '+anMoney(t20.sales)+'/day'):'—')
+    +anMetric('₱30,000 profit', t30.cups? (t30.cups.toLocaleString('en-PH')+' cups / '+t30.daily+'/day / '+anMoney(t30.sales)+'/day'):'—')
+    +'</div><div class="an-card"><h2><i>◔</i> Current Month Pace</h2><p class="sub">Month-to-date actuals.</p>'
+    +anMetric('MTD net sales',anMoney(mtd.net))+anMetric('MTD cups',mtd.cups.toLocaleString('en-PH'))+anMetric('MTD gross contribution',anMoney(mtd.contribution))+anMetric('MTD est. net profit',anMoney(mtd.contribution-fixed))+anMetric('Avg cups/day (MTD)',pace?pace.toFixed(1):'0')+'</div></div>';
+}
+
+function anViewPerformance(a){
+  var prev=a.prev||{};
+  function topList(title,arr,fmt,empty){ return '<div class="an-card"><h2><i>★</i> '+anEsc(title)+'</h2>'+(arr.length?arr.slice(0,8).map(function(x){return '<div class="an-metric"><span>'+anEsc(x.name)+'</span><b>'+fmt(x)+'</b></div>';}).join(''):'<p class="muted">'+anEsc(empty||'No data.')+'</p>')+'</div>'; }
+  var best=a.products.slice().sort(function(x,y){return y.sales-x.sales;});
+  var low=a.products.slice().filter(function(x){return x.units>0;}).sort(function(x,y){return x.sales-y.sales;});
+  var hiProfit=a.products.slice().sort(function(x,y){return y.contribution-x.contribution;});
+  var lowMargin=a.products.slice().filter(function(x){return x.units>0;}).sort(function(x,y){return (x.margin||0)-(y.margin||0);});
+  var catRows=Object.keys(a.byCat||{}).map(function(k){return {name:k,value:a.byCat[k]};}).sort(function(x,y){return y.value-x.value;});
+  var payRows=Object.keys(a.byPay||{}).map(function(k){return {name:k.toUpperCase(),value:a.byPay[k]};}).sort(function(x,y){return y.value-x.value;});
+  var dayCount=Object.keys(a.byDay||{}).length||1;
+  var cmp = anMetric('Net sales (this period)',anMoney(a.net))+anMetric('Previous period net sales',anMoney(prev.net||0))+anMetric('Change',(prev.net?(((a.net-prev.net)/Math.abs(prev.net))*100).toFixed(1)+'%':'—'))+anMetric('Transactions',a.tx+' (prev '+(prev.tx||0)+')')+anMetric('Cups sold',a.cups+' (prev '+(prev.cups||0)+')')+anMetric('Avg cups/day',(a.cups/dayCount).toFixed(1));
+  var hourMap={}; Object.keys(a.byHour||{}).sort(function(x,y){return Number(x)-Number(y);}).forEach(function(k){var d=new Date(2000,0,1,Number(k)); hourMap[d.toLocaleTimeString('en-PH',{hour:'numeric'})]=a.byHour[k];});
+  return '<div class="an-grid"><div class="an-card"><h2><i>◔</i> Daily Sales Trend</h2><p class="sub">Net sales by day.</p>'+anBars(a.byDay)+'</div><div class="an-card"><h2><i>◔</i> Sales by Hour</h2><p class="sub">When customers buy most.</p>'+anBars(hourMap)+'</div></div>'
+    +'<div class="an-grid"><div class="an-card"><h2><i>↕</i> Period Comparison</h2><p class="sub">Selected range vs previous equivalent period.</p>'+cmp+'</div><div class="an-card"><h2><i>◔</i> Sales by Category / Payment</h2>'+catRows.map(function(x){return anMetric(x.name,anMoney(x.value));}).join('')+'<div style="height:8px"></div>'+payRows.map(function(x){return anMetric(x.name,anMoney(x.value));}).join('')+'</div></div>'
+    +'<div class="an-grid">'+topList('Best-selling Products',best,function(x){return anMoney(x.sales)+' · '+x.units+' sold';},'No sales.')+topList('Lowest-selling Products',low,function(x){return anMoney(x.sales)+' · '+x.units+' sold';},'No sales.')+'</div>'
+    +'<div class="an-grid">'+topList('Highest-profit Products',hiProfit,function(x){return anMoney(x.contribution)+' ('+(x.margin||0).toFixed(1)+'%)';},'No data.')+topList('Lowest-margin Products',lowMargin,function(x){return (x.margin||0).toFixed(1)+'% · '+anMoney(x.contribution);},'No data.')+'</div>';
+}
+function anViewTargets(a){
+  var cfg=anCfg; var t=cfg.targets||{}; var today=anAnalyze(anRangeDates('today')); var month=anAnalyze(anRangeDates('month'));
+  var monthlyExpenses=anMonthlyExpenses(cfg,new Date()).total; var monthProfit=month.contribution-monthlyExpenses;
+  function row(label,actual,target,fmt){
+    var pct=target>0?(actual/target*100):0; var ok=target>0&&actual>=target;
+    return '<div class="an-card" style="margin-bottom:12px"><div class="an-metric"><span>'+anEsc(label)+'</span><b>'+fmt(actual)+' / '+(target>0?fmt(target):'Not set')+'</b></div><div class="an-progress '+(ok?'good':'')+'"><i style="width:'+Math.min(100,pct)+'%"></i></div><small style="display:block;margin-top:8px;color:'+(ok?'var(--ok)':'var(--muted)')+'">'+(target>0?(pct.toFixed(1)+'% of target'+(ok?' · Target reached':'')):'Set a target below.')+'</small></div>';
+  }
+  return '<div class="an-card"><h2><i>🎯</i> Business Targets</h2><p class="sub">Set targets and track actual performance from POS data.</p>'
+    +'<div class="an-row"><div class="an-field"><span>Daily sales target (₱)</span><input id="tDailySales" type="number" step="0.01" value="'+anEsc(t.dailySales||0)+'"></div><div class="an-field"><span>Daily cups target</span><input id="tDailyCups" type="number" step="1" value="'+anEsc(t.dailyCups||0)+'"></div></div>'
+    +'<div class="an-row"><div class="an-field"><span>Monthly revenue target (₱)</span><input id="tMonthlyRevenue" type="number" step="0.01" value="'+anEsc(t.monthlyRevenue||0)+'"></div><div class="an-field"><span>Monthly profit target (₱)</span><input id="tMonthlyProfit" type="number" step="0.01" value="'+anEsc(t.monthlyProfit||0)+'"></div></div>'
+    +'<div class="an-actions"><button class="an-btn primary" type="button" data-anact="save-targets">Save Targets</button></div></div>'
+    +row('Daily Sales (Today)',today.net,anNum(t.dailySales),anMoney)
+    +row('Daily Cups (Today)',today.cups,anNum(t.dailyCups),function(v){return Number(v).toLocaleString('en-PH')+' cups';})
+    +row('Monthly Revenue',month.net,anNum(t.monthlyRevenue),anMoney)
+    +row('Monthly Profit (estimated)',monthProfit,anNum(t.monthlyProfit),anMoney)
+    +'<div class="an-note">Monthly profit = month gross contribution − configured monthly operating expenses ('+anMoney(monthlyExpenses)+').</div>';
+}
+function anBodyChange(e){
+  var t=e.target;
+  if(t.dataset.ingset){ var id=t.dataset.ingset,k=t.dataset.k; if(!anCfg.ingredients[id]) return; anCfg.ingredients[id][k]=(t.type==='number'?anNum(t.value):t.value); }
+  if(t.dataset.exset){ var i=Number(t.dataset.exset),k=t.dataset.k; if(!anCfg.expenses[i]) return; anCfg.expenses[i][k]=t.type==='checkbox'?t.checked:(t.type==='number'?anNum(t.value):t.value); }
+  if(t.dataset.rset){ var p=t.dataset.rset,k=t.dataset.k; if(anCfg.recipes[p]) anCfg.recipes[p][k]=t.value; }
+  if(t.dataset.vset){ var parts=t.dataset.vset.split('|'); var pid=parts[0],vk=parts[1],k=t.dataset.k; var rec=anCfg.recipes[pid]; if(!rec) return; if(k==='label'){ var nv=t.value.trim()||vk; if(nv!==vk){ rec.variants[nv]=rec.variants[vk]; delete rec.variants[vk]; anSaveLocal(); renderAnalytics(); } return; } if(!rec.variants[vk]) return; rec.variants[vk][k]=t.type==='number'?anNum(t.value):t.value; }
+  if(t.dataset.vitem){ var parts=t.dataset.vitem.split('|'); var pid=parts[0],vk=parts[1],idx=Number(parts[2]),k=t.dataset.k; var rec=anCfg.recipes[pid]; if(!rec||!rec.variants[vk]||!rec.variants[vk].items[idx]) return; rec.variants[vk].items[idx][k]=(k==='qty'?anNum(t.value):t.value); }
+}
+async function anBodyClick(e){
+  var b=e.target.closest('[data-anact]'); if(!b) return;
+  var act=b.dataset.anact;
+  if(act==='save-ingredients'){ var snap=anEnsureSnapshot('ingredient-update'); anSaveLocal(); await anCloudPush(!!snap); if(snap) await sbSaveSnapshot(snap,'ingredient-update'); toast('Ingredient costs saved'); renderAnalytics(); }
+  if(act==='add-ing'){ var id='ing_'+Math.random().toString(36).slice(2,8); anCfg.ingredients[id]={name:'New Ingredient',purchasePrice:0,purchaseQty:1,purchaseUnit:'g',notes:''}; anSaveLocal(); renderAnalytics(); }
+  if(act==='save-recipes' || act==='save-ice'){
+    anCfg.settings.iceSackGrams=anNum(($('anIceSackG')||{}).value); anCfg.settings.iceServingGrams=anNum(($('anIceServeG')||{}).value);
+    if(anCfg.ingredients.ice){ anCfg.ingredients.ice.purchaseQty = anCfg.settings.iceSackGrams || anCfg.ingredients.ice.purchaseQty; anCfg.ingredients.ice.purchaseUnit='g'; anCfg.ingredients.ice.notes='₱'+anNum(anCfg.ingredients.ice.purchasePrice)+' per sack; sack '+anNum(anCfg.ingredients.ice.purchaseQty)+'g; '+anNum(anCfg.settings.iceServingGrams)+'g per serving (set actual).'; }
+    var snap=anEnsureSnapshot('recipe-update'); anSaveLocal(); await anCloudPush(!!snap); if(snap) await sbSaveSnapshot(snap,'recipe-update'); toast('Recipes/costing saved'); renderAnalytics();
+  }
+  if(act==='add-recipe'){ var id='custom_'+Math.random().toString(36).slice(2,8); anCfg.recipes[id]={name:'New Product',category:'other',variants:{default:{price:0,packaging:0,items:[]}}}; anSaveLocal(); renderAnalytics(); }
+  if(act==='add-variant'){ var pid=b.dataset.pid; if(!anCfg.recipes[pid]) return; var vk='variant_'+Math.random().toString(36).slice(2,6); anCfg.recipes[pid].variants[vk]={price:0,packaging:0,items:[]}; anSaveLocal(); renderAnalytics(); }
+  if(act==='add-item'){ var pid=b.dataset.pid,vk=b.dataset.vk; var rec=anCfg.recipes[pid]; if(!rec||!rec.variants[vk]) return; var first=Object.keys(anCfg.ingredients)[0]||'milk'; rec.variants[vk].items.push({ing:first,qty:0,unit:(anCfg.ingredients[first]||{}).purchaseUnit||'g'}); anSaveLocal(); renderAnalytics(); }
+  if(act==='del-item'){ var pid=b.dataset.pid,vk=b.dataset.vk,idx=Number(b.dataset.idx); var rec=anCfg.recipes[pid]; if(!rec||!rec.variants[vk]) return; rec.variants[vk].items.splice(idx,1); anSaveLocal(); renderAnalytics(); }
+  if(act==='add-expense'){ anCfg.expenses.push({id:anId(),name:'New Expense',category:'Other',amount:0,recurring:true,day:1,paymentDate:'',active:true}); anSaveLocal(); renderAnalytics(); }
+  if(act==='save-expenses'){ (anCfg.expenses||[]).forEach(function(x){if(!x.id)x.id=anId();}); anCfg.expenseHistory.push({at:anNowIso(),action:'save',name:'All expenses',amount:anMonthlyExpenses(anCfg,new Date()).total}); if(anCfg.expenseHistory.length>300) anCfg.expenseHistory=anCfg.expenseHistory.slice(-300); anSaveLocal(); await anCloudPush(false); toast('Expenses saved'); renderAnalytics(); }
+  if(act==='del-expense'){ var idx=Number(b.dataset.idx); var x=anCfg.expenses[idx]; if(!x) return; if(!confirm('Delete expense \"'+(x.name||'')+'\"?')) return; anCfg.expenseHistory.push({at:anNowIso(),action:'delete',name:x.name,amount:anNum(x.amount)}); anCfg.expenses.splice(idx,1); anSaveLocal(); await anCloudPush(false); renderAnalytics(); }
+  if(act==='save-targets'){ anCfg.targets.dailySales=anNum(($('tDailySales')||{}).value); anCfg.targets.dailyCups=anNum(($('tDailyCups')||{}).value); anCfg.targets.monthlyRevenue=anNum(($('tMonthlyRevenue')||{}).value); anCfg.targets.monthlyProfit=anNum(($('tMonthlyProfit')||{}).value); anSaveLocal(); await anCloudPush(false); toast('Targets saved'); renderAnalytics(); }
+}
+function anBind(){
+  $('anRange').addEventListener('change',function(){ anSetRange(this.value); });
+  $('anApply').addEventListener('click',function(){ anState.range=$('anRange').value; anState.from=$('anFrom').value; anState.to=$('anTo').value; $('anRangeLabel').textContent=$('anRange').options[$('anRange').selectedIndex].textContent; renderAnalytics(); });
+  $('anTabs').addEventListener('click',function(e){ var b=e.target.closest('[data-an]'); if(!b) return; anState.tab=b.dataset.an; renderAnalytics(); });
+  $('anBody').addEventListener('click',anBodyClick);
+  $('anBody').addEventListener('change',anBodyChange);
+}
 function renderAll(){
   var orders=lastOrders,sessions=lastSessions,st=lastSt,now=new Date();
   var picked=parseYmd(selDate),today=ymd(now);
@@ -346,6 +913,7 @@ function renderAll(){
   var outN=outs.length,inN=Math.max(0,tracked-outN);
   $('stockDonut').innerHTML=donutHtml([{label:'Available',value:inN,color:PALETTE[1]},{label:'Out of stock',value:outN,color:PALETTE[3]}],String(outN),'out · '+tracked+' tracked','No stock tracking yet.');
   $('stockouts').innerHTML=outs.length?outs.slice(0,12).map(function(n){return '<div class="row"><span>'+esc(n)+'</span><span class="tag" style="color:var(--danger)">Out</span></div>'}).join(''):'<p class="muted">Everything is in stock.</p>';
+  if(typeof renderAnalytics==='function' && ownerView==='analytics') renderAnalytics();
 }
 var API='https://api.github.com/repos/delishworks-design/qookie-project-data/contents/data.json';
 var ETAG_KEY='qookie.owner.data.etag',DATA_KEY='qookie.owner.data.cache',dataEtag='',lastOk=0;
@@ -434,7 +1002,7 @@ function load(){
   }).catch(function(){syncFail();return false});
 }
 function pad(n){return '#'+String(n).padStart(3,'0')}
-if(localStorage.getItem('qookie.auth.v1')==='1'||localStorage.getItem('qookie.owner')==='1'){localStorage.setItem('qookie.auth.v1','1');$('login').hidden=true;$('app').hidden=false;rtConnect();load()}
+if(localStorage.getItem('qookie.auth.v1')==='1'||localStorage.getItem('qookie.owner')==='1'){localStorage.setItem('qookie.auth.v1','1');$('login').hidden=true;$('app').hidden=false;anBind();rtConnect();load();anCloudPull()}
 setInterval(function(){if(!$('app').hidden)load()},15000);
 
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}
