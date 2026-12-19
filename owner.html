@@ -130,6 +130,12 @@
   .an-table th{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;white-space:nowrap}
   .an-table td.num,.an-table th.num{text-align:right;font-variant-numeric:tabular-nums}
   .an-table input,.an-table select{width:100%;min-width:72px;min-height:34px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--bg);font-size:12px;color:var(--ink)}
+  .an-table textarea{width:100%;min-width:230px;min-height:52px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);font-size:12px;line-height:1.35;color:var(--ink);resize:vertical;font-family:inherit}
+  .an-recipe>summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px;cursor:pointer}
+  .an-recipe .an-rec-name{font-weight:800}
+  .an-recipe .an-chips{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 100%;margin-top:2px}
+  .an-pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#EAF1E5;color:var(--ok);border:1px solid #CBDDC0;white-space:nowrap}
+  .an-pill.bad{background:#FBEAE7;color:var(--danger);border-color:#E6C7C7}
   .an-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
   .an-btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;color:var(--ink)}
   .an-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -424,37 +430,84 @@ async function sbBloomLoadSnapshots(at,limit){
 var AN_KEY='qookie.owner.analytics.v1';
 var AN_DEFAULT={
   version:1,
+  recipeRev:2,
   ingredients:{
-    coffee_beans:{name:'Coffee Beans',purchasePrice:1090,purchaseQty:1000,purchaseUnit:'g',notes:'1kg bag; 18g per espresso shot (36g output)'},
-    milk:{name:'Fresh Milk',purchasePrice:94,purchaseQty:1000,purchaseUnit:'ml',notes:'94 per liter; hot 200ml / iced 180ml'},
-    syrup_standard:{name:'Syrup (standard/flavored)',purchasePrice:1400,purchaseQty:2000,purchaseUnit:'ml',notes:'1400 per 2L; standard recipe 30ml'},
-    condensed_milk:{name:'Condensed Milk',purchasePrice:65,purchaseQty:390,purchaseUnit:'g',notes:'65 per 390g; Spanish Latte 30g (adjust by measured density)'},
-    caramel_sauce:{name:'Caramel Sauce',purchasePrice:1400,purchaseQty:2000,purchaseUnit:'ml',notes:'1400 per 2L; Caramel Macchiato 30ml'},
-    chocolate_sauce:{name:'Chocolate Sauce',purchasePrice:160,purchaseQty:250,purchaseUnit:'ml',notes:'Set actual price/qty'},
-    hazelnut_syrup:{name:'Hazelnut Syrup',purchasePrice:150,purchaseQty:250,purchaseUnit:'ml',notes:'Set actual price/qty'},
-    vanilla_syrup:{name:'Vanilla Syrup',purchasePrice:150,purchaseQty:250,purchaseUnit:'ml',notes:'Set actual price/qty'},
-    salted_caramel_sauce:{name:'Salted Caramel Sauce',purchasePrice:170,purchaseQty:250,purchaseUnit:'ml',notes:'Set actual price/qty'},
-    white_choc_sauce:{name:'White Chocolate Sauce',purchasePrice:180,purchaseQty:250,purchaseUnit:'ml',notes:'Set actual price/qty'},
-    biscoff_sauce:{name:'Biscoff Sauce',purchasePrice:180,purchaseQty:250,purchaseUnit:'ml',notes:'Set actual price/qty'},
-    matcha_powder:{name:'Matcha Powder',purchasePrice:180,purchaseQty:200,purchaseUnit:'g',notes:'Set actual price/qty'},
-    milk_tea_powder:{name:'Milk Tea Powder',purchasePrice:309,purchaseQty:1000,purchaseUnit:'g',notes:'309/kg; 40g per serving'},
-    black_tea:{name:'Black Tea',purchasePrice:299,purchaseQty:1000,purchaseUnit:'g',notes:'299/kg; 20g per 1.2L brew; 200ml brewed tea serving'},
-    tapioca_pearls:{name:'Tapioca Pearls (dry)',purchasePrice:229,purchaseQty:1000,purchaseUnit:'g',notes:'229/kg; initial 30g dry (editable)'},
-    ice:{name:'Ice',purchasePrice:70,purchaseQty:1000,purchaseUnit:'g',notes:'70 per sack. Set sack weight (g) and serving grams.'},
-    cup_coffee:{name:'Coffee Packaging/Cup',purchasePrice:10,purchaseQty:1,purchaseUnit:'pcs',notes:'Coffee packaging allowance 10 per cup'},
-    cup_milktea:{name:'Milk Tea Packaging/Cup',purchasePrice:5,purchaseQty:1,purchaseUnit:'pcs',notes:'Milk tea packaging allowance 5 per cup'}
+    "coffee_beans":{"name":"Coffee Beans","purchasePrice":1090,"purchaseQty":1000,"purchaseUnit":"g","notes":"1kg bag; 18g per espresso shot"},
+    "milk":{"name":"Fresh Milk","purchasePrice":94,"purchaseQty":1000,"purchaseUnit":"ml","notes":"94 per liter; hot 200ml / iced 150-180ml"},
+    "syrup_standard":{"name":"Syrup (standard/flavored)","purchasePrice":1400,"purchaseQty":2000,"purchaseUnit":"ml","notes":"1400 per 2L; standard recipe 30ml"},
+    "condensed_milk":{"name":"Condensed Milk","purchasePrice":65,"purchaseQty":390,"purchaseUnit":"g","notes":"65 per 390g; 30g per serving"},
+    "caramel_sauce":{"name":"Caramel Sauce","purchasePrice":1400,"purchaseQty":2000,"purchaseUnit":"ml","notes":"1400 per 2L; 15ml per Caramel Macchiato"},
+    "chocolate_sauce":{"name":"Chocolate Sauce","purchasePrice":160,"purchaseQty":250,"purchaseUnit":"ml","notes":"Set actual price/qty; 30-45ml per drink"},
+    "hazelnut_syrup":{"name":"Hazelnut Syrup","purchasePrice":150,"purchaseQty":250,"purchaseUnit":"ml","notes":"7.5ml (1 pump) per coffee; 20ml per milk tea"},
+    "vanilla_syrup":{"name":"Vanilla Syrup","purchasePrice":150,"purchaseQty":250,"purchaseUnit":"ml","notes":"7.5ml (1 pump) per coffee; 20ml per milk tea"},
+    "salted_caramel_sauce":{"name":"Salted Caramel Sauce","purchasePrice":170,"purchaseQty":250,"purchaseUnit":"ml","notes":"30ml per drink"},
+    "white_choc_sauce":{"name":"White Chocolate Sauce","purchasePrice":180,"purchaseQty":250,"purchaseUnit":"ml","notes":"20ml per matcha drink"},
+    "biscoff_sauce":{"name":"Biscoff Sauce","purchasePrice":180,"purchaseQty":250,"purchaseUnit":"ml","notes":"30g per Biscoff Latte"},
+    "matcha_powder":{"name":"Matcha Powder","purchasePrice":180,"purchaseQty":200,"purchaseUnit":"g","notes":"15-30g per drink"},
+    "milk_tea_powder":{"name":"Milk Tea Powder (plain)","purchasePrice":309,"purchaseQty":1000,"purchaseUnit":"g","notes":"309/kg; 40g per serving"},
+    "black_tea":{"name":"Black Tea","purchasePrice":299,"purchaseQty":1000,"purchaseUnit":"g","notes":"299/kg; 20g per 1.2L brew; ~3.5g per 200ml cup"},
+    "tapioca_pearls":{"name":"Tapioca Pearls (dry)","purchasePrice":229,"purchaseQty":1000,"purchaseUnit":"g","notes":"229/kg; 30g dry per serving (optional)"},
+    "ice":{"name":"Ice","purchasePrice":70,"purchaseQty":1000,"purchaseUnit":"g","notes":"70 per sack. Set sack weight (g) and serving grams."},
+    "cup_coffee":{"name":"Coffee Cup / Packaging","purchasePrice":10,"purchaseQty":1,"purchaseUnit":"pcs","notes":"Coffee packaging allowance 10 per cup"},
+    "cup_milktea":{"name":"Milk Tea Cup / Packaging","purchasePrice":5,"purchaseQty":1,"purchaseUnit":"pcs","notes":"Milk tea packaging allowance 5 per cup"},
+    "frappease":{"name":"Frappease Powder","purchasePrice":250,"purchaseQty":250,"purchaseUnit":"g","notes":"250 per 250g; 30g per frappe"},
+    "whipping_cream":{"name":"Whipping Cream","purchasePrice":130,"purchaseQty":250,"purchaseUnit":"ml","notes":"130 per 250ml; ~30ml topping per frappe"},
+    "cream_cheese":{"name":"Cream Cheese","purchasePrice":120,"purchaseQty":250,"purchaseUnit":"g","notes":"120 per 250g; 10g per Biscoff Latte"},
+    "milk_essence":{"name":"Milk Essence","purchasePrice":150,"purchaseQty":250,"purchaseUnit":"ml","notes":"150 per 250ml; 15ml per milk tea"},
+    "creamy_vanilla":{"name":"Creamy Vanilla Sauce","purchasePrice":160,"purchaseQty":250,"purchaseUnit":"ml","notes":"160 per 250ml; 30ml per iced Spanish Latte"},
+    "pandan_syrup":{"name":"Pandan Syrup","purchasePrice":140,"purchaseQty":250,"purchaseUnit":"ml","notes":"140 per 250ml; 30ml per drink"},
+    "butterscotch_syrup":{"name":"Butterscotch Syrup","purchasePrice":150,"purchaseQty":250,"purchaseUnit":"ml","notes":"150 per 250ml; 30ml per drink"},
+    "kasoy_syrup":{"name":"Kasoy Syrup","purchasePrice":150,"purchaseQty":250,"purchaseUnit":"ml","notes":"150 per 250ml; 30ml per drink"},
+    "mixed_berries_syrup":{"name":"Mixed Berries Syrup","purchasePrice":150,"purchaseQty":250,"purchaseUnit":"ml","notes":"150 per 250ml; 20ml per milk tea"},
+    "blueberry_syrup":{"name":"Blueberry Syrup","purchasePrice":150,"purchaseQty":250,"purchaseUnit":"ml","notes":"Default estimate 150/250ml; 22.5ml (3 pumps) per soda - set actual"},
+    "raspberry_syrup":{"name":"Raspberry Syrup","purchasePrice":150,"purchaseQty":250,"purchaseUnit":"ml","notes":"Default estimate 150/250ml; 22.5ml (3 pumps) per soda - set actual"},
+    "lychee_syrup":{"name":"Lychee Syrup","purchasePrice":150,"purchaseQty":250,"purchaseUnit":"ml","notes":"Default estimate 150/250ml; 22.5ml (3 pumps) per soda - set actual"},
+    "marshmallow":{"name":"Marshmallow","purchasePrice":80,"purchaseQty":200,"purchaseUnit":"g","notes":"80 per 200g; 30g per S'mores Frappe"},
+    "popcorn":{"name":"Popcorn / Salted Caramel Popcorn","purchasePrice":90,"purchaseQty":200,"purchaseUnit":"g","notes":"90 per 200g; 10g per Caramel Popcorn Frappe"},
+    "choco_chips":{"name":"Chocolate Chips","purchasePrice":140,"purchaseQty":250,"purchaseUnit":"g","notes":"140 per 250g; 10g per Java Chip Frappe"},
+    "soda":{"name":"Soda Water / Sprite","purchasePrice":60,"purchaseQty":1000,"purchaseUnit":"ml","notes":"60 per 1L; 180ml per soda drink"},
+    "water":{"name":"Water","purchasePrice":20,"purchaseQty":1000,"purchaseUnit":"ml","notes":"20 per 1L; 45-250ml per recipe"},
+    "mt_cookies":{"name":"Milktea Powder - Cookies & Cream","purchasePrice":150,"purchaseQty":200,"purchaseUnit":"g","notes":"150 per 200g; 30g per serving"},
+    "mt_matcha":{"name":"Milktea Powder - Matcha","purchasePrice":150,"purchaseQty":200,"purchaseUnit":"g","notes":"150 per 200g; 30g per serving"},
+    "mt_winter":{"name":"Milktea Powder - Winter Melon","purchasePrice":150,"purchaseQty":200,"purchaseUnit":"g","notes":"150 per 200g; 30g per serving"},
+    "mt_salted":{"name":"Milktea Powder - Salted Caramel","purchasePrice":150,"purchaseQty":200,"purchaseUnit":"g","notes":"150 per 200g; 30g per serving"},
+    "mt_cheesecake":{"name":"Milktea Powder - Cheesecake","purchasePrice":150,"purchaseQty":200,"purchaseUnit":"g","notes":"150 per 200g; 30g per serving"}
   },
   recipes:{
-    americano:{name:'Americano',category:'coffee',variants:{hot:{price:60,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]},iced:{price:60,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'ice',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]}}},
-    cappuccino:{name:'Cappuccino',category:'coffee',variants:{hot:{price:100,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:200,unit:'ml'},{ing:'cup_coffee',qty:1,unit:'pcs'}]},iced:{price:120,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:180,unit:'ml'},{ing:'ice',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]}}},
-    'cafe-mocha':{name:'Cafe Mocha',category:'coffee',variants:{hot:{price:120,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:200,unit:'ml'},{ing:'chocolate_sauce',qty:30,unit:'ml'},{ing:'cup_coffee',qty:1,unit:'pcs'}]},iced:{price:140,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:180,unit:'ml'},{ing:'chocolate_sauce',qty:30,unit:'ml'},{ing:'ice',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]}}},
-    'hazelnut-mocha':{name:'Hazel Nut Mocha',category:'coffee',variants:{hot:{price:120,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:200,unit:'ml'},{ing:'chocolate_sauce',qty:30,unit:'ml'},{ing:'hazelnut_syrup',qty:7.5,unit:'ml'},{ing:'cup_coffee',qty:1,unit:'pcs'}]},iced:{price:140,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:180,unit:'ml'},{ing:'chocolate_sauce',qty:30,unit:'ml'},{ing:'hazelnut_syrup',qty:7.5,unit:'ml'},{ing:'ice',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]}}},
-    'salted-caramel-latte':{name:'Salted Caramel Latte',category:'coffee',variants:{hot:{price:100,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:200,unit:'ml'},{ing:'salted_caramel_sauce',qty:30,unit:'ml'},{ing:'cup_coffee',qty:1,unit:'pcs'}]},iced:{price:120,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:180,unit:'ml'},{ing:'salted_caramel_sauce',qty:30,unit:'ml'},{ing:'ice',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]}}},
-    'caramel-macchiato':{name:'Caramel Macchiato',category:'coffee',variants:{hot:{price:100,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:200,unit:'ml'},{ing:'caramel_sauce',qty:30,unit:'ml'},{ing:'vanilla_syrup',qty:7.5,unit:'ml'},{ing:'cup_coffee',qty:1,unit:'pcs'}]},iced:{price:120,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:180,unit:'ml'},{ing:'caramel_sauce',qty:30,unit:'ml'},{ing:'vanilla_syrup',qty:7.5,unit:'ml'},{ing:'ice',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]}}},
-    'spanish-latte':{name:'Spanish Latte',category:'coffee',variants:{hot:{price:80,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:200,unit:'ml'},{ing:'condensed_milk',qty:30,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]},iced:{price:100,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:180,unit:'ml'},{ing:'condensed_milk',qty:30,unit:'g'},{ing:'ice',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]}}},
-    'dirty-matcha-latte':{name:'Dirty Matcha Latte',category:'coffee',variants:{hot:{price:120,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:200,unit:'ml'},{ing:'matcha_powder',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]},iced:{price:160,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:180,unit:'ml'},{ing:'matcha_powder',qty:0,unit:'g'},{ing:'ice',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]}}},
-    'toffee-nut':{name:'Toffee Nut',category:'coffee',variants:{hot:{price:160,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:200,unit:'ml'},{ing:'syrup_standard',qty:30,unit:'ml'},{ing:'cup_coffee',qty:1,unit:'pcs'}]},iced:{price:180,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:180,unit:'ml'},{ing:'syrup_standard',qty:30,unit:'ml'},{ing:'ice',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]}}},
-    'biscoff-latte':{name:'Biscoff Latte',category:'coffee',variants:{hot:{price:160,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:200,unit:'ml'},{ing:'biscoff_sauce',qty:0,unit:'ml'},{ing:'cup_coffee',qty:1,unit:'pcs'}]},iced:{price:180,packaging:0,items:[{ing:'coffee_beans',qty:18,unit:'g'},{ing:'milk',qty:180,unit:'ml'},{ing:'biscoff_sauce',qty:0,unit:'ml'},{ing:'ice',qty:0,unit:'g'},{ing:'cup_coffee',qty:1,unit:'pcs'}]}}}
+    "americano":{"name":"Americano","category":"coffee","variants":{"hot":{"price":60,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"water","qty":250,"unit":"ml"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]},"iced":{"price":60,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"water","qty":150,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "cappuccino":{"name":"Cappuccino","category":"coffee","variants":{"hot":{"price":100,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":200,"unit":"ml"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]},"iced":{"price":120,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":180,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "cafe-mocha":{"name":"Café Mocha","category":"coffee","variants":{"hot":{"price":120,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":200,"unit":"ml"},{"ing":"chocolate_sauce","qty":30,"unit":"ml"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]},"iced":{"price":140,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":180,"unit":"ml"},{"ing":"chocolate_sauce","qty":30,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "hazelnut-mocha":{"name":"Hazel Nut Mocha","category":"coffee","variants":{"hot":{"price":120,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":200,"unit":"ml"},{"ing":"chocolate_sauce","qty":30,"unit":"ml"},{"ing":"hazelnut_syrup","qty":7.5,"unit":"ml"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]},"iced":{"price":140,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":180,"unit":"ml"},{"ing":"chocolate_sauce","qty":30,"unit":"ml"},{"ing":"hazelnut_syrup","qty":7.5,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "salted-caramel-latte":{"name":"Salted Caramel Latte","category":"coffee","variants":{"hot":{"price":100,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":200,"unit":"ml"},{"ing":"salted_caramel_sauce","qty":30,"unit":"ml"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]},"iced":{"price":120,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":180,"unit":"ml"},{"ing":"salted_caramel_sauce","qty":30,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "caramel-macchiato":{"name":"Caramel Macchiato","category":"coffee","variants":{"hot":{"price":100,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":200,"unit":"ml"},{"ing":"caramel_sauce","qty":15,"unit":"ml"},{"ing":"vanilla_syrup","qty":7.5,"unit":"ml"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]},"iced":{"price":120,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":180,"unit":"ml"},{"ing":"caramel_sauce","qty":15,"unit":"ml"},{"ing":"vanilla_syrup","qty":7.5,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "spanish-latte":{"name":"Spanish Latte","category":"coffee","variants":{"hot":{"price":80,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":200,"unit":"ml"},{"ing":"condensed_milk","qty":30,"unit":"g"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]},"iced":{"price":100,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":120,"unit":"ml"},{"ing":"creamy_vanilla","qty":30,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "dirty-matcha-latte":{"name":"Dirty Matcha Latte","category":"coffee","variants":{"hot":{"price":120,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":200,"unit":"ml"},{"ing":"matcha_powder","qty":15,"unit":"g"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]},"iced":{"price":160,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":120,"unit":"ml"},{"ing":"matcha_powder","qty":15,"unit":"g"},{"ing":"water","qty":45,"unit":"ml"},{"ing":"white_choc_sauce","qty":20,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "toffee-nut":{"name":"Toffee Nut","category":"coffee","variants":{"hot":{"price":160,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":200,"unit":"ml"},{"ing":"syrup_standard","qty":30,"unit":"ml"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]},"iced":{"price":180,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":180,"unit":"ml"},{"ing":"syrup_standard","qty":30,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "biscoff-latte":{"name":"Biscoff Latte","category":"coffee","variants":{"hot":{"price":160,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":200,"unit":"ml"},{"ing":"biscoff_sauce","qty":30,"unit":"g"},{"ing":"cream_cheese","qty":10,"unit":"g"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]},"iced":{"price":180,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":150,"unit":"ml"},{"ing":"biscoff_sauce","qty":30,"unit":"g"},{"ing":"cream_cheese","qty":10,"unit":"g"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "signature-hot-chocolate":{"name":"Signature Hot Chocolate","category":"noncoffee","variants":{"hot":{"price":140,"packaging":0,"items":[{"ing":"milk","qty":250,"unit":"ml"},{"ing":"chocolate_sauce","qty":45,"unit":"ml"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "green-tea-matcha-latte":{"name":"Green Tea Matcha Latte","category":"noncoffee","variants":{"hot":{"price":160,"packaging":0,"items":[{"ing":"milk","qty":250,"unit":"ml"},{"ing":"matcha_powder","qty":30,"unit":"g"},{"ing":"water","qty":45,"unit":"ml"},{"ing":"white_choc_sauce","qty":20,"unit":"ml"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "butterscotch-latte":{"name":"Butterscotch Latte","category":"bestseller","variants":{"hot":{"price":190,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":200,"unit":"ml"},{"ing":"butterscotch_syrup","qty":30,"unit":"ml"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "pandan-americano":{"name":"Pandan Americano","category":"bestseller","variants":{"hot":{"price":150,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":150,"unit":"ml"},{"ing":"pandan_syrup","qty":30,"unit":"ml"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "popcorn-latte":{"name":"Popcorn Latte","category":"bestseller","variants":{"hot":{"price":170,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":200,"unit":"ml"},{"ing":"caramel_sauce","qty":30,"unit":"ml"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "kasoy-latte":{"name":"Kasoy Latte","category":"bestseller","variants":{"hot":{"price":180,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":200,"unit":"ml"},{"ing":"kasoy_syrup","qty":30,"unit":"ml"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "vanilla-brulee-latte":{"name":"Vanilla Brûlée Latte","category":"bestseller","variants":{"iced":{"price":140,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"milk","qty":150,"unit":"ml"},{"ing":"whipping_cream","qty":50,"unit":"ml"},{"ing":"vanilla_syrup","qty":7.5,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "java-chip-frappuccino":{"name":"Java Chip Frappuccino","category":"frappe","variants":{"iced":{"price":190,"packaging":0,"items":[{"ing":"coffee_beans","qty":18,"unit":"g"},{"ing":"chocolate_sauce","qty":30,"unit":"ml"},{"ing":"frappease","qty":30,"unit":"g"},{"ing":"milk","qty":60,"unit":"ml"},{"ing":"choco_chips","qty":10,"unit":"g"},{"ing":"whipping_cream","qty":30,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "smores-frappuccino":{"name":"S'mores Frappuccino","category":"frappe","variants":{"iced":{"price":190,"packaging":0,"items":[{"ing":"chocolate_sauce","qty":45,"unit":"ml"},{"ing":"frappease","qty":30,"unit":"g"},{"ing":"milk","qty":100,"unit":"ml"},{"ing":"marshmallow","qty":30,"unit":"g"},{"ing":"whipping_cream","qty":30,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "green-tea-matcha-frappe":{"name":"Green Tea Matcha Frappe","category":"frappe","variants":{"iced":{"price":190,"packaging":0,"items":[{"ing":"matcha_powder","qty":30,"unit":"g"},{"ing":"vanilla_syrup","qty":7.5,"unit":"ml"},{"ing":"frappease","qty":30,"unit":"g"},{"ing":"milk","qty":100,"unit":"ml"},{"ing":"whipping_cream","qty":30,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "caramel-popcorn-frappuccino":{"name":"Caramel Popcorn Frappuccino","category":"frappe","variants":{"iced":{"price":190,"packaging":0,"items":[{"ing":"salted_caramel_sauce","qty":30,"unit":"ml"},{"ing":"frappease","qty":30,"unit":"g"},{"ing":"milk","qty":100,"unit":"ml"},{"ing":"popcorn","qty":10,"unit":"g"},{"ing":"whipping_cream","qty":30,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "blueberry-soda":{"name":"Blueberry Soda","category":"refresher","variants":{"iced":{"price":120,"packaging":0,"items":[{"ing":"blueberry_syrup","qty":22.5,"unit":"ml"},{"ing":"soda","qty":180,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "raspberry-soda":{"name":"Raspberry Soda","category":"refresher","variants":{"iced":{"price":120,"packaging":0,"items":[{"ing":"raspberry_syrup","qty":22.5,"unit":"ml"},{"ing":"soda","qty":180,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "lychee-soda":{"name":"Lychee Soda","category":"refresher","variants":{"iced":{"price":120,"packaging":0,"items":[{"ing":"lychee_syrup","qty":22.5,"unit":"ml"},{"ing":"soda","qty":180,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_coffee","qty":1,"unit":"pcs"}]}}},
+    "mt-cookies-cream":{"name":"Cookies and Cream","category":"milktea","variants":{"iced":{"price":49,"packaging":0,"items":[{"ing":"black_tea","qty":3,"unit":"g"},{"ing":"mt_cookies","qty":30,"unit":"g"},{"ing":"milk_essence","qty":15,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_milktea","qty":1,"unit":"pcs"}]}}},
+    "mt-matcha":{"name":"Matcha","category":"milktea","variants":{"iced":{"price":49,"packaging":0,"items":[{"ing":"black_tea","qty":3,"unit":"g"},{"ing":"mt_matcha","qty":30,"unit":"g"},{"ing":"milk_essence","qty":15,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_milktea","qty":1,"unit":"pcs"}]}}},
+    "mt-winter-melon":{"name":"Winter Melon","category":"milktea","variants":{"iced":{"price":49,"packaging":0,"items":[{"ing":"black_tea","qty":3,"unit":"g"},{"ing":"mt_winter","qty":30,"unit":"g"},{"ing":"milk_essence","qty":15,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_milktea","qty":1,"unit":"pcs"}]}}},
+    "mt-mixed-berries":{"name":"Mixed Berries","category":"milktea","variants":{"iced":{"price":49,"packaging":0,"items":[{"ing":"mixed_berries_syrup","qty":20,"unit":"ml"},{"ing":"milk_essence","qty":15,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_milktea","qty":1,"unit":"pcs"}]}}},
+    "mt-hazelnut":{"name":"Hazelnut","category":"milktea","variants":{"iced":{"price":49,"packaging":0,"items":[{"ing":"hazelnut_syrup","qty":20,"unit":"ml"},{"ing":"milk_essence","qty":15,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_milktea","qty":1,"unit":"pcs"}]}}},
+    "mt-vanilla":{"name":"Vanilla","category":"milktea","variants":{"iced":{"price":49,"packaging":0,"items":[{"ing":"vanilla_syrup","qty":20,"unit":"ml"},{"ing":"milk_essence","qty":15,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_milktea","qty":1,"unit":"pcs"}]}}},
+    "mt-salted-caramel":{"name":"Salted Caramel","category":"milktea","variants":{"iced":{"price":49,"packaging":0,"items":[{"ing":"black_tea","qty":3,"unit":"g"},{"ing":"mt_salted","qty":30,"unit":"g"},{"ing":"milk_essence","qty":15,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_milktea","qty":1,"unit":"pcs"}]}}},
+    "mt-cheesecake":{"name":"Cheesecake","category":"milktea","variants":{"iced":{"price":49,"packaging":0,"items":[{"ing":"black_tea","qty":3,"unit":"g"},{"ing":"mt_cheesecake","qty":30,"unit":"g"},{"ing":"milk_essence","qty":15,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_milktea","qty":1,"unit":"pcs"}]}}},
+    "mt-red-velvet":{"name":"Red Velvet","category":"milktea","variants":{"iced":{"price":49,"packaging":0,"items":[{"ing":"milk_tea_powder","qty":30,"unit":"g"},{"ing":"milk_essence","qty":15,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_milktea","qty":1,"unit":"pcs"}]}}},
+    "mt-dark-chocolate":{"name":"Dark Chocolate","category":"milktea","variants":{"iced":{"price":49,"packaging":0,"items":[{"ing":"milk_tea_powder","qty":30,"unit":"g"},{"ing":"chocolate_sauce","qty":30,"unit":"ml"},{"ing":"milk_essence","qty":15,"unit":"ml"},{"ing":"ice","qty":0,"unit":"g"},{"ing":"cup_milktea","qty":1,"unit":"pcs"}]}}}
   },
   expenses:[
     {id:'ex-rent',name:'Rent',category:'Fixed',amount:18000,recurring:true,day:1,paymentDate:'',active:true},
@@ -485,6 +538,21 @@ function anMergeDefaults(cfg){
   cfg.costSnapshots=Array.isArray(cfg.costSnapshots)?cfg.costSnapshots:[];
   cfg.settings=Object.assign({},d.settings,cfg.settings||{});
   cfg.updatedAt=Number(cfg.updatedAt||0);
+  cfg.recipeRev=Number(cfg.recipeRev||0);
+  if(cfg.recipeRev<2){
+    // v2: complete menu drinks, aligned ingredient keys/prices; keep custom recipes
+    var nr=anClone(d.recipes);
+    Object.keys(cfg.recipes||{}).forEach(function(k){ if(!d.recipes[k]) nr[k]=cfg.recipes[k]; });
+    cfg.recipes=nr; cfg.recipeRev=2;
+    // refresh old snapshots so costing/reports are not stuck on the incomplete old recipe set
+    (cfg.costSnapshots||[]).forEach(function(sn){
+      if(!sn||Number(sn.rev||0)>=2) return;
+      var si=Object.assign({},anClone(d.ingredients),sn.ingredients||{});
+      var sr=anClone(d.recipes);
+      Object.keys(sn.recipes||{}).forEach(function(k){ if(!d.recipes[k]) sr[k]=sn.recipes[k]; });
+      sn.ingredients=si; sn.recipes=sr; sn.rev=2;
+    });
+  }
   return cfg;
 }
 function anLoadLocal(){
@@ -492,7 +560,7 @@ function anLoadLocal(){
   catch(e){ return anDefault(); }
 }
 var anCfg=anLoadLocal();
-var anState={tab:'overview',range:'month',from:'',to:'',syncing:false,lastSync:'',dirty:false,saveTimer:null};
+var anState={tab:'overview',range:'month',from:'',to:'',syncing:false,lastSync:'',dirty:false,saveTimer:null,openRecipes:{},snap:null,_rendering:false};
 function anSaveLocal(){ anCfg.updatedAt=Date.now(); try{localStorage.setItem(AN_KEY,JSON.stringify(anCfg))}catch(e){} }
 function anQueueCloudSave(){
   anState.dirty=true;
@@ -505,7 +573,7 @@ function anQueueCloudSave(){
   }, 1200);
 }
 function anTouch(){ anSaveLocal(); anQueueCloudSave(); }
-function anSnapshot(cfg){ return {id:'cs_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),at:anNowIso(),ingredients:anClone(cfg.ingredients),recipes:anClone(cfg.recipes),settings:anClone(cfg.settings||{})}; }
+function anSnapshot(cfg){ return {id:'cs_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),rev:2,at:anNowIso(),ingredients:anClone(cfg.ingredients),recipes:anClone(cfg.recipes),settings:anClone(cfg.settings||{})}; }
 function anEnsureSnapshot(reason){
   var last=anCfg.costSnapshots[anCfg.costSnapshots.length-1];
   var snap=anSnapshot(anCfg); snap.reason=reason||'update';
@@ -617,6 +685,15 @@ function anRangeDates(range,from,to){
 function anInRange(ts,range){var t=new Date(ts).getTime(); return t>=range.start.getTime()&&t<=range.end.getTime();}
 function anPrevRange(range){ var days=Math.round((range.end-range.start)/86400000)+1; var end=new Date(range.start); end.setDate(end.getDate()-1); end.setHours(23,59,59,999); var start=new Date(end); start.setDate(start.getDate()-(days-1)); start.setHours(0,0,0,0); return {start:start,end:end}; }
 function anLineKey(it){ return String(it.id||it.productId||it.name||'item'); }
+function anNormName(s){ try{ s=String(s==null?'':s); if(s.normalize) s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,''); return s.toLowerCase().replace(/[^a-z0-9]+/g,''); }catch(e){ return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,''); } }
+function anFindRecipeId(snapshot,item){
+  var rs=(snapshot&&snapshot.recipes)||{};
+  var direct=String(item.id||item.productId||'');
+  if(direct && rs[direct]) return direct;
+  var nm=anNormName(item.name); if(!nm) return null;
+  var hit=null; Object.keys(rs).forEach(function(rid){ if(hit) return; var r=rs[rid]||{}; if(anNormName(r.name||rid)===nm || anNormName(rid)===nm) hit=rid; });
+  return hit;
+}
 function isCupItemName(name,cat){ var c=String(cat||'').toLowerCase(); if(c==='drinks'||c==='drink'||c==='coffee'||c==='noncoffee'||c==='frappe'||c==='milktea'||c==='soda'||c==='refreshers'||c==='refresher') return true; var n=String(name||'').toLowerCase(); return /(latte|americano|cappuccino|mocha|macchiato|coffee|frappe|milktea|milk tea|tea|soda|matcha|chocolate|float|smoothie|refresher)/.test(n); }
 function anAnalyze(range){
   var snap=anSnapshotFor(ymd(range.end));
@@ -637,8 +714,9 @@ function anAnalyze(range){
         var lineNet=Math.max(0,lineGross-lineDisc);
         var share = m.gross>0 ? (lineGross/m.gross) : 0;
         lineNet = Math.max(0, lineNet - (anNum(o.discount||0)*share));
-        var pid=anLineKey(it);
-        var recipe=(ss.recipes||{})[pid] || (ss.recipes||{})[String(it.id||'')] || null;
+        var rid=anFindRecipeId(ss,it);
+        var recipe=rid?(ss.recipes||{})[rid]:null;
+        var pid=rid||anLineKey(it);
         var vkey = recipe ? anResolveVariant(recipe,it) : 'default';
         var rc = recipe ? anRecipeVariantCost(ss,recipe,vkey) : {total:anNum(it.cost||0),ingredientCost:anNum(it.cost||0),packaging:0,price:anNum(it.unit||it.price)};
         var unitCost = rc.total; var lineCost = unitCost*qty; cost += lineCost;
@@ -684,6 +762,7 @@ function renderAnalytics(){
   if(!$('anFrom').value||!$('anTo').value) { var r=anRangeDates(anState.range||'month'); $('anFrom').value=ymd(r.start); $('anTo').value=ymd(r.end); }
   var range=anCurrentRange();
   var a=anAnalyze(range);
+  anState.snap=a.snapshot;
   var label=(function(){var o=$('anRange').options[$('anRange').selectedIndex]; return o?o.textContent:'Range';})();
   $('anRangeLabel').textContent=label;
   $('anAsOf').textContent='Base sa '+a.tx+' completed orders · '+anFmtRange(range)+(anState.lastSync?' · '+anEsc(anState.lastSync):'');
@@ -692,6 +771,8 @@ function renderAnalytics(){
   $all('.an-tab').forEach(function(b){b.classList.toggle('on',b.dataset.an===tab)});
   if(anIsEditing() && body.dataset.tab===tab){ return; } // don't wipe fields while typing
   body.dataset.tab=tab;
+  var sy=window.scrollY||0;
+  anState._rendering=true;
   if(tab==='overview') body.innerHTML=anViewOverview(a);
   else if(tab==='profit') body.innerHTML=anViewProfit(a);
   else if(tab==='recipes') body.innerHTML=anViewRecipes(a);
@@ -699,6 +780,7 @@ function renderAnalytics(){
   else if(tab==='breakeven') body.innerHTML=anViewBreakEven(a);
   else if(tab==='performance') body.innerHTML=anViewPerformance(a);
   else if(tab==='targets') body.innerHTML=anViewTargets(a);
+  setTimeout(function(){ anState._rendering=false; try{ window.scrollTo(0,sy); }catch(e){} },0);
 }
 
 function anViewOverview(a){
@@ -728,11 +810,28 @@ function anViewProfit(a){
   var rows=a.products.slice().sort(function(x,y){return y.contribution-x.contribution;});
   var body=rows.map(function(p){
     var ingCost = (p.avgCost||0) - (p.avgPackaging||0);
-    return '<tr><td>'+anEsc(p.name)+'</td><td>'+anEsc(p.category||'')+'</td><td class="num">'+anMoney(p.avgPrice)+'</td><td class="num">'+anMoney(ingCost)+'</td><td class="num">'+anMoney(p.avgPackaging||0)+'</td><td class="num">'+anMoney(p.avgCost)+'</td><td class="num">'+anMoney(p.avgContrib)+'</td><td class="num">'+(p.margin||0).toFixed(1)+'%</td><td class="num">'+p.units.toLocaleString('en-PH')+'</td><td class="num">'+anMoney(p.contribution)+'</td></tr>';
+    var hasCost = !!p.recipe;
+    var costCell = hasCost ? anMoney(ingCost) : '<span class="muted">walang recipe</span>';
+    var totalCell = hasCost ? anMoney(p.avgCost) : '<span class="muted">—</span>';
+    var contribCell = hasCost ? anMoney(p.avgContrib) : '<span class="muted">—</span>';
+    var marginCell = hasCost ? (p.margin||0).toFixed(1)+'%' : '<span class="muted">—</span>';
+    return '<tr><td>'+anEsc(p.name)+'</td><td>'+anEsc(p.category||'')+'</td><td class="num">'+anMoney(p.avgPrice)+'</td><td class="num">'+costCell+'</td><td class="num">'+anMoney(p.avgPackaging||0)+'</td><td class="num">'+totalCell+'</td><td class="num">'+contribCell+'</td><td class="num">'+marginCell+'</td><td class="num">'+p.units.toLocaleString('en-PH')+'</td><td class="num">'+(hasCost?anMoney(p.contribution):'<span class="muted">—</span>')+'</td></tr>';
   }).join('');
-  return '<div class="an-card"><h2><i>₱</i> Product Profitability</h2><p class="sub">Uses actual sold quantity in selected range and costing snapshot for the period end. Edit costing in Recipes &amp; Costing; history is not recalculated silently.</p><div class="scroll-x"><table class="an-table"><thead><tr><th>Product</th><th>Category</th><th class="num">Selling Price</th><th class="num">Ingredient Cost</th><th class="num">Packaging Cost</th><th class="num">Total Unit Cost</th><th class="num">Gross Profit / Cup</th><th class="num">Margin</th><th class="num">Units Sold</th><th class="num">Total Gross Contribution</th></tr></thead><tbody>'+(body||'<tr><td colspan="10" class="muted">No completed sales in this range.</td></tr>')+'</tbody></table></div></div>';
+  return '<div class="an-card"><h2><i>₱</i> Tubo ng Produkto (Profitability)</h2><p class="sub">Base sa actual na nabenta sa napiling petsa at sa costing ng recipe. <b>Kita / cup = Presyo − Puhunan</b>. I-edit ang recipe sa <b>Presyo ng Bilihin</b> tab. Ang kita dito ay bago pa ibawas ang rent/bills/sweldo.</p><div class="scroll-x"><table class="an-table"><thead><tr><th>Produkto</th><th>Category</th><th class="num">Presyo</th><th class="num">Puhunan (Ingredients)</th><th class="num">Packaging</th><th class="num">Kabuuang Puhunan / Cup</th><th class="num">Kita / Cup</th><th class="num">Margin</th><th class="num">Nabenta</th><th class="num">Kabuuang Kita</th></tr></thead><tbody>'+(body||'<tr><td colspan="10" class="muted">Walang completed sales sa napiling petsa.</td></tr>')+'</tbody></table></div>'
+    +'<div class="an-note">Ang snacks, cookies, at cakes ay wala pang recipe sa costing kaya <b>“walang recipe”</b> ang label at hindi kasama ang puhunan sa kabuuang kita. I-add sila sa Recipe &amp; Packaging Costing (Add Product Recipe) kung gusto mong kasama sa tubo.</div></div>';
 }
 
+function anRecipeProfitChips(cfg,snap,pid){
+  var r=cfg.recipes[pid]||{}; var vars=Object.keys(r.variants||{});
+  var chips=vars.map(function(vk){
+    var calc=anRecipeVariantCost(snap,r,vk);
+    var label=vk.charAt(0).toUpperCase()+vk.slice(1);
+    if(calc.price<=0) return '<span class="an-pill bad">'+anEsc(label)+': walang presyo</span>';
+    var profit=calc.price-calc.total; var margin=calc.price?(profit/calc.price*100):0;
+    return '<span class="an-pill'+(profit<0?' bad':'')+'">'+anEsc(label)+' '+anMoney(calc.price)+' · kita '+anMoney(profit)+' ('+margin.toFixed(0)+'%)</span>';
+  }).join('');
+  return chips||'<span class="an-pill bad">Walang variant</span>';
+}
 function anViewRecipes(a){
   var cfg=anCfg; var snap=a.snapshot;
   var ingRows=Object.keys(cfg.ingredients).map(function(id){var ing=cfg.ingredients[id]; var uc=anUnitCost(ing); return '<tr>'
@@ -741,25 +840,32 @@ function anViewRecipes(a){
     +'<td class="num"><input data-ingset="'+anEsc(id)+'" data-k="purchaseQty" type="number" step="0.01" value="'+anEsc(ing.purchaseQty)+'"></td>'
     +'<td><select data-ingset="'+anEsc(id)+'" data-k="purchaseUnit">'+['g','kg','ml','l','pcs'].map(function(u){return '<option value="'+u+'"'+(ing.purchaseUnit===u?' selected':'')+'>'+u+'</option>';}).join('')+'</select></td>'
     +'<td class="num">'+anMoney(uc)+'</td>'
-    +'<td><input data-ingset="'+anEsc(id)+'" data-k="notes" value="'+anEsc(ing.notes||'')+'"></td></tr>'; }).join('');
+    +'<td><textarea data-ingset="'+anEsc(id)+'" data-k="notes" rows="2" placeholder="Notes / serving size">'+anEsc(ing.notes||'')+'</textarea></td></tr>'; }).join('');
   var recipeIds=Object.keys(cfg.recipes).sort(function(a,b){return String(cfg.recipes[a].name||a).localeCompare(String(cfg.recipes[b].name||b));});
   var cards=recipeIds.map(function(pid){return anRecipeCard(cfg,snap,pid);}).join('');
-  return '<div class="an-card"><h2><i>⚙</i> Ingredient Costing</h2><p class="sub">Editable master ingredients. Cost per unit auto-calculates (purchase price / purchase quantity). Unit conversions: g/kg and ml/l. Keep units aligned for accuracy.</p>'
-    +'<div class="an-note">Preloaded KAPEtid defaults: coffee beans ₱1,090/kg (18g shot), milk ₱94/L (hot 200ml / iced 180ml), syrup ₱1,400/2L (30ml), condensed ₱65/390g (30g), caramel sauce ₱1,400/2L (30ml), milk tea powder ₱309/kg (40g), black tea ₱299/kg (20g per 1.2L, 200ml serving), tapioca ₱229/kg (30g dry). Ice sack weight/serving and drink-specific quantities are configurable — set to your actual measure; nothing is invented.</div>'
-    +'<div class="scroll-x"><table class="an-table"><thead><tr><th>Ingredient</th><th class="num">Purchase Price</th><th class="num">Purchase Qty</th><th>Unit</th><th class="num">Cost / Unit</th><th>Notes</th></tr></thead><tbody>'+ingRows+'</tbody></table></div>'
+  return '<div class="an-card"><h2><i>⚙</i> Presyo ng Bilihin (Ingredient Costing)</h2><p class="sub">Dito i-edit ang presyo at pack size ng bawat ingredient. Automatic ang <b>Cost / Unit</b> (Presyo ÷ Qty). Tandaan: pareho dapat ang unit ng recipe at ng binili (g/ml/pcs).</p>'
+    +'<div class="an-note">Naka-preload ang KAPEtid prices; i-edit sa aktwal na binili. Ang notes box ay 2 lines na para madaling basahin ang serving size/notes.</div>'
+    +'<div class="scroll-x"><table class="an-table"><thead><tr><th>Ingredient</th><th class="num">Presyo (₱)</th><th class="num">Qty</th><th>Unit</th><th class="num">Cost / Unit</th><th>Notes</th></tr></thead><tbody>'+ingRows+'</tbody></table></div>'
     +'<div class="an-actions"><button class="an-btn" type="button" data-anact="add-ing">Add Ingredient</button><button class="an-btn primary" type="button" data-anact="save-ingredients">Save Ingredient Costs</button></div></div>'
-    +'<div class="an-card"><h2><i>☕</i> Recipe &amp; Packaging Costing</h2><p class="sub">Product-specific recipes (hot/iced). Edit quantities/packaging/price. Saving creates a costing snapshot so historical reports stay consistent.</p>'
+    +'<div class="an-card"><h2><i>☕</i> Recipe &amp; Packaging Costing</h2><p class="sub">Kumpleto na ang <b>lahat ng drinks sa menu</b>. I-tap ang drink para buksan at i-edit ang recipe/quantities. <b>Kita / cup = Presyo − Kabuuang puhunan (ingredients + packaging)</b>. Naka-save ang open/close state kaya hindi na sumasara habang nag-e-edit.</p>'
+    +'<div class="an-note">Ang bawat drink ay may <b>Presyo</b>, <b>Puhunan</b>, at <b>Kita</b> agad sa summary — kahit naka-collapse. Kung <b>walang presyo</b> o <b>lugi</b>, kulay pula ito. I-edit ang quantities sa aktwal na recipe ninyo.</div>'
     +'<div class="an-row"><div class="an-field"><span>Ice sack weight (grams)</span><input id="anIceSackG" type="number" step="1" value="'+anEsc(cfg.settings.iceSackGrams||0)+'"></div><div class="an-field"><span>Ice per serving (grams)</span><input id="anIceServeG" type="number" step="1" value="'+anEsc(cfg.settings.iceServingGrams||0)+'"></div><div class="an-field" style="flex:0"><span>&nbsp;</span><button class="an-btn" type="button" data-anact="save-ice">Save Ice Config</button></div></div>'
     +cards
     +'<div class="an-actions"><button class="an-btn" type="button" data-anact="add-recipe">Add Product Recipe</button><button class="an-btn primary" type="button" data-anact="save-recipes">Save Recipes / Costs</button></div>'
-    +'<div class="an-note">Costing snapshots saved: '+(cfg.costSnapshots||[]).length+'. Latest: '+anEsc(((cfg.costSnapshots||[]).slice(-1)[0]||{}).at? new Date((cfg.costSnapshots||[]).slice(-1)[0].at).toLocaleString('en-PH'):'—')+'. Stored locally and synced to Supabase (owner-only).</div></div>';
+    +'<div class="an-note">Costing snapshots saved: '+(cfg.costSnapshots||[]).length+'. Latest: '+anEsc(((cfg.costSnapshots||[]).slice(-1)[0]||{}).at? new Date((cfg.costSnapshots||[]).slice(-1)[0].at).toLocaleString('en-PH'):'—')+'. Lahat ng 34 drinks sa menu ay kasama na.</div></div>';
 }
 function anRecipeCard(cfg,snap,pid){
+  var r=cfg.recipes[pid]; var isOpen=!!anState.openRecipes[pid];
+  return '<details class="an-card an-recipe" data-pid="'+anEsc(pid)+'"'+(isOpen?' open':'')+' style="padding:14px;margin:10px 0;background:var(--bg)">'
+    +'<summary><span class="an-rec-name">'+anEsc(r.name||pid)+'</span> <span class="an-badge">'+anEsc(r.category||'')+'</span><span class="an-chips">'+anRecipeProfitChips(cfg,snap,pid)+'</span></summary>'
+    +(isOpen?'<div class="an-recipe-body">'+anRecipeBody(cfg,snap,pid)+'</div>':'')
+    +'</details>';
+}
+function anRecipeBody(cfg,snap,pid){
   var r=cfg.recipes[pid]; var vars=Object.keys(r.variants||{});
-  return '<details class="an-card" style="padding:14px;margin:10px 0;background:var(--bg)"><summary style="cursor:pointer;font-weight:800">'+anEsc(r.name||pid)+' <span class="an-badge">'+anEsc(r.category||'')+'</span></summary>'
-    +'<div style="margin-top:10px"><div class="an-row"><div class="an-field"><span>Product name</span><input data-rset="'+anEsc(pid)+'" data-k="name" value="'+anEsc(r.name||'')+'"></div><div class="an-field"><span>Category</span><input data-rset="'+anEsc(pid)+'" data-k="category" value="'+anEsc(r.category||'')+'"></div></div>'
+  return '<div style="margin-top:10px"><div class="an-row"><div class="an-field"><span>Pangalan ng produkto</span><input data-rset="'+anEsc(pid)+'" data-k="name" value="'+anEsc(r.name||'')+'"></div><div class="an-field"><span>Category</span><input data-rset="'+anEsc(pid)+'" data-k="category" value="'+anEsc(r.category||'')+'"></div></div>'
     +vars.map(function(vk){return anVariantEditor(cfg,snap,pid,vk);}).join('')
-    +'<div class="an-actions"><button class="an-btn sm" type="button" data-anact="add-variant" data-pid="'+anEsc(pid)+'">Add Variant</button></div></div></details>';
+    +'<div class="an-actions"><button class="an-btn sm" type="button" data-anact="add-variant" data-pid="'+anEsc(pid)+'">Add Variant</button></div></div>';
 }
 function anVariantEditor(cfg,snap,pid,vk){
   var r=cfg.recipes[pid]; var v=r.variants[vk]||{items:[],packaging:0,price:0}; var calc=anRecipeVariantCost(snap,r,vk);
@@ -770,10 +876,12 @@ function anVariantEditor(cfg,snap,pid,vk){
     +'<td class="num">'+anMoney(c)+'</td>'
     +'<td><button class="an-btn sm danger" type="button" data-anact="del-item" data-pid="'+anEsc(pid)+'" data-vk="'+anEsc(vk)+'" data-idx="'+idx+'">Remove</button></td></tr>'; }).join('');
   var margin=calc.price?((calc.price-calc.total)/calc.price*100):0;
-  return '<div class="an-card" style="padding:12px;margin:10px 0"><div class="an-row"><div class="an-field"><span>Variant</span><input data-vset="'+anEsc(pid)+'|'+anEsc(vk)+'" data-k="label" value="'+anEsc(vk)+'"></div><div class="an-field"><span>Selling price (₱)</span><input data-vset="'+anEsc(pid)+'|'+anEsc(vk)+'" data-k="price" type="number" step="0.01" value="'+anEsc(v.price)+'"></div><div class="an-field"><span>Extra packaging cost (₱)</span><input data-vset="'+anEsc(pid)+'|'+anEsc(vk)+'" data-k="packaging" type="number" step="0.01" value="'+anEsc(v.packaging)+'"></div></div>'
+  var profit=calc.price-calc.total;
+  var warn = calc.price<=0 ? '<div class="an-note" style="border-color:#E6C7C7;background:#FBEAEF;color:var(--danger)">Walang presyo kaya walang kita — i-set ang <b>Presyo / cup</b> sa itaas.</div>' : '';
+  return '<div class="an-card" style="padding:12px;margin:10px 0"><div class="an-row"><div class="an-field"><span>Variant (hot/iced)</span><input data-vset="'+anEsc(pid)+'|'+anEsc(vk)+'" data-k="label" value="'+anEsc(vk)+'"></div><div class="an-field"><span>Presyo / cup (₱)</span><input data-vset="'+anEsc(pid)+'|'+anEsc(vk)+'" data-k="price" type="number" step="0.01" inputmode="decimal" value="'+anEsc(v.price)+'"></div><div class="an-field"><span>Packaging / cup (₱)</span><input data-vset="'+anEsc(pid)+'|'+anEsc(vk)+'" data-k="packaging" type="number" step="0.01" inputmode="decimal" value="'+anEsc(v.packaging)+'"></div></div>'
     +'<div class="scroll-x"><table class="an-table"><thead><tr><th>Ingredient</th><th class="num">Qty</th><th>Unit</th><th class="num">Cost</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="muted">No ingredients. Add one.</td></tr>')+'</tbody></table></div>'
     +'<div class="an-actions"><button class="an-btn sm" type="button" data-anact="add-item" data-pid="'+anEsc(pid)+'" data-vk="'+anEsc(vk)+'">Add Ingredient</button></div>'
-    +anMetric('Ingredient cost',anMoney(calc.ingredientCost))+anMetric('Packaging',anMoney(calc.packaging))+anMetric('Total unit cost',anMoney(calc.total))+anMetric('Gross profit / cup',anMoney(calc.price-calc.total))+anMetric('Margin',margin.toFixed(1)+'%')+'</div>';
+    +anMetric('Presyo / cup',anMoney(calc.price))+anMetric('Puhunan sa ingredients',anMoney(calc.ingredientCost))+anMetric('Extra packaging',anMoney(calc.packaging))+anMetric('Kabuuang puhunan / cup',anMoney(calc.total))+anMetric('Kita / cup',anMoney(profit))+anMetric('Margin',margin.toFixed(1)+'%')+warn+'</div>';
 }
 function anViewExpenses(a){
   var cfg=anCfg; var me=anMonthlyExpenses(cfg, anCurrentRange().start);
@@ -910,6 +1018,16 @@ function anBind(){
   $('anBody').addEventListener('click',anBodyClick);
   $('anBody').addEventListener('change',anBodyChange);
   $('anBody').addEventListener('input',anBodyChange);
+  $('anBody').addEventListener('toggle',function(e){
+    var d=e.target; if(!d||!d.classList||!d.classList.contains('an-recipe')) return;
+    if(anState._rendering) return;
+    var pid=d.dataset.pid; anState.openRecipes[pid]=d.open;
+    if(d.open){
+      var host=d.querySelector('.an-recipe-body');
+      if(!host){ host=document.createElement('div'); host.className='an-recipe-body'; d.appendChild(host); }
+      if(!host.innerHTML && anState.snap) host.innerHTML=anRecipeBody(anCfg,anState.snap,pid);
+    }
+  },true);
   window.addEventListener('beforeunload',function(){ if(anState.dirty) anSaveLocal(); });
 }
 function renderAll(){
