@@ -597,7 +597,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-19-1942';window.__BUILD=BUILD;
+  var BUILD='v2026-12-19-2007';window.__BUILD=BUILD;
   function toast(msg,ms){try{var t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},ms||2100)}catch(e){}}
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
@@ -2581,7 +2581,42 @@ function enc(str){
   }
   return new Uint8Array(out);
 }
-function devEnc(str){return enc(String(str).replace(/₱/g,'PHP ').replace(/[‘’]/g,"'").replace(/[“”]/g,'"'))}
+var RCPT_COLS=32;
+function asc(str){
+  str=String(str==null?'':str);
+  try{str=str.normalize('NFD').replace(/[\u0300-\u036f]/g,'')}catch(e){}
+  str=str.replace(/₱\s*/g,'PHP ').replace(/[•·∙●]/g,'-').replace(/[‘’‚‛]/g,"'").replace(/[“”„]/g,'"').replace(/[–—−]/g,'-').replace(/×/g,'x').replace(/…/g,'...');
+  return str.replace(/[^\x20-\x7e\n]/g,'');
+}
+function devEnc(str){return enc(asc(str))}
+function rcptWrap(str,width,indent){
+  width=Math.max(8,width||RCPT_COLS);indent=indent||'';
+  var out=[];
+  asc(str).replace(/\r/g,'').split('\n').forEach(function(par){
+    var words=par.replace(/\s+/g,' ').trim().split(' ').filter(Boolean),cur='';
+    if(!words.length){out.push('');return}
+    function flush(){if(cur){out.push(indent+cur);cur=''}}
+    words.forEach(function(w){
+      while(w.length>width){flush();out.push(indent+w.slice(0,width));w=w.slice(width)}
+      if(!w)return;
+      if(!cur)cur=w;
+      else if(cur.length+1+w.length<=width)cur+=' '+w;
+      else{flush();cur=w}
+    });
+    flush();
+  });
+  return out.length?out:[''];
+}
+function rcptRow(left,right){
+  left=asc(left).replace(/\s+/g,' ').trim();right=asc(right).replace(/\s+/g,' ').trim();
+  if(!right)return rcptWrap(left,RCPT_COLS);
+  if(right.length>=RCPT_COLS-2)return rcptWrap(left,RCPT_COLS).concat(rcptWrap(right,RCPT_COLS));
+  var lines=rcptWrap(left,RCPT_COLS-right.length-1),out=lines.slice(0,-1),last=lines[lines.length-1]||'';
+  out.push(last+' '.repeat(Math.max(1,RCPT_COLS-last.length-right.length))+right);
+  return out;
+}
+function rcptCenter(str){return rcptWrap(str,RCPT_COLS).join('\n')+'\n'}
+function rcptSep(){return Array(RCPT_COLS+1).join('-')+'\n'}
 function concatBytes(parts){var n=parts.reduce(function(s,p){return s+p.length},0),out=new Uint8Array(n),o=0;parts.forEach(function(p){out.set(p,o);o+=p.length});return out}
 function drawerBytes(){return new Uint8Array([27,112,0,25,250])}
 var receiptLogo={src:'',bytes:null,promise:null};
@@ -2609,11 +2644,12 @@ function escposRaster(cv){
 function buildReceiptLogo(src){
   return new Promise(function(resolve){
     var img=new Image(),done=false;
+    var thermal=/^(|assets\/kapetid-logo\.png)$/.test(src)?'assets/kapetid-logo-thermal.png':'';
     function finish(bytes){if(done)return;done=true;resolve(bytes)}
     img.crossOrigin='anonymous';
     img.onload=function(){
       try{
-        var paper=384,maxW=256,maxH=128;
+        var paper=384,maxW=256,maxH=256;
         var scale=Math.min(maxW/img.width,maxH/img.height,1);
         var dw=Math.max(1,Math.round(img.width*scale)),dh=Math.max(1,Math.round(img.height*scale));
         var cv=document.createElement('canvas');cv.width=paper;cv.height=dh;
@@ -2624,8 +2660,11 @@ function buildReceiptLogo(src){
         finish(escposRaster(cv));
       }catch(e){console.warn('Receipt logo raster failed',e);finish(null)}
     };
-    img.onerror=function(){console.warn('Receipt logo failed to load',src);finish(null)};
-    img.src=src;
+    img.onerror=function(){
+      if(thermal){thermal='';img.src=src;return}
+      console.warn('Receipt logo failed to load',src);finish(null)
+    };
+    img.src=thermal||src;
   });
 }
 function ensureReceiptLogo(){
@@ -2640,32 +2679,85 @@ function ensureReceiptLogo(){
   return receiptLogo.promise;
 }
 function receiptBytes(o){
-  var logo=(state.shop&&state.shop.logo)||'assets/kapetid-logo.png';
+  var sh=state.shop||{};
+  var logo=sh.logo||'assets/kapetid-logo.png';
   var logoBytes=receiptLogo.src===logo?receiptLogo.bytes:null;
-  var parts=[new Uint8Array([27,64])];
-  if(logoBytes)parts.push(logoBytes,new Uint8Array([10]));
-  parts.push(new Uint8Array([27,97,1]),devEnc(state.shop.name+'\n'+(state.shop.header||'')+'\n'),new Uint8Array([27,97,0]),devEnc('------------------------------\n'));
-  (o.items||[]).forEach(function(i){parts.push(devEnc(num(i.qty)+'x '+i.name+(i.variant?' ('+i.variant+')':'')+'\n   '+money((i.unit!=null?i.unit:num(i.price))*num(i.qty))+'\n'))});
+  var chunks=[new Uint8Array([27,64])];
+  if(logoBytes)chunks.push(logoBytes,new Uint8Array([10,10]));
+  chunks.push(new Uint8Array([27,97,1,27,33,24]),devEnc(rcptCenter(sh.name||'KAPEtid')),new Uint8Array([27,33,0]));
+  if(sh.header)chunks.push(devEnc(rcptCenter(sh.header)));
+  chunks.push(new Uint8Array([27,97,0]),devEnc(rcptSep()));
+  var d=o.ts?new Date(o.ts):new Date();
+  var dateStr=d.toLocaleDateString('en-PH',{year:'numeric',month:'short',day:'numeric'})+' '+d.toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'});
+  var meta=[];
+  meta=meta.concat(rcptRow('Date',dateStr));
+  meta=meta.concat(rcptRow('Ticket',orderNo(o)));
+  try{meta=meta.concat(rcptRow('Channel',orderChannel(o).label))}catch(e){}
+  if(o.customer)meta=meta.concat(rcptRow('Customer',o.customer));
+  var cashier=o.cashierName||((state.users||[]).find(function(u){return u.id===o.cashierId})||{}).name||'';
+  if(cashier)meta=meta.concat(rcptRow('Cashier',cashier));
+  var mode=(o.mode||'')+(o.table?' / Table '+o.table:'');
+  if(mode)meta=meta.concat(rcptRow('Mode',mode));
+  chunks.push(devEnc(meta.join('\n')+'\n'),devEnc(rcptSep()));
+  var stamp=(['void','refunded'].indexOf(String(o.status))>-1)?('*** '+String(o.status).toUpperCase()+' ***'):'';
+  if(stamp)chunks.push(new Uint8Array([27,97,1,27,33,24]),devEnc(rcptCenter(stamp)),new Uint8Array([27,33,0,27,97,0]));
+  var itemRows=[];
+  (o.items||[]).forEach(function(i){
+    var label=num(i.qty)+'x '+asc(i.name||'')+(i.variant?' ('+i.variant+')':'');
+    var amt=money((i.unit!=null?i.unit:num(i.price))*num(i.qty));
+    itemRows=itemRows.concat(rcptRow(label,amt));
+    if(i.note)itemRows=itemRows.concat(rcptWrap('Note: '+i.note,RCPT_COLS-2,'  '));
+  });
+  if(itemRows.length)chunks.push(devEnc(itemRows.join('\n')+'\n'));
+  var sumRows=[];
+  if(num(o.discount))sumRows=sumRows.concat(rcptRow('Discount','-'+money(o.discount)));
+  if(num(o.tax))sumRows=sumRows.concat(rcptRow('Tax',money(o.tax)));
+  if(sumRows.length)chunks.push(devEnc(sumRows.join('\n')+'\n'));
+  chunks.push(devEnc(rcptSep()));
+  chunks.push(new Uint8Array([27,33,24]),devEnc(rcptRow('TOTAL',money(o.total)).join('\n')+'\n'),new Uint8Array([27,33,0]));
   var pays=(o.payments&&o.payments.length?o.payments:(o.payment?[o.payment]:[]));
   var cash=pays.filter(function(p){return p.type==='cash'}),others=pays.filter(function(p){return p.type!=='cash'&&p.type!=='cashback'});
   var got=cash.reduce(function(a,p){return a+num(p.tendered!=null?p.tendered:p.amount)},0);
   var chg=cash.reduce(function(a,p){return a+num(p.change||0)},0);
-  var payTxt=cash.length?('Cash received: '+money(got)+'\nChange: '+money(chg)+'\n'):'';
-  others.forEach(function(p){payTxt+=((p.type==='card'?'Card':p.type==='digital'?'Digital':p.type==='credit'?'Credit':p.type==='cashback'?'Cashback':p.type==='cashback-code'?'Cashback code':(p.type||'Payment'))+': '+money(p.amount)+'\n')});
-  if(num(o.cashbackUsed))payTxt+='Cashback used: '+money(o.cashbackUsed)+'\n';
-  if(num(o.cashbackGiven)&&o.customerId)payTxt+='Cashback earned: '+money(o.cashbackGiven)+'\n';
-  if(o.cashbackCode&&o.cashbackCode.status!=='void')payTxt+='CASHBACK '+money(o.cashbackCode.amount)+' CODE '+o.cashbackCode.code+'\n'+(o.cashbackCode.status==='used'?'(used)':'Valid 30 days. Present next visit.')+'\n';
-  var stamp=(['void','refunded'].indexOf(String(o.status))>-1?'*** '+String(o.status).toUpperCase()+' ***\n':'');
-  parts.push(devEnc('------------------------------\n'+stamp+'TOTAL: '+money(o.total)+'\n'+payTxt+(o.customer?'Customer: '+o.customer+'\n':'')+(o.mode?'Mode: '+o.mode+(o.table?' / Table '+o.table:'')+'\n':'')+(o.notes?'Note: '+o.notes+'\n':'')+'\n'+(state.shop.footer||'')+'\n'+(state.shop.thanks||'Thank you!')+'\n\n\n'));
-  parts.push(new Uint8Array([29,86,66,0]));
-  return concatBytes(parts);
+  var payRows=[];
+  if(cash.length){payRows=payRows.concat(rcptRow('Cash received',money(got)));payRows=payRows.concat(rcptRow('Change',money(chg)))}
+  others.forEach(function(p){
+    var lbl=p.type==='card'?'Card':p.type==='digital'?'Digital':p.type==='credit'?'Credit':p.type==='cashback'?'Cashback':p.type==='cashback-code'?'Cashback code':(p.type||'Payment');
+    payRows=payRows.concat(rcptRow(lbl,money(p.amount)));
+  });
+  if(num(o.cashbackUsed))payRows=payRows.concat(rcptRow('Cashback used',money(o.cashbackUsed)));
+  if(num(o.cashbackGiven)&&o.customerId)payRows=payRows.concat(rcptRow('Cashback earned',money(o.cashbackGiven)));
+  if(payRows.length)chunks.push(devEnc(payRows.join('\n')+'\n'));
+  if(o.cashbackCode&&o.cashbackCode.status!=='void'){
+    chunks.push(devEnc(rcptSep()),new Uint8Array([27,97,1,27,33,24]),devEnc(rcptCenter('CASHBACK '+money(o.cashbackCode.amount))),new Uint8Array([27,33,0]));
+    chunks.push(devEnc(rcptCenter('CODE '+o.cashbackCode.code)));
+    chunks.push(devEnc(rcptCenter(o.cashbackCode.status==='used'?'(USED)':'Valid 30 days. Present on your next visit.')));
+    chunks.push(new Uint8Array([27,97,0]));
+  }
+  if(o.notes)chunks.push(devEnc(rcptWrap('Note: '+o.notes,RCPT_COLS).join('\n')+'\n'));
+  chunks.push(new Uint8Array([27,97,1]));
+  if(sh.footer)chunks.push(devEnc(rcptCenter(sh.footer)));
+  chunks.push(devEnc(rcptCenter(sh.thanks||'Thank you!')),new Uint8Array([27,97,0]),enc('\n\n\n'),new Uint8Array([29,86,66,0]));
+  return concatBytes(chunks);
 }
 function kitchenBytes(o){
-  var parts=[new Uint8Array([27,64]),devEnc('KITCHEN TICKET\n'+state.shop.name+'\n'+orderNo(o)+' \u00b7 '+orderChannel(o).label+'\n'+new Date(o.ts).toLocaleTimeString('en-PH')+'\n'+(o.mode||'')+(o.table?' / Table '+o.table:'')+'\n------------------------------\n')];
-  (o.items||[]).forEach(function(i){parts.push(devEnc(num(i.qty)+' x '+i.name+(i.variant?' ('+i.variant+')':'')+'\n'+(i.note?'   '+i.note+'\n':'')))});
-  if(o.notes)parts.push(devEnc('NOTE: '+o.notes+'\n'));
-  parts.push(enc('\n\n\n'));parts.push(new Uint8Array([29,86,66,0]));
-  return concatBytes(parts);
+  var sh=state.shop||{};
+  var chunks=[new Uint8Array([27,64,27,97,1,27,33,24]),devEnc(rcptCenter('KITCHEN TICKET')),new Uint8Array([27,33,0]),devEnc(rcptCenter(sh.name||'')),new Uint8Array([27,97,0]),devEnc(rcptSep())];
+  var d=new Date(o.ts||Date.now());
+  var meta=[];
+  meta=meta.concat(rcptRow(orderNo(o),d.toLocaleTimeString('en-PH',{hour:'2-digit',minute:'2-digit'})));
+  var mode=(o.mode||'')+(o.table?' / Table '+o.table:'');
+  if(mode||o.priority)meta=meta.concat(rcptRow(mode,o.priority?'PRIORITY':''));
+  chunks.push(devEnc(meta.join('\n')+'\n'),devEnc(rcptSep()));
+  var itemRows=[];
+  (o.items||[]).forEach(function(i){
+    itemRows=itemRows.concat(rcptWrap(num(i.qty)+' x '+asc(i.name||'')+(i.variant?' ('+i.variant+')':''),RCPT_COLS));
+    if(i.note)itemRows=itemRows.concat(rcptWrap('NOTE: '+i.note,RCPT_COLS-2,'  '));
+  });
+  if(itemRows.length)chunks.push(devEnc(itemRows.join('\n')+'\n'));
+  if(o.notes)chunks.push(devEnc(rcptWrap('NOTE: '+o.notes,RCPT_COLS).join('\n')+'\n'));
+  chunks.push(enc('\n\n\n'),new Uint8Array([29,86,66,0]));
+  return concatBytes(chunks);
 }
 function nativePlugin(){
   var cap=window.Capacitor;
@@ -3420,9 +3512,15 @@ async function connectNativePrinter(){
 on('btConnect','click',connectBt);
 on('nativeBtConnect','click',connectNativePrinter);
 on('serialConnect','click',connectSerial);
-on('testPrint','click',function(){
+on('testPrint','click',async function(){
   if(!window.__kapetidNativePrinterConnected&&!btChar&&!serialWriter){toast('Connect a printer first');return}
-  deviceWrite(concatBytes([new Uint8Array([27,64]),devEnc('KAPEtid\nTEST PRINT\n----------------\n1234567890\n\n\n'),new Uint8Array([29,86,66,0])])).then(function(){toast('Test printed')}).catch(function(e){toast('Print failed: '+e.message)});
+  try{
+    await ensureReceiptLogo();
+    var logo=receiptLogo.bytes,chunks=[new Uint8Array([27,64])];
+    if(logo)chunks.push(logo,new Uint8Array([10,10]));
+    chunks.push(new Uint8Array([27,97,1,27,33,24]),devEnc(rcptCenter(state.shop.name||'KAPEtid')),new Uint8Array([10,27,33,0]),devEnc(rcptCenter('TEST PRINT')),new Uint8Array([27,97,0]),devEnc(rcptSep()),devEnc('1234567890\n12345678901234567890123456789012\n\n\n'),new Uint8Array([29,86,66,0]));
+    await deviceWrite(concatBytes(chunks));toast('Test printed');
+  }catch(e){toast('Print failed: '+((e&&e.message)||e))}
 });
 on('openDrawerBtn','click',openDrawer);
 on('printReceiptBtn','click',function(){printReceiptDevice(lastReceipt)});
