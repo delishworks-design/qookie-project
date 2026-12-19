@@ -643,10 +643,12 @@ function anConvertQty(q,from,to){
 }
 function anUnitCost(ing){ var q=anNum(ing&&ing.purchaseQty); return q>0? anNum(ing.purchasePrice)/q : 0; }
 function anIngCost(snapshot,ingId,qty,unit){ var ing=(snapshot.ingredients||{})[ingId]; if(!ing) return 0; return anConvertQty(anNum(qty),unit,ing.purchaseUnit) * anUnitCost(ing); }
+function anIsPackagingIng(ingId,ing){ ing=ing||{}; return !!(ing.packaging || ingId==='cup_coffee' || ingId==='cup_milktea'); }
 function anRecipeVariantCost(snapshot,recipe,variantKey){
   var v=(recipe.variants||{})[variantKey] || (recipe.variants||{}).default || Object.values(recipe.variants||{})[0] || {items:[],packaging:0,price:0};
-  var ingredientCost=0; var items=(v.items||[]).map(function(it){ var c=anIngCost(snapshot,it.ing,it.qty,it.unit); ingredientCost+=c; return {ing:it.ing,name:(snapshot.ingredients[it.ing]||{}).name||it.ing,qty:anNum(it.qty),unit:it.unit||'',cost:c}; });
-  var packaging=anNum(v.packaging); return {variant:variantKey,price:anNum(v.price),items:items,ingredientCost:ingredientCost,packaging:packaging,total:ingredientCost+packaging};
+  var ingredientCost=0; var packaging=anNum(v.packaging);
+  var items=(v.items||[]).map(function(it){ var ing=(snapshot.ingredients||{})[it.ing]||{}; var c=anIngCost(snapshot,it.ing,it.qty,it.unit); var isPkg=anIsPackagingIng(it.ing,ing); if(isPkg) packaging+=c; else ingredientCost+=c; return {ing:it.ing,name:ing.name||it.ing,qty:anNum(it.qty),unit:it.unit||'',cost:c,isPackaging:isPkg}; });
+  return {variant:variantKey,price:anNum(v.price),items:items,ingredientCost:ingredientCost,packaging:packaging,total:ingredientCost+packaging};
 }
 function anResolveVariant(recipe,item){
   var v=String(item.variant||item.size||'').toLowerCase();
@@ -847,7 +849,7 @@ function anViewRecipes(a){
     +'<div class="an-note">Naka-preload ang KAPEtid prices; i-edit sa aktwal na binili. Ang notes box ay 2 lines na para madaling basahin ang serving size/notes.</div>'
     +'<div class="scroll-x"><table class="an-table"><thead><tr><th>Ingredient</th><th class="num">Presyo (₱)</th><th class="num">Qty</th><th>Unit</th><th class="num">Cost / Unit</th><th>Notes</th></tr></thead><tbody>'+ingRows+'</tbody></table></div>'
     +'<div class="an-actions"><button class="an-btn" type="button" data-anact="add-ing">Add Ingredient</button><button class="an-btn primary" type="button" data-anact="save-ingredients">Save Ingredient Costs</button></div></div>'
-    +'<div class="an-card"><h2><i>☕</i> Recipe &amp; Packaging Costing</h2><p class="sub">Kumpleto na ang <b>lahat ng drinks sa menu</b>. I-tap ang drink para buksan at i-edit ang recipe/quantities. <b>Kita / cup = Presyo − Kabuuang puhunan (ingredients + packaging)</b>. Naka-save ang open/close state kaya hindi na sumasara habang nag-e-edit.</p>'
+    +'<div class="an-card"><h2><i>☕</i> Recipe &amp; Packaging Costing</h2><p class="sub">Kumpleto na ang <b>lahat ng drinks sa menu</b>. I-tap ang drink para buksan at i-edit ang recipe/quantities. <b>Kita / cup = Presyo − Kabuuang puhunan (ingredients + packaging)</b>. Kasama na sa Packaging ang cup/container (cup_coffee / cup_milktea) at extra packaging. Naka-save ang open/close state kaya hindi na sumasara habang nag-e-edit.</p>'
     +'<div class="an-note">Ang bawat drink ay may <b>Presyo</b>, <b>Puhunan</b>, at <b>Kita</b> agad sa summary — kahit naka-collapse. Kung <b>walang presyo</b> o <b>lugi</b>, kulay pula ito. I-edit ang quantities sa aktwal na recipe ninyo.</div>'
     +'<div class="an-row"><div class="an-field"><span>Ice sack weight (grams)</span><input id="anIceSackG" type="number" step="1" value="'+anEsc(cfg.settings.iceSackGrams||0)+'"></div><div class="an-field"><span>Ice per serving (grams)</span><input id="anIceServeG" type="number" step="1" value="'+anEsc(cfg.settings.iceServingGrams||0)+'"></div><div class="an-field" style="flex:0"><span>&nbsp;</span><button class="an-btn" type="button" data-anact="save-ice">Save Ice Config</button></div></div>'
     +cards
@@ -870,7 +872,7 @@ function anRecipeBody(cfg,snap,pid){
 function anVariantEditor(cfg,snap,pid,vk){
   var r=cfg.recipes[pid]; var v=r.variants[vk]||{items:[],packaging:0,price:0}; var calc=anRecipeVariantCost(snap,r,vk);
   var rows=(v.items||[]).map(function(it,idx){ var c=anIngCost(snap.ingredients,it.ing,it.qty,it.unit); return '<tr>'
-    +'<td><select data-vitem="'+anEsc(pid)+'|'+anEsc(vk)+'|'+idx+'" data-k="ing">'+Object.keys(cfg.ingredients).map(function(id){return '<option value="'+anEsc(id)+'"'+(it.ing===id?' selected':'')+'>'+anEsc(cfg.ingredients[id].name||id)+'</option>';}).join('')+'</select></td>'
+    +'<td><select data-vitem="'+anEsc(pid)+'|'+anEsc(vk)+'|'+idx+'" data-k="ing">'+Object.keys(cfg.ingredients).map(function(id){var isPkg=anIsPackagingIng(id,cfg.ingredients[id]); return '<option value="'+anEsc(id)+'"'+(it.ing===id?' selected':'')+'>'+anEsc((cfg.ingredients[id].name||id)+(isPkg?' (packaging)':''))+'</option>';}).join('')+'</select></td>'
     +'<td class="num"><input data-vitem="'+anEsc(pid)+'|'+anEsc(vk)+'|'+idx+'" data-k="qty" type="number" step="0.01" value="'+anEsc(it.qty)+'"></td>'
     +'<td><select data-vitem="'+anEsc(pid)+'|'+anEsc(vk)+'|'+idx+'" data-k="unit">'+['g','kg','ml','l','pcs'].map(function(u){return '<option value="'+u+'"'+(it.unit===u?' selected':'')+'>'+u+'</option>';}).join('')+'</select></td>'
     +'<td class="num">'+anMoney(c)+'</td>'
@@ -878,10 +880,10 @@ function anVariantEditor(cfg,snap,pid,vk){
   var margin=calc.price?((calc.price-calc.total)/calc.price*100):0;
   var profit=calc.price-calc.total;
   var warn = calc.price<=0 ? '<div class="an-note" style="border-color:#E6C7C7;background:#FBEAEF;color:var(--danger)">Walang presyo kaya walang kita — i-set ang <b>Presyo / cup</b> sa itaas.</div>' : '';
-  return '<div class="an-card" style="padding:12px;margin:10px 0"><div class="an-row"><div class="an-field"><span>Variant (hot/iced)</span><input data-vset="'+anEsc(pid)+'|'+anEsc(vk)+'" data-k="label" value="'+anEsc(vk)+'"></div><div class="an-field"><span>Presyo / cup (₱)</span><input data-vset="'+anEsc(pid)+'|'+anEsc(vk)+'" data-k="price" type="number" step="0.01" inputmode="decimal" value="'+anEsc(v.price)+'"></div><div class="an-field"><span>Packaging / cup (₱)</span><input data-vset="'+anEsc(pid)+'|'+anEsc(vk)+'" data-k="packaging" type="number" step="0.01" inputmode="decimal" value="'+anEsc(v.packaging)+'"></div></div>'
+  return '<div class="an-card" style="padding:12px;margin:10px 0"><div class="an-row"><div class="an-field"><span>Variant (hot/iced)</span><input data-vset="'+anEsc(pid)+'|'+anEsc(vk)+'" data-k="label" value="'+anEsc(vk)+'"></div><div class="an-field"><span>Presyo / cup (₱)</span><input data-vset="'+anEsc(pid)+'|'+anEsc(vk)+'" data-k="price" type="number" step="0.01" inputmode="decimal" value="'+anEsc(v.price)+'"></div><div class="an-field"><span>Extra packaging / cup (₱)</span><input data-vset="'+anEsc(pid)+'|'+anEsc(vk)+'" data-k="packaging" type="number" step="0.01" inputmode="decimal" value="'+anEsc(v.packaging)+'"></div></div>'
     +'<div class="scroll-x"><table class="an-table"><thead><tr><th>Ingredient</th><th class="num">Qty</th><th>Unit</th><th class="num">Cost</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="muted">No ingredients. Add one.</td></tr>')+'</tbody></table></div>'
     +'<div class="an-actions"><button class="an-btn sm" type="button" data-anact="add-item" data-pid="'+anEsc(pid)+'" data-vk="'+anEsc(vk)+'">Add Ingredient</button></div>'
-    +anMetric('Presyo / cup',anMoney(calc.price))+anMetric('Puhunan sa ingredients',anMoney(calc.ingredientCost))+anMetric('Extra packaging',anMoney(calc.packaging))+anMetric('Kabuuang puhunan / cup',anMoney(calc.total))+anMetric('Kita / cup',anMoney(profit))+anMetric('Margin',margin.toFixed(1)+'%')+warn+'</div>';
+    +anMetric('Presyo / cup',anMoney(calc.price))+anMetric('Puhunan sa ingredients',anMoney(calc.ingredientCost))+anMetric('Packaging (cup + extra)',anMoney(calc.packaging))+anMetric('Kabuuang puhunan / cup',anMoney(calc.total))+anMetric('Kita / cup',anMoney(profit))+anMetric('Margin',margin.toFixed(1)+'%')+warn+'</div>';
 }
 function anViewExpenses(a){
   var cfg=anCfg; var me=anMonthlyExpenses(cfg, anCurrentRange().start);
