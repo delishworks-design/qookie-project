@@ -357,33 +357,67 @@ async function sbToken(){
 async function sbGetConfig(){
   var at=await sbToken();
   var r=await fetch(SB_URL+'/rest/v1/kapetid_analytics_config?select=doc,updated_at&user_id=eq.'+SB_QKU,{headers:{apikey:SB_KEY,Authorization:'Bearer '+at}});
-  if(!r.ok) throw new Error('config read '+r.status);
-  var a=await r.json(); return a[0]||null;
+  if(r.ok){ var a=await r.json(); return a[0]||null; }
+  // fallback: store inside bloom_data.doc.analytics (works without new table)
+  return await sbBloomGetConfig(at);
 }
 async function sbSaveConfig(doc){
   var at=await sbToken();
   var body={user_id:SB_QKU,doc:doc,updated_at:new Date().toISOString()};
   var r=await fetch(SB_URL+'/rest/v1/kapetid_analytics_config?on_conflict=user_id',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+at,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify(body)});
-  if(!r.ok){ // fallback patch
-    var r2=await fetch(SB_URL+'/rest/v1/kapetid_analytics_config?user_id=eq.'+SB_QKU,{method:'PATCH',headers:{apikey:SB_KEY,Authorization:'Bearer '+at,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({doc:doc,updated_at:new Date().toISOString()})});
-    if(!r2.ok) throw new Error('config save '+r2.status);
-    return (await r2.json())[0]||null;
-  }
-  return (await r.json())[0]||null;
+  if(r.ok) return (await r.json())[0]||null;
+  // fallback: bloom_data.doc.analytics
+  return await sbBloomSaveConfig(at,doc);
 }
 async function sbSaveSnapshot(snapshot,reason){
   try{
     var at=await sbToken();
-    await fetch(SB_URL+'/rest/v1/kapetid_cost_snapshots',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+at,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({user_id:SB_QKU,snapshot:snapshot,reason:reason||'update'})});
+    var r=await fetch(SB_URL+'/rest/v1/kapetid_cost_snapshots',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+at,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({user_id:SB_QKU,snapshot:snapshot,reason:reason||'update'})});
+    if(r.ok) return;
+    await sbBloomAppendSnapshot(at,snapshot,reason);
   }catch(e){ console.warn('snapshot save failed',e); }
 }
 async function sbLoadSnapshots(limit){
   try{
     var at=await sbToken();
     var r=await fetch(SB_URL+'/rest/v1/kapetid_cost_snapshots?select=id,snapshot,reason,created_at&user_id=eq.'+SB_QKU+'&order=created_at.desc&limit='+(limit||120),{headers:{apikey:SB_KEY,Authorization:'Bearer '+at}});
-    if(!r.ok) return [];
-    var a=await r.json(); return (a||[]).reverse().map(function(x){return Object.assign({},x.snapshot||{},{id:x.id,at:x.created_at,reason:x.reason});});
+    if(r.ok){ var a=await r.json(); return (a||[]).reverse().map(function(x){return Object.assign({},x.snapshot||{},{id:x.id,at:x.created_at,reason:x.reason});}); }
+    return await sbBloomLoadSnapshots(at,limit);
   }catch(e){ return []; }
+}
+async function sbBloomRow(at){
+  var r=await fetch(SB_URL+'/rest/v1/bloom_data?select=doc,rev&user_id=eq.'+SB_QKU,{headers:{apikey:SB_KEY,Authorization:'Bearer '+at}});
+  if(!r.ok) throw new Error('bloom read '+r.status);
+  var a=await r.json(); var row=a[0]||{doc:{},rev:0}; return {doc:row.doc||{},rev:Number(row.rev)||0};
+}
+async function sbBloomPatch(at,row,doc){
+  var r=await fetch(SB_URL+'/rest/v1/bloom_data?user_id=eq.'+SB_QKU+'&rev=eq.'+row.rev,{method:'PATCH',headers:{apikey:SB_KEY,Authorization:'Bearer '+at,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify({doc:doc,rev:row.rev+1})});
+  if(!r.ok) throw new Error('bloom patch '+r.status);
+  var a=await r.json(); if(!a.length) throw new Error('bloom conflict'); return a[0];
+}
+async function sbBloomGetConfig(at){
+  var row=await sbBloomRow(at); var a=(row.doc||{}).analytics||null;
+  if(!a) return null; return {doc:a.config||a, updated_at:a.updatedAt||((a.config||a).updatedAt?new Date((a.config||a).updatedAt).toISOString():null)};
+}
+async function sbBloomSaveConfig(at,doc){
+  for(var i=0;i<3;i++){
+    var row=await sbBloomRow(at); var nd=Object.assign({},row.doc||{});
+    var prev=nd.analytics||{}; nd.analytics=Object.assign({},prev,{config:doc,updatedAt:new Date().toISOString()});
+    try{ return await sbBloomPatch(at,row,nd); }catch(e){ if(i===2) throw e; }
+  }
+}
+async function sbBloomAppendSnapshot(at,snapshot,reason){
+  for(var i=0;i<3;i++){
+    var row=await sbBloomRow(at); var nd=Object.assign({},row.doc||{});
+    var prev=nd.analytics||{}; var snaps=Array.isArray(prev.snapshots)?prev.snapshots.slice():[];
+    snaps.push(Object.assign({},snapshot,{reason:reason||'update'})); if(snaps.length>120) snaps=snaps.slice(-120);
+    nd.analytics=Object.assign({},prev,{snapshots:snaps});
+    try{ return await sbBloomPatch(at,row,nd); }catch(e){ if(i===2) throw e; }
+  }
+}
+async function sbBloomLoadSnapshots(at,limit){
+  var row=await sbBloomRow(at); var snaps=(((row.doc||{}).analytics)||{}).snapshots||[];
+  return (snaps||[]).slice(-(limit||120));
 }
 
 var AN_KEY='qookie.owner.analytics.v1';
