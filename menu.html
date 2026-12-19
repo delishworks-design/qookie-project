@@ -370,7 +370,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-18-1736';window.__BUILD=BUILD;
+  var BUILD='v2026-12-19-1653';window.__BUILD=BUILD;
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD}
   /* Customer side: silent auto-refresh only, no update banner */
   function check(){
@@ -903,7 +903,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   var detailId=null,detailVariant=null,detailQty=1,bundleSel=[],detailUnavailable=false;
   var BUNDLE={'barkada-starter':{slots:2,kind:'milktea',label:'Milk Tea'},'coffee-tambay':{slots:2,kind:'coffee',label:'Iced Coffee'},'barkada-of-four':{slots:4,kind:'milktea',label:'Milk Tea'}};
   var COFFEE_FLAVORS=['spanish-latte','cappuccino','caramel-macchiato'];
-  var myUids=[],knownOrders=[],statusMap={},currentOrder=null,readyAck=[],preparingAck=[];
+  var myUids=[],knownOrders=[],statusMap={},currentOrder=null,readyAck=[],preparingAck=[],stMeta={};
   var pollBusy=false,sending=false,pollingStarted=false,toastTimer=null,submit=null;
 
   function loadReady(){readyAck=[];try{localStorage.removeItem(READY_KEY)}catch(e){}}
@@ -1715,6 +1715,8 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       ro.forEach(function(o){
         var uid=String(o.uid||'');
         if(myUids.indexOf(uid)===-1)return;
+        var m=stMeta[uid];
+        if(m&&m.status&&new Date(m.statusAt||0).getTime()>=new Date(o.statusAt||o.ts||0).getTime()){o.status=m.status;o.statusAt=m.statusAt}
         var status=o.status||'pending';
         if(!Object.prototype.hasOwnProperty.call(statusMap,uid))statusMap[uid]=status;
         else statusMap[uid]=status;
@@ -1741,7 +1743,9 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
         if(currentOrder&&String(currentOrder.uid)===uid)o=currentOrder;
         for(var i=0;i<knownOrders.length;i++){if(String(knownOrders[i].uid)===uid){o=knownOrders[i];break}}
         if(!o)return;
-        if(o.status!==s.status){
+        stMeta[uid]={status:s.status,statusAt:s.statusAt||o.statusAt||''};
+        var sAt=new Date(s.statusAt||0).getTime(),oAt=new Date(o.statusAt||o.ts||0).getTime();
+        if(o.status!==s.status&&(o.status==='pending'||!o.statusAt||sAt>=oAt)){
           o.status=s.status;o.statusAt=s.statusAt||o.statusAt;
           if(currentOrder&&String(currentOrder.uid)===uid){currentOrder=o;saveMy();if(!$('ticket').hidden)renderTicket()}
         }

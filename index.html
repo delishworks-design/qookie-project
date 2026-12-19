@@ -597,7 +597,7 @@
 </style>
 <script>
 (function(){
-  var BUILD='v2026-12-18-1736';window.__BUILD=BUILD;
+  var BUILD='v2026-12-19-1653';window.__BUILD=BUILD;
   function toast(msg,ms){try{var t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(function(){t.hidden=true},ms||2100)}catch(e){}}
   function stamp(){var el=document.getElementById('buildTag');if(el)el.textContent=BUILD;var mb=document.getElementById('moreBuild');if(mb)mb.textContent=BUILD}
   var updatePrompted=false;
@@ -1710,6 +1710,7 @@ function applyRemote(remote,render){
   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
   if(render)renderAll();
   applySessionAuth();
+  try{autoCompleteStaleOrders()}catch(e){}
 }
 function scheduleSync(){if(!syncToken)return;clearTimeout(syncTimer);if(!navigator.onLine){setSyncStatus('Offline · using cached data',true);return}setSyncStatus('Waiting to sync…');syncTimer=setTimeout(doSync,400)}
 async function doSync(){
@@ -2192,6 +2193,43 @@ function setOrderStatus(o,st){
   sbBroadcast('status',{uid:o.uid,status:st,statusAt:o.statusAt,order:o});
   sbUpsertOrder(o).catch(function(){return sbSetStatus(o.uid,o.statusAt,st)});
   audit('status '+st,o.uid);renderOrders();toast(orderNo(o)+' → '+st);
+}
+var AUTO_DONE_MINUTES=120;
+function autoDoneEligible(o){
+  if(!o)return false;
+  if(o.source==='counter')return true;
+  return !!(o.paidAt||o.paymentStatus==='paid'||o.payment||(Array.isArray(o.payments)&&o.payments.length));
+}
+function isOverduePreparing(o,now){
+  if(!o||!o.uid)return false;
+  var st=String(o.status||'').toLowerCase();
+  if(!st)st=o.source==='counter'?'preparing':'done';
+  if(st!=='preparing')return false;
+  if(!autoDoneEligible(o))return false;
+  var at=new Date(o.statusAt||o.ts||0).getTime();
+  return at>0&&(now-at)>=AUTO_DONE_MINUTES*60000;
+}
+function autoCompleteStaleOrders(opts){
+  opts=opts||{};
+  if(autoCompleteStaleOrders.busy)return 0;
+  var now=Date.now(),list=[];
+  (state.orders||[]).forEach(function(o){if(isOverduePreparing(o,now))list.push(o)});
+  if(!list.length)return 0;
+  autoCompleteStaleOrders.busy=true;
+  try{
+    list.forEach(function(o){
+      o.status='done';o.statusAt=new Date(now).toISOString();
+      try{audit('auto done',orderNo(o)+' overdue')}catch(e){}
+    });
+    save();
+    list.forEach(function(o){
+      try{sbBroadcast('status',{uid:o.uid,status:'done',statusAt:o.statusAt,order:o})}catch(e){}
+      try{sbUpsertOrder(o).catch(function(){return sbSetStatus(o.uid,o.statusAt,'done')})}catch(e){}
+    });
+    try{if(authed&&$('app')&&!$('app').hidden)renderAll()}catch(e){}
+    if(opts.toast){try{toast(list.length+' overdue order'+(list.length===1?'':'s')+' auto-completed')}catch(e){}}
+  }finally{autoCompleteStaleOrders.busy=false}
+  return list.length;
 }
 function applyRemoteStatus(p,silent){
   if(!p||!p.uid||!p.status)return;
@@ -3109,6 +3147,7 @@ async function loadCloudPat(){
 }
 function afterAuth(){
   rtConnect(rtOnOrder);pollQueuedOrders();sbHeartbeat();
+  try{autoCompleteStaleOrders({toast:true})}catch(e){}
   loadCloudPat().then(function(){pullSync(false)});
 }
 function doLogin(){
@@ -3659,6 +3698,7 @@ if(authed){
 }else{setSyncStatus('Sign in to sync');if(syncToken)pullSync(false)}
 setInterval(function(){if(syncBusy)return;if(syncToken)pullSync(false);else if(authed)loadCloudPat().then(function(t){if(t)pullSync(false);else pullPublic(false)})},5000);
 setInterval(pollQueuedOrders,3000);
+setInterval(function(){if(authed)autoCompleteStaleOrders()},60000);
 setInterval(function(){if(authed)sbHeartbeat()},30000);
 
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}

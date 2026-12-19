@@ -222,7 +222,7 @@
 <script>
 (function(){
 'use strict';
-var BUILD='v2026-12-18-1736';var updatePrompted=false;
+var BUILD='v2026-12-19-1653';var updatePrompted=false;
 function showUpdateBanner(build){if(updatePrompted)return;updatePrompted=true;var bar=document.createElement('div');bar.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#2A1B12;color:#fff;padding:12px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25);font:14px/1.4 system-ui';bar.innerHTML='<span style="flex:1">New update <b>'+build+'</b></span><button id="uNow" style="border:0;background:#B7792A;color:#fff;padding:8px 12px;border-radius:8px;font-weight:700">Update</button>';document.body.appendChild(bar);bar.querySelector('#uNow').onclick=function(){var u=new URL(location.href);u.searchParams.set('v',build);location.replace(u.toString())};}
 function checkUpdate(){fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.build&&j.build!==BUILD)showUpdateBanner(j.build)}).catch(function(){})}
 setTimeout(checkUpdate,5000);setInterval(checkUpdate,60000);
@@ -701,7 +701,44 @@ async function sbSetStatus(uid,st){
   try{await fetch('https://vggaswbjsmyvfheofnnj.supabase.co/realtime/v1/api/broadcast',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({messages:[{topic:'qookie-orders',event:'status',payload:{uid:uid,status:st,statusAt:ss[uid].statusAt}}]})})}catch(e){}
   statuses=ss;
 }
-function statusOf(o){var s=statuses[String(o.uid)];return s?s.status:(o.status||'pending')}
+function statusOf(o){
+  var base=(o&&o.status)||'pending',s=statuses[String(o&&o.uid)];
+  if(s&&s.status){
+    var sAt=new Date(s.statusAt||0).getTime(),oAt=new Date((o&&(o.statusAt||o.ts))||0).getTime();
+    if(sAt>=oAt)return s.status;
+  }
+  return base;
+}
+var AUTO_DONE_MINUTES=120,autoDoneBusy=false;
+function autoDoneEligible(o){
+  if(!o)return false;
+  if(o.source==='counter')return true;
+  return !!(o.paidAt||o.paymentStatus==='paid'||o.payment||(Array.isArray(o.payments)&&o.payments.length));
+}
+function autoDoneStale(){
+  var now=Date.now(),list=[];
+  orders.forEach(function(o){
+    if(!o||!o.uid)return;
+    var st=statusOf(o);if(st==='ready')st='done';
+    if(st==='pending'&&autoDoneEligible(o))st='preparing';
+    if(st!=='preparing'||!autoDoneEligible(o))return;
+    var at=new Date(o.statusAt||o.ts||0).getTime();
+    if(at>0&&now-at>=AUTO_DONE_MINUTES*60000)list.push(o);
+  });
+  if(!list.length)return;
+  var iso=new Date().toISOString();
+  list.forEach(function(o){statuses[String(o.uid)]={status:'done',statusAt:iso}});
+  if(autoDoneBusy)return;
+  autoDoneBusy=true;
+  (async function(){
+    for(var i=0;i<list.length;i++){
+      try{await sbSetStatus(list[i].uid,'done')}catch(e){}
+      statuses[String(list[i].uid)]={status:'done',statusAt:iso};
+    }
+    autoDoneBusy=false;
+    render();
+  })();
+}
 function cacheBarista(fresh){try{localStorage.setItem('qookie.barista.cache',JSON.stringify({t:Date.now(),orders:fresh,inventory:inventory,products:cloudProducts}))}catch(e){}}
 function readBaristaCache(){try{return JSON.parse(localStorage.getItem('qookie.barista.cache')||'null')}catch(e){return null}}
 function load(){
@@ -749,6 +786,7 @@ function findRecipe(name){
   return null;
 }
 function render(){
+  autoDoneStale();
   var groups={preparing:[]};
   orders.forEach(function(o){
     var st=statusOf(o);
