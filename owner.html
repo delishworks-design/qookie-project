@@ -120,10 +120,27 @@
   .an-kpi.primary{background:linear-gradient(135deg,#C98E52,#A96F38);color:#FFFDF9;border-color:transparent}
   .an-kpi.primary span,.an-kpi.primary small{color:#FBEBDD}
   .an-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  .an-card{border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:20px;margin-bottom:16px;box-shadow:0 6px 22px rgba(42,27,18,.05)}
-  .an-card h2{font-size:20px;margin:0 0 6px;letter-spacing:-.03em;display:flex;align-items:center;gap:8px}
+  .an-card{border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(42,27,18,.04)}
+  .an-card h2{font-size:16px;font-weight:800;margin:0 0 14px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;color:var(--ink)}
   .an-card h2 i{font-style:normal;color:var(--accent)}
-  .an-card .sub{font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.45}
+  .an-empty{padding:22px 8px;text-align:center;font-size:12px;color:var(--muted)}
+  .an-svg{display:block;width:100%;height:auto;font-family:inherit}
+  .an-donut-grid{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px}
+  .an-donut-box{flex:0 0 150px;max-width:170px;width:150px}
+  .an-legend{flex:1 1 150px;min-width:140px;display:flex;flex-direction:column;gap:7px}
+  .an-legend-row{display:flex;align-items:center;gap:8px;font-size:12px}
+  .an-legend-row i{width:9px;height:9px;border-radius:50%;flex:none}
+  .an-legend-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+  .an-legend-row b{font-variant-numeric:tabular-nums;font-size:12px;white-space:nowrap}
+  .an-hbar{display:flex;flex-direction:column;gap:11px}
+  .an-hbar-row .top{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-bottom:4px}
+  .an-hbar-row .top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .an-hbar-row .top b{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .an-hbar-track{height:8px;background:#EFE5D8;border-radius:999px;overflow:hidden}
+  .an-hbar-track i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+  .an-goal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:4px}
+  .an-goal-grid .an-card{margin-bottom:0}
+  .an-ring-wrap{display:flex;justify-content:center}
   .an-note{font-size:12px;color:var(--muted);line-height:1.5;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
   .an-table{width:100%;border-collapse:collapse;font-size:12px}
   .an-table th,.an-table td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
@@ -157,8 +174,11 @@
   .an-progress.good i{background:linear-gradient(90deg,#6E9460,#5A7A4A)}
   .an-badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:700;background:var(--bg);color:var(--muted)}
   .scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .an-kpi{padding:14px 16px;border-radius:14px;box-shadow:0 1px 2px rgba(42,27,18,.04)}
+  .an-kpi span{font-size:10px;letter-spacing:.08em}
+  .an-kpi b{font-size:24px}
   @media(max-width:860px){.an-kpis{grid-template-columns:1fr 1fr}.an-grid{grid-template-columns:1fr}}
-  @media(max-width:560px){.an-kpis{grid-template-columns:1fr 1fr}.an-kpi b{font-size:22px}}
+  @media(max-width:560px){.an-kpis{grid-template-columns:1fr 1fr;gap:10px}.an-kpi{padding:12px}.an-kpi b{font-size:20px}.an-goal-grid{gap:10px}}
 
   .rings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
   .ring{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 6px 22px rgba(42,27,18,.05);min-width:0}
@@ -221,30 +241,29 @@
     </div>
     <div id="analyticsView" hidden>
       <div class="head"><div><span class="eyebrow">Owner only</span><h1>Business Analytics</h1></div><div class="head-meta"><span class="pill" id="anRangeLabel">This Month</span><span class="updated" id="anAsOf">Loading…</span></div></div>
-      <div class="an-note" style="margin:0 0 12px"><b>Madaling gabay:</b> Dito mo makikita kung magkano ang benta, gastos, at tubo. Piliin lang ang dates sa itaas. <b>Tip:</b> i-set muna ang <b>Gastos</b> at <b>Presyo ng Bilihin</b> para mas tumpak ang tubo.</div>
       <div class="an-tabs" id="anTabs">
-        <button class="an-tab on" type="button" data-an="overview">Buod</button>
-        <button class="an-tab" type="button" data-an="performance">Benta</button>
-        <button class="an-tab" type="button" data-an="profit">Tubo ng Produkto</button>
-        <button class="an-tab" type="button" data-an="expenses">Gastos</button>
+        <button class="an-tab on" type="button" data-an="overview">Overview</button>
+        <button class="an-tab" type="button" data-an="performance">Sales</button>
+        <button class="an-tab" type="button" data-an="profit">Profitability</button>
+        <button class="an-tab" type="button" data-an="expenses">Expenses</button>
         <button class="an-tab" type="button" data-an="breakeven">Break-even</button>
-        <button class="an-tab" type="button" data-an="recipes">Presyo ng Bilihin</button>
+        <button class="an-tab" type="button" data-an="recipes">Costing</button>
         <button class="an-tab" type="button" data-an="targets">Targets</button>
       </div>
       <div class="calbar an-filterbar">
-        <label class="datepick"><span>Piliin ang panahon</span>
+        <label class="datepick"><span>Period</span>
           <select id="anRange" style="border:0;background:transparent;font-size:15px;font-weight:700;width:100%;min-height:28px;outline:none;color:var(--ink)">
-            <option value="today">Ngayon</option>
-            <option value="yesterday">Kahapon</option>
-            <option value="week">Ngayong Linggo</option>
-            <option value="month" selected>Ngayong Buwan</option>
-            <option value="lastmonth">Nakaraang Buwan</option>
-            <option value="custom">Custom na petsa</option>
+            <option value="today">Today</option>
+            <option value="yesterday">Yesterday</option>
+            <option value="week">This Week</option>
+            <option value="month" selected>This Month</option>
+            <option value="lastmonth">Last Month</option>
+            <option value="custom">Custom Range</option>
           </select>
         </label>
-        <label class="datepick"><span>Mula</span><input id="anFrom" type="date"></label>
-        <label class="datepick"><span>Hanggang</span><input id="anTo" type="date"></label>
-        <button class="todaybtn" id="anApply" type="button">I-apply</button>
+        <label class="datepick"><span>From</span><input id="anFrom" type="date"></label>
+        <label class="datepick"><span>To</span><input id="anTo" type="date"></label>
+        <button class="todaybtn" id="anApply" type="button">Apply</button>
       </div>
       <div id="anBody"><p class="muted">Loading analytics…</p></div>
     </div>
@@ -567,12 +586,12 @@ var anState={tab:'overview',range:'month',from:'',to:'',syncing:false,lastSync:'
 function anSaveLocal(){ anCfg.updatedAt=Date.now(); try{localStorage.setItem(AN_KEY,JSON.stringify(anCfg))}catch(e){} }
 function anQueueCloudSave(){
   anState.dirty=true;
-  var st=$('anSaveState'); if(st) st.textContent='May pagbabago — sine-save...';
+  var st=$('anSaveState'); if(st) st.textContent='Saving...';
   clearTimeout(anState.saveTimer);
   anState.saveTimer=setTimeout(async function(){
     var ok=await anCloudPush(false);
     anState.dirty=!ok ? true : false;
-    var st2=$('anSaveState'); if(st2) st2.textContent=ok?'Naka-save na (device + cloud).':'Naka-save sa device (cloud sync later).';
+    var st2=$('anSaveState'); if(st2) st2.textContent=ok?'Saved to device and cloud.':'Saved on device — cloud sync pending.';
   }, 1200);
 }
 function anTouch(){ anSaveLocal(); anQueueCloudSave(); }
@@ -617,8 +636,8 @@ async function anCloudPull(force){
       var snaps=await sbLoadSnapshots(120);
       if(snaps.length){ anCfg.costSnapshots=snaps; anSaveLocal(); }
     }
-    anState.lastSync='naka-sync '+new Date().toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'});
-  }catch(e){ console.warn('analytics cloud pull',e); anState.lastSync='offline (saved sa device)'; }
+    anState.lastSync='synced '+new Date().toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'});
+  }catch(e){ console.warn('analytics cloud pull',e); anState.lastSync='offline (saved on device)'; }
   finally{ anState.syncing=false; renderAnalyticsStatus(); if(ownerView==='analytics') renderAnalytics(); }
 }
 async function anCloudPush(pushSnapshot){
@@ -754,8 +773,57 @@ function anSetRange(v){ anState.range=v; var r=anRangeDates(v,anState.from,anSta
 function anCurrentRange(){ var from=$('anFrom').value||ymd(new Date()); var to=$('anTo').value||from; return anRangeDates($('anRange').value||anState.range||'month',from,to); }
 function anFmtRange(r){ return parseYmd(ymd(r.start)).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})+' – '+parseYmd(ymd(r.end)).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}); }
 function anMetric(l,v){ return '<div class="an-metric"><span>'+anEsc(l)+'</span><b>'+anEsc(v)+'</b></div>'; }
-function anDelta(cur,prev){ if(!prev) return '<small>No previous-period data</small>'; var diff=cur-prev; var pct=prev?(diff/Math.abs(prev)*100):0; var up=diff>=0; return '<small style="color:'+(up?'var(--ok)':'var(--danger)')+'">'+(up?'▲ ':'▼ ')+Math.abs(pct).toFixed(1)+'% vs previous ('+anMoney(prev)+')</small>'; }
-function anBars(byDay){ var keys=Object.keys(byDay||{}).sort(); if(!keys.length) return '<p class="muted">No completed sales in this range.</p>'; var max=Math.max.apply(null,keys.map(function(k){return byDay[k]}).concat([1])); return '<div class="an-bars">'+keys.map(function(k){var h=Math.max(2,Math.round((byDay[k]/max)*140)); var d=parseYmd(k); return '<div class="an-barcol"><b>'+anEsc(anMoney(byDay[k]).replace('₱',''))+'</b><i style="height:'+h+'px"></i><small>'+anEsc(d.toLocaleDateString('en-PH',{month:'short',day:'numeric'}))+'</small></div>';}).join('')+'</div>'; }
+function anDelta(cur,prev){ if(!prev) return 'No previous-period data'; var diff=cur-prev; var pct=prev?(diff/Math.abs(prev)*100):0; var up=diff>=0; return '<span style="color:'+(up?'var(--ok)':'var(--danger)')+'">'+(up?'▲ ':'▼ ')+Math.abs(pct).toFixed(1)+'% vs previous</span>'; }
+var AN_COLORS=['#C98E52','#5A7A4A','#3B6E8C','#A33A3A','#8E6C88','#D9B382','#4E8C8A','#B7792A'];
+function anShortMoney(v){ v=anNum(v); var a=Math.abs(v); if(a>=1000000) return '₱'+(v/1000000).toFixed(1).replace(/\.0$/,'')+'M'; if(a>=1000) return '₱'+(v/1000).toFixed(a>=10000?0:1).replace(/\.0$/,'')+'k'; return '₱'+Math.round(v); }
+function anTitleCase(k){ k=String(k==null?'':k).replace(/[_-]+/g,' '); return k.replace(/\b\w/g,function(c){return c.toUpperCase();}); }
+function anCard(title,body){ return '<div class="an-card"><h2>'+anEsc(title)+'</h2>'+body+'</div>'; }
+function anBars(byDay,opts){
+  opts=opts||{};
+  var keys=Object.keys(byDay||{});
+  if(opts.numeric) keys.sort(function(a,b){return Number(a)-Number(b);}); else keys.sort();
+  if(!keys.length) return '<div class="an-empty">No completed sales in this range.</div>';
+  var vals=keys.map(function(k){return anNum(byDay[k]);});
+  var max=Math.max.apply(null,vals.concat([1]));
+  var W=640,H=220,padL=46,padR=10,padT=18,padB=30,plotW=W-padL-padR,plotH=H-padT-padB;
+  var step=plotW/keys.length; var bw=Math.max(5,Math.min(34,step*0.62));
+  var every=Math.ceil(keys.length/8);
+  var grid='';
+  for(var g=0;g<=4;g++){ var gy=padT+plotH-(g/4)*plotH; grid+='<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+gy+'" y2="'+gy+'" stroke="#E8DED1" stroke-width="1"'+(g&&g<4?' stroke-dasharray="3 3"':'')+'/><text x="'+(padL-6)+'" y="'+(gy+3)+'" text-anchor="end" font-size="9" fill="#8A7462">'+anEsc(anShortMoney(max*g/4))+'</text>'; }
+  var bars=keys.map(function(k,i){
+    var v=anNum(byDay[k]); var h=Math.max(1.5,plotH*v/max); var x=padL+step*i+(step-bw)/2; var y=padT+plotH-h;
+    var lab=opts.labelFn?opts.labelFn(k):parseYmd(k).toLocaleDateString('en-PH',{month:'short',day:'numeric'});
+    var txt=(i%every===0)?'<text x="'+(x+bw/2)+'" y="'+(H-10)+'" text-anchor="middle" font-size="9" fill="#8A7462">'+anEsc(lab)+'</text>':'';
+    var val=(keys.length<=12)?'<text x="'+(x+bw/2)+'" y="'+(y-5)+'" text-anchor="middle" font-size="9" font-weight="700" fill="#2A1B12">'+anEsc(anShortMoney(v))+'</text>':'';
+    return '<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="'+Math.min(4,bw/2).toFixed(1)+'" fill="'+(opts.color||'#C98E52')+'" fill-opacity="0.92"><title>'+anEsc(lab+': '+anMoney(v))+'</title></rect>'+txt+val;
+  }).join('');
+  return '<div class="an-chart-wrap"><svg class="an-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Bar chart">'+grid+bars+'</svg></div>';
+}
+function anDonut(rows,opts){
+  opts=opts||{}; var fmt=opts.fmt||anMoney;
+  var list=(rows||[]).filter(function(d){return anNum(d.value)>0;}).slice().sort(function(a,b){return anNum(b.value)-anNum(a.value);});
+  if(!list.length) return '<div class="an-empty">No data for this range.</div>';
+  var max=opts.max||7; var shown=list.slice(0,max);
+  if(list.length>max){ var rest=list.slice(max).reduce(function(sm,d){return sm+anNum(d.value);},0); shown.push({name:'Other',value:rest}); }
+  var total=shown.reduce(function(sm,d){return sm+anNum(d.value);},0);
+  var C=2*Math.PI*62; var off=0;
+  var segs=shown.map(function(d,i){ var v=anNum(d.value); var frac=total?v/total:0; var len=Math.max(0,frac*C); var col=d.color||AN_COLORS[i%AN_COLORS.length]; var el='<circle cx="90" cy="90" r="62" fill="none" stroke="'+col+'" stroke-width="24" stroke-dasharray="'+len.toFixed(2)+' '+(C-len).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 90 90)"><title>'+anEsc(d.name+': '+fmt(v)+' ('+(frac*100).toFixed(1)+'%)')+'</title></circle>'; off+=len; return el; }).join('');
+  var cv=opts.centerValue!=null?opts.centerValue:fmt(total); var cl=opts.centerLabel||'Total';
+  return '<div class="an-donut-grid"><div class="an-donut-box"><svg class="an-svg" viewBox="0 0 180 180" role="img" aria-label="'+anEsc(opts.aria||'Circular chart')+'"><circle cx="90" cy="90" r="62" fill="none" stroke="#EFE5D8" stroke-width="24"/>'+segs+'<text x="90" y="87" text-anchor="middle" font-size="17" font-weight="800" fill="#2A1B12">'+anEsc(cv)+'</text><text x="90" y="103" text-anchor="middle" font-size="9" fill="#8A7462">'+anEsc(cl)+'</text></svg></div><div class="an-legend">'+shown.map(function(d,i){ var v=anNum(d.value); var col=d.color||AN_COLORS[i%AN_COLORS.length]; return '<div class="an-legend-row"><i style="background:'+col+'"></i><span>'+anEsc(d.name)+'</span><b>'+anEsc(fmt(v))+'</b></div>'; }).join('')+'</div></div>';
+}
+function anHBars(rows,opts){
+  opts=opts||{}; var fmt=opts.fmt||anMoney;
+  var list=(rows||[]).filter(function(d){return anNum(d.value)>0;});
+  if(!list.length) return '<div class="an-empty">'+(opts.empty||'No data for this range.')+'</div>';
+  var max=Math.max.apply(null,list.map(function(d){return anNum(d.value);}).concat([1]));
+  return '<div class="an-hbar">'+list.map(function(d,i){ var v=anNum(d.value); var pct=Math.max(2,Math.round(v/max*100)); var col=d.color||AN_COLORS[i%AN_COLORS.length]; return '<div class="an-hbar-row"><div class="top"><span>'+anEsc(d.name)+'</span><b>'+anEsc(fmt(v,d))+'</b></div><div class="an-hbar-track"><i style="width:'+pct+'%;background:'+col+'"></i></div></div>'; }).join('')+'</div>';
+}
+function anRing(pct,opts){
+  opts=opts||{}; pct=Math.max(0,Math.min(100,anNum(pct)));
+  var r=46,C=2*Math.PI*r; var len=C*pct/100; var col=opts.color||(pct>=100?'#5A7A4A':'#C98E52');
+  return '<div class="an-ring-wrap"><svg class="an-svg" viewBox="0 0 120 120" style="width:112px;height:112px" role="img" aria-label="'+Math.round(pct)+' percent"><circle cx="60" cy="60" r="'+r+'" fill="none" stroke="#EFE5D8" stroke-width="12"/><circle cx="60" cy="60" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+len.toFixed(2)+' '+(C-len).toFixed(2)+'" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-size="20" font-weight="800" fill="#2A1B12">'+Math.round(pct)+'%</text><text x="60" y="74" text-anchor="middle" font-size="9" fill="#8A7462">'+anEsc(opts.label||'of target')+'</text></svg></div>';
+}
+function anChangePct(cur,prev){ if(!prev) return '—'; var d=(cur-prev)/Math.abs(prev)*100; return (d>=0?'+':'')+d.toFixed(1)+'%'; }
 var AN_ICE_DAILY=70;
 function anMonthlyExpenses(cfg,monthDate){ var m=monthDate?new Date(monthDate):new Date(); var y=m.getFullYear(),mo=m.getMonth(); var monthKey=y+'-'+String(mo+1).padStart(2,'0'); var rows=(cfg.expenses||[]).map(function(x){ var amt=anNum(x.amount); var counts = x.recurring ? x.active!==false : (x.paymentDate && x.paymentDate.slice(0,7)===monthKey); return Object.assign({},x,{monthAmount:counts?amt:0,counts:counts}); }); var dim=new Date(y,mo+1,0).getDate(); var iceMonthly=AN_ICE_DAILY*dim; rows.push({id:'ice-daily',name:'Ice (hardcoded)',category:'Daily / Fixed',amount:AN_ICE_DAILY,recurring:true,active:true,fixed:true,daily:AN_ICE_DAILY,days:dim,monthAmount:iceMonthly,counts:true}); var total=rows.reduce(function(a,x){return a+anNum(x.monthAmount)},0); return {total:total,rows:rows,monthKey:monthKey,iceDaily:AN_ICE_DAILY,iceMonthly:iceMonthly,iceDays:dim}; }
 
@@ -771,7 +839,7 @@ function renderAnalytics(){
   anState.snap=a.snapshot;
   var label=(function(){var o=$('anRange').options[$('anRange').selectedIndex]; return o?o.textContent:'Range';})();
   $('anRangeLabel').textContent=label;
-  $('anAsOf').textContent='Base sa '+a.tx+' completed orders · '+anFmtRange(range)+(anState.lastSync?' · '+anEsc(anState.lastSync):'');
+  $('anAsOf').textContent=a.tx+' completed orders · '+anFmtRange(range)+(anState.lastSync?' · '+anEsc(anState.lastSync):'');
   var body=$('anBody');
   var tab=anState.tab||'overview';
   $all('.an-tab').forEach(function(b){b.classList.toggle('on',b.dataset.an===tab)});
@@ -796,47 +864,59 @@ function anViewOverview(a){
   var netProfit=month.contribution-me.total;
   var margin=month.net? (netProfit/month.net*100):0;
   var cards=[
-    {l:'Benta Ngayon',v:anMoney(today.net),s:today.tx+' completed na order',c:'primary'},
-    {l:'Benta Ngayong Buwan',v:anMoney(month.net),s:anDelta(month.net,month.prev.net),c:''},
-    {l:'Nabentang Cups',v:String(a.cups),s:'Sa napiling petsa ('+month.cups+' ngayong buwan)',c:'info'},
-    {l:'Average Benta / Order',v:anMoney(a.avgTx),s:anDelta(a.avgTx,a.prev.avgTx),c:''},
-    {l:'Gastos sa Produkto',v:anMoney(a.cost),s:'Halaga ng ingredients/packaging (estimate)',c:''},
-    {l:'Kita Bago Gastos',v:anMoney(a.contribution),s:'Benta minus gastos sa produkto',c:a.contribution>=0?'good':'bad'},
-    {l:'Gastos sa Operasyon (Buwan)',v:anMoney(me.total),s:'Rent, kuryente, tubig, etc.',c:''},
-    {l:'Tantyang Netong Tubo',v:anMoney(netProfit),s:'Kita bago gastos minus operating expenses',c:netProfit>=0?'good':'bad'},
-    {l:'Profit Margin',v:margin.toFixed(1)+'%',s:'Porsyento ng tubo sa benta',c:margin>=0?'good':'bad'}
+    {l:"Today's Sales",v:anMoney(today.net),s:today.tx+' orders',c:'primary'},
+    {l:'Monthly Sales',v:anMoney(month.net),s:anDelta(month.net,month.prev.net),c:''},
+    {l:'Cups Sold',v:String(a.cups),s:'Selected period',c:'info'},
+    {l:'Avg. Order Value',v:anMoney(a.avgTx),s:anDelta(a.avgTx,a.prev.avgTx),c:''},
+    {l:'Product Cost',v:anMoney(a.cost),s:'Ingredients + packaging',c:''},
+    {l:'Gross Contribution',v:anMoney(a.contribution),s:'Net sales − product cost',c:a.contribution>=0?'good':'bad'},
+    {l:'Monthly Expenses',v:anMoney(me.total),s:'Including fixed ice',c:''},
+    {l:'Est. Net Profit',v:anMoney(netProfit),s:'Monthly estimate',c:netProfit>=0?'good':'bad'},
+    {l:'Profit Margin',v:margin.toFixed(1)+'%',s:'Net profit / net sales',c:margin>=0?'good':'bad'}
   ];
-  return '<div class="an-kpis">'+cards.map(function(c){return '<div class="an-kpi '+c.c+'"><span>'+anEsc(c.l)+'</span><b>'+anEsc(c.v)+'</b><small>'+c.s+'</small></div>';}).join('')+'</div>'
-    +'<div class="an-grid"><div class="an-card"><h2><i>◔</i> Trend ng Benta</h2><p class="sub">Benta kada araw sa napiling petsa.</p>'+anBars(a.byDay)+'</div>'
-    +'<div class="an-card"><h2><i>◔</i> Simpleng Buod</h2><p class="sub">Actual completed orders lang ang kasama.</p>'
-    +anMetric('Kabuuang benta (gross)',anMoney(a.gross))+anMetric('Discount',anMoney(a.discount))+anMetric('Refund',anMoney(a.refund))+anMetric('Net benta',anMoney(a.net))+anMetric('Gastos sa produkto',anMoney(a.cost))+anMetric('Kita bago gastos',anMoney(a.contribution))
-    +'<div class="an-note"><b>Simple:</b> Net benta − gastos sa produkto = kita bago gastos. Tapos ibawas ang operating expenses (rent, bills, sweldo) para makuha ang tantyang netong tubo. Hindi kasama ang cancelled/void/refund.</div></div></div>';
+  var kpis='<div class="an-kpis">'+cards.map(function(c){return '<div class="an-kpi '+c.c+'"><span>'+anEsc(c.l)+'</span><b>'+anEsc(c.v)+'</b><small>'+c.s+'</small></div>';}).join('')+'</div>';
+  var catRows=Object.keys(a.byCat||{}).map(function(k){return {name:anTitleCase(k),value:a.byCat[k]};});
+  var payRows=Object.keys(a.byPay||{}).map(function(k){return {name:anTitleCase(k),value:a.byPay[k]};});
+  var profitRows=[{name:'Product Cost',value:month.cost,color:'#C98E52'},{name:'Operating Expenses',value:me.total,color:'#A33A3A'},{name:'Net Profit',value:Math.max(0,netProfit),color:'#5A7A4A'}];
+  var stmt=[['Gross Sales',anMoney(a.gross),false],['Discounts',anMoney(a.discount),false],['Refunds',anMoney(a.refund),false],['Net Sales',anMoney(a.net),true],['Product Cost',anMoney(a.cost),false],['Gross Contribution',anMoney(a.contribution),true],['Operating Expenses (monthly)',anMoney(me.total),false],['Est. Net Profit (monthly)',anMoney(netProfit),true]];
+  var stmtHtml='<div class="scroll-x"><table class="an-table"><thead><tr><th>Item</th><th class="num">Amount</th></tr></thead><tbody>'+stmt.map(function(r){return '<tr><td'+(r[2]?' style="font-weight:800"':'')+'>'+anEsc(r[0])+'</td><td class="num"'+(r[2]?' style="font-weight:800"':'')+'>'+anEsc(r[1])+'</td></tr>';}).join('')+'</tbody></table></div>';
+  return kpis
+    +'<div class="an-grid">'
+    +anCard('Daily Sales',anBars(a.byDay))
+    +anCard('Sales by Category',anDonut(catRows,{centerValue:anShortMoney(a.net),centerLabel:'Net Sales',aria:'Sales by category'}))
+    +anCard('Payment Mix',anDonut(payRows,{centerValue:anShortMoney(a.net),centerLabel:'Collected',aria:'Payment mix'}))
+    +anCard('Monthly Profit Breakdown',anDonut(profitRows,{centerValue:anShortMoney(month.net),centerLabel:'Monthly Sales',aria:'Profit breakdown'}))
+    +'</div>'
+    +anCard('Income Statement',stmtHtml);
 }
 function anViewProfit(a){
   var rows=a.products.slice().sort(function(x,y){return y.contribution-x.contribution;});
   var body=rows.map(function(p){
-    var ingCost = (p.avgCost||0) - (p.avgPackaging||0);
-    var hasCost = !!p.recipe;
-    var costCell = hasCost ? anMoney(ingCost) : '<span class="muted">walang recipe</span>';
-    var totalCell = hasCost ? anMoney(p.avgCost) : '<span class="muted">—</span>';
-    var contribCell = hasCost ? anMoney(p.avgContrib) : '<span class="muted">—</span>';
-    var marginCell = hasCost ? (p.margin||0).toFixed(1)+'%' : '<span class="muted">—</span>';
-    return '<tr><td>'+anEsc(p.name)+'</td><td>'+anEsc(p.category||'')+'</td><td class="num">'+anMoney(p.avgPrice)+'</td><td class="num">'+costCell+'</td><td class="num">'+anMoney(p.avgPackaging||0)+'</td><td class="num">'+totalCell+'</td><td class="num">'+contribCell+'</td><td class="num">'+marginCell+'</td><td class="num">'+p.units.toLocaleString('en-PH')+'</td><td class="num">'+(hasCost?anMoney(p.contribution):'<span class="muted">—</span>')+'</td></tr>';
+    var ingCost=(p.avgCost||0)-(p.avgPackaging||0);
+    var hasCost=!!p.recipe;
+    var costCell=hasCost?anMoney(ingCost):'<span class="muted">No recipe</span>';
+    var totalCell=hasCost?anMoney(p.avgCost):'<span class="muted">—</span>';
+    var contribCell=hasCost?anMoney(p.avgContrib):'<span class="muted">—</span>';
+    var marginCell=hasCost?(p.margin||0).toFixed(1)+'%':'<span class="muted">—</span>';
+    return '<tr><td>'+anEsc(p.name)+'</td><td>'+anEsc(anTitleCase(p.category||''))+'</td><td class="num">'+anMoney(p.avgPrice)+'</td><td class="num">'+costCell+'</td><td class="num">'+anMoney(p.avgPackaging||0)+'</td><td class="num">'+totalCell+'</td><td class="num">'+contribCell+'</td><td class="num">'+marginCell+'</td><td class="num">'+p.units.toLocaleString('en-PH')+'</td><td class="num">'+(hasCost?anMoney(p.contribution):'<span class="muted">—</span>')+'</td></tr>';
   }).join('');
-  return '<div class="an-card"><h2><i>₱</i> Tubo ng Produkto (Profitability)</h2><p class="sub">Base sa actual na nabenta sa napiling petsa at sa costing ng recipe. <b>Kita / cup = Presyo − Puhunan</b>. I-edit ang recipe sa <b>Presyo ng Bilihin</b> tab. Ang kita dito ay bago pa ibawas ang rent/bills/sweldo.</p><div class="scroll-x"><table class="an-table"><thead><tr><th>Produkto</th><th>Category</th><th class="num">Presyo</th><th class="num">Puhunan (Ingredients)</th><th class="num">Packaging</th><th class="num">Kabuuang Puhunan / Cup</th><th class="num">Kita / Cup</th><th class="num">Margin</th><th class="num">Nabenta</th><th class="num">Kabuuang Kita</th></tr></thead><tbody>'+(body||'<tr><td colspan="10" class="muted">Walang completed sales sa napiling petsa.</td></tr>')+'</tbody></table></div>'
-    +'<div class="an-note">Ang snacks, cookies, at cakes ay wala pang recipe sa costing kaya <b>“walang recipe”</b> ang label at hindi kasama ang puhunan sa kabuuang kita. I-add sila sa Recipe &amp; Packaging Costing (Add Product Recipe) kung gusto mong kasama sa tubo.</div></div>';
+  var table='<div class="scroll-x"><table class="an-table"><thead><tr><th>Product</th><th>Category</th><th class="num">Price</th><th class="num">Ingredient Cost</th><th class="num">Packaging</th><th class="num">Total Unit Cost</th><th class="num">Profit / Cup</th><th class="num">Margin</th><th class="num">Units Sold</th><th class="num">Total Profit</th></tr></thead><tbody>'+(body||'<tr><td colspan="10" class="muted">No completed sales in this range.</td></tr>')+'</tbody></table></div>';
+  var donutRows=rows.filter(function(p){return p.recipe && p.contribution>0;}).map(function(p){return {name:p.name,value:p.contribution};});
+  var totalProfit=rows.reduce(function(sm,p){return sm+(p.recipe?p.contribution:0);},0);
+  var donut=anDonut(donutRows,{max:6,centerValue:anShortMoney(totalProfit),centerLabel:'Gross Profit',aria:'Profit by product'});
+  return '<div class="an-grid">'+anCard('Profit by Product',donut)+anCard('Profit Summary',anMetric('Net Sales',anMoney(a.net))+anMetric('Product Cost',anMoney(a.cost))+anMetric('Gross Profit',anMoney(totalProfit))+anMetric('Gross Margin',(a.net?(totalProfit/a.net*100):0).toFixed(1)+'%')+anMetric('Products Sold',String(rows.filter(function(p){return p.units>0;}).length)))+'</div>'
+    +anCard('Product Profitability',table+'<div class="an-note" style="margin-bottom:0">Items marked “No recipe” have no configured costing yet and are excluded from profit totals.</div>');
 }
-
 function anRecipeProfitChips(cfg,snap,pid){
   var r=cfg.recipes[pid]||{}; var vars=Object.keys(r.variants||{});
   var chips=vars.map(function(vk){
     var calc=anRecipeVariantCost(snap,r,vk);
     var label=vk.charAt(0).toUpperCase()+vk.slice(1);
-    if(calc.price<=0) return '<span class="an-pill bad">'+anEsc(label)+': walang presyo</span>';
+    if(calc.price<=0) return '<span class="an-pill bad">'+anEsc(label)+': No price</span>';
     var profit=calc.price-calc.total; var margin=calc.price?(profit/calc.price*100):0;
-    return '<span class="an-pill'+(profit<0?' bad':'')+'">'+anEsc(label)+' '+anMoney(calc.price)+' · kita '+anMoney(profit)+' ('+margin.toFixed(0)+'%)</span>';
+    return '<span class="an-pill'+(profit<0?' bad':'')+'">'+anEsc(label)+' '+anMoney(calc.price)+' · '+(profit<0?'Loss ':'Profit ')+anMoney(profit)+' ('+margin.toFixed(0)+'%)</span>';
   }).join('');
-  return chips||'<span class="an-pill bad">Walang variant</span>';
+  return chips||'<span class="an-pill bad">No variant</span>';
 }
 function anViewRecipes(a){
   var cfg=anCfg; var snap=a.snapshot;
@@ -846,30 +926,24 @@ function anViewRecipes(a){
     +'<td class="num"><input data-ingset="'+anEsc(id)+'" data-k="purchaseQty" type="number" step="0.01" value="'+anEsc(ing.purchaseQty)+'"></td>'
     +'<td><select data-ingset="'+anEsc(id)+'" data-k="purchaseUnit">'+['g','kg','ml','l','pcs','day'].map(function(u){return '<option value="'+u+'"'+(ing.purchaseUnit===u?' selected':'')+'>'+u+'</option>';}).join('')+'</select></td>'
     +'<td class="num">'+anMoney(uc)+'</td>'
-    +'<td><textarea data-ingset="'+anEsc(id)+'" data-k="notes" rows="2" placeholder="Notes / serving size">'+anEsc(ing.notes||'')+'</textarea></td></tr>'; }).join('');
+    +'<td><textarea data-ingset="'+anEsc(id)+'" data-k="notes" rows="2" placeholder="Notes">'+anEsc(ing.notes||'')+'</textarea></td></tr>'; }).join('');
   var recipeIds=Object.keys(cfg.recipes).sort(function(a,b){return String(cfg.recipes[a].name||a).localeCompare(String(cfg.recipes[b].name||b));});
   var cards=recipeIds.map(function(pid){return anRecipeCard(cfg,snap,pid);}).join('');
-  return '<div class="an-card"><h2><i>⚙</i> Presyo ng Bilihin (Ingredient Costing)</h2><p class="sub">Dito i-edit ang presyo at pack size ng bawat ingredient. Automatic ang <b>Cost / Unit</b> (Presyo ÷ Qty). Tandaan: pareho dapat ang unit ng recipe at ng binili (g/ml/pcs).</p>'
-    +'<div class="an-note">Naka-preload ang KAPEtid prices; i-edit sa aktwal na binili. Ang notes box ay 2 lines na para madaling basahin ang serving size/notes.</div>'
-    +'<div class="scroll-x"><table class="an-table"><thead><tr><th>Ingredient</th><th class="num">Presyo (₱)</th><th class="num">Qty</th><th>Unit</th><th class="num">Cost / Unit</th><th>Notes</th></tr></thead><tbody>'+ingRows+'</tbody></table></div>'
+  return '<div class="an-card"><h2>Ingredient Costing</h2><div class="scroll-x"><table class="an-table"><thead><tr><th>Ingredient</th><th class="num">Price (₱)</th><th class="num">Qty</th><th>Unit</th><th class="num">Cost / Unit</th><th>Notes</th></tr></thead><tbody>'+ingRows+'</tbody></table></div>'
     +'<div class="an-actions"><button class="an-btn" type="button" data-anact="add-ing">Add Ingredient</button><button class="an-btn primary" type="button" data-anact="save-ingredients">Save Ingredient Costs</button></div></div>'
-    +'<div class="an-card"><h2><i>☕</i> Recipe &amp; Packaging Costing</h2><p class="sub">Kumpleto na ang <b>lahat ng drinks sa menu</b>. I-tap ang drink para buksan at i-edit ang recipe/quantities. <b>Kita / cup = Presyo − Kabuuang puhunan (ingredients + packaging)</b>. Kasama sa Packaging: baso ₱2 + straw ₱1 + lid ₱1 = ₱4/cup (i-edit sa ingredients kung magbago). Naka-save ang open/close state kaya hindi na sumasara habang nag-e-edit.</p>'
-    +'<div class="an-note">Ang bawat drink ay may <b>Presyo</b>, <b>Puhunan</b>, at <b>Kita</b> agad sa summary — kahit naka-collapse. Kung <b>walang presyo</b> o <b>lugi</b>, kulay pula ito. I-edit ang quantities sa aktwal na recipe ninyo.</div>'
-    +'<div class="an-note"><b>Ice:</b> hardcoded <b>₱'+AN_ICE_DAILY+'/araw</b> (₱'+anMoney(AN_ICE_DAILY*new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate())+'/buwan ngayong buwan) — kasama na sa <b>Gastos</b>, hindi per-cup cost.</div>'
-    +cards
-    +'<div class="an-actions"><button class="an-btn" type="button" data-anact="add-recipe">Add Product Recipe</button><button class="an-btn primary" type="button" data-anact="save-recipes">Save Recipes / Costs</button></div>'
-    +'<div class="an-note">Costing snapshots saved: '+(cfg.costSnapshots||[]).length+'. Latest: '+anEsc(((cfg.costSnapshots||[]).slice(-1)[0]||{}).at? new Date((cfg.costSnapshots||[]).slice(-1)[0].at).toLocaleString('en-PH'):'—')+'. Lahat ng 34 drinks sa menu ay kasama na.</div></div>';
+    +'<div class="an-card"><h2>Recipe &amp; Packaging Costing</h2>'+cards
+    +'<div class="an-actions"><button class="an-btn" type="button" data-anact="add-recipe">Add Product Recipe</button><button class="an-btn primary" type="button" data-anact="save-recipes">Save Recipes / Costs</button></div></div>';
 }
 function anRecipeCard(cfg,snap,pid){
   var r=cfg.recipes[pid]; var isOpen=!!anState.openRecipes[pid];
   return '<details class="an-card an-recipe" data-pid="'+anEsc(pid)+'"'+(isOpen?' open':'')+' style="padding:14px;margin:10px 0;background:var(--bg)">'
-    +'<summary><span class="an-rec-name">'+anEsc(r.name||pid)+'</span> <span class="an-badge">'+anEsc(r.category||'')+'</span><span class="an-chips">'+anRecipeProfitChips(cfg,snap,pid)+'</span></summary>'
+    +'<summary><span class="an-rec-name">'+anEsc(r.name||pid)+'</span> <span class="an-badge">'+anEsc(anTitleCase(r.category||''))+'</span><span class="an-chips">'+anRecipeProfitChips(cfg,snap,pid)+'</span></summary>'
     +(isOpen?'<div class="an-recipe-body">'+anRecipeBody(cfg,snap,pid)+'</div>':'')
     +'</details>';
 }
 function anRecipeBody(cfg,snap,pid){
   var r=cfg.recipes[pid]; var vars=Object.keys(r.variants||{});
-  return '<div style="margin-top:10px"><div class="an-row"><div class="an-field"><span>Pangalan ng produkto</span><input data-rset="'+anEsc(pid)+'" data-k="name" value="'+anEsc(r.name||'')+'"></div><div class="an-field"><span>Category</span><input data-rset="'+anEsc(pid)+'" data-k="category" value="'+anEsc(r.category||'')+'"></div></div>'
+  return '<div style="margin-top:10px"><div class="an-row"><div class="an-field"><span>Product Name</span><input data-rset="'+anEsc(pid)+'" data-k="name" value="'+anEsc(r.name||'')+'"></div><div class="an-field"><span>Category</span><input data-rset="'+anEsc(pid)+'" data-k="category" value="'+anEsc(r.category||'')+'"></div></div>'
     +vars.map(function(vk){return anVariantEditor(cfg,snap,pid,vk);}).join('')
     +'<div class="an-actions"><button class="an-btn sm" type="button" data-anact="add-variant" data-pid="'+anEsc(pid)+'">Add Variant</button></div></div>';
 }
@@ -883,15 +957,15 @@ function anVariantEditor(cfg,snap,pid,vk){
     +'<td><button class="an-btn sm danger" type="button" data-anact="del-item" data-pid="'+anEsc(pid)+'" data-vk="'+anEsc(vk)+'" data-idx="'+idx+'">Remove</button></td></tr>'; }).join('');
   var margin=calc.price?((calc.price-calc.total)/calc.price*100):0;
   var profit=calc.price-calc.total;
-  var warn = calc.price<=0 ? '<div class="an-note" style="border-color:#E6C7C7;background:#FBEAEF;color:var(--danger)">Walang presyo kaya walang kita — i-set ang <b>Presyo / cup</b> sa itaas.</div>' : '';
-  return '<div class="an-card" style="padding:12px;margin:10px 0"><div class="an-row"><div class="an-field"><span>Variant (hot/iced)</span><input data-vset="'+anEsc(pid)+'|'+anEsc(vk)+'" data-k="label" value="'+anEsc(vk)+'"></div><div class="an-field"><span>Presyo / cup (₱)</span><input data-vset="'+anEsc(pid)+'|'+anEsc(vk)+'" data-k="price" type="number" step="0.01" inputmode="decimal" value="'+anEsc(v.price)+'"></div><div class="an-field"><span>Extra packaging / cup (₱)</span><input data-vset="'+anEsc(pid)+'|'+anEsc(vk)+'" data-k="packaging" type="number" step="0.01" inputmode="decimal" value="'+anEsc(v.packaging)+'"></div></div>'
-    +'<div class="scroll-x"><table class="an-table"><thead><tr><th>Ingredient</th><th class="num">Qty</th><th>Unit</th><th class="num">Cost</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="muted">No ingredients. Add one.</td></tr>')+'</tbody></table></div>'
+  var warn = calc.price<=0 ? '<div class="an-note" style="color:var(--danger)">No selling price — set a price to compute profit.</div>' : '';
+  return '<div class="an-card" style="padding:12px;margin:10px 0"><div class="an-row"><div class="an-field"><span>Variant (hot/iced)</span><input data-vset="'+anEsc(pid)+'|'+anEsc(vk)+'" data-k="label" value="'+anEsc(vk)+'"></div><div class="an-field"><span>Selling Price (₱)</span><input data-vset="'+anEsc(pid)+'|'+anEsc(vk)+'" data-k="price" type="number" step="0.01" inputmode="decimal" value="'+anEsc(v.price)+'"></div><div class="an-field"><span>Extra Packaging (₱)</span><input data-vset="'+anEsc(pid)+'|'+anEsc(vk)+'" data-k="packaging" type="number" step="0.01" inputmode="decimal" value="'+anEsc(v.packaging)+'"></div></div>'
+    +'<div class="scroll-x"><table class="an-table"><thead><tr><th>Ingredient</th><th class="num">Qty</th><th>Unit</th><th class="num">Cost</th><th></th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="muted">No ingredients.</td></tr>')+'</tbody></table></div>'
     +'<div class="an-actions"><button class="an-btn sm" type="button" data-anact="add-item" data-pid="'+anEsc(pid)+'" data-vk="'+anEsc(vk)+'">Add Ingredient</button></div>'
-    +anMetric('Presyo / cup',anMoney(calc.price))+anMetric('Puhunan sa ingredients',anMoney(calc.ingredientCost))+anMetric('Packaging (cup + extra)',anMoney(calc.packaging))+anMetric('Kabuuang puhunan / cup',anMoney(calc.total))+anMetric('Kita / cup',anMoney(profit))+anMetric('Margin',margin.toFixed(1)+'%')+warn+'</div>';
+    +anMetric('Selling Price',anMoney(calc.price))+anMetric('Ingredient Cost',anMoney(calc.ingredientCost))+anMetric('Packaging',anMoney(calc.packaging))+anMetric('Total Unit Cost',anMoney(calc.total))+anMetric('Profit / Cup',anMoney(profit))+anMetric('Margin',margin.toFixed(1)+'%')+warn+'</div>';
 }
 function anViewExpenses(a){
   var cfg=anCfg; var me=anMonthlyExpenses(cfg, anCurrentRange().start);
-  var iceRow='<tr style="background:var(--bg)"><td><b>Ice (hardcoded)</b></td><td>Daily / Fixed</td><td class="num"><b>₱'+AN_ICE_DAILY+'/day</b><br><small class="muted">₱'+anMoney(me.iceMonthly)+' / buwan ('+me.iceDays+' araw)</small></td><td>—</td><td style="text-align:center">Yes</td><td style="text-align:center">Yes</td><td><span class="an-badge">fixed</span></td></tr>';
+  var iceRow='<tr style="background:var(--bg)"><td><b>Ice (fixed)</b></td><td>Daily / Fixed</td><td class="num"><b>₱'+AN_ICE_DAILY+'/day</b><br><small class="muted">₱'+anMoney(me.iceMonthly)+' / month ('+me.iceDays+' days)</small></td><td>—</td><td style="text-align:center">Yes</td><td style="text-align:center">Yes</td><td><span class="an-badge">fixed</span></td></tr>';
   var rows=iceRow+(cfg.expenses||[]).map(function(x,idx){ return '<tr>'
     +'<td><input data-exset="'+idx+'" data-k="name" value="'+anEsc(x.name||'')+'"></td>'
     +'<td><input data-exset="'+idx+'" data-k="category" value="'+anEsc(x.category||'')+'"></td>'
@@ -900,18 +974,21 @@ function anViewExpenses(a){
     +'<td style="text-align:center"><input data-exset="'+idx+'" data-k="recurring" type="checkbox" '+(x.recurring?'checked':'')+'></td>'
     +'<td style="text-align:center"><input data-exset="'+idx+'" data-k="active" type="checkbox" '+(x.active!==false?'checked':'')+'></td>'
     +'<td><button class="an-btn sm danger" type="button" data-anact="del-expense" data-idx="'+idx+'">Delete</button></td></tr>'; }).join('');
-  var hist=(cfg.expenseHistory||[]).slice().reverse().slice(0,20).map(function(h){ return '<div class="an-metric"><span>'+anEsc((h.at?new Date(h.at).toLocaleString('en-PH'):'')+' · '+(h.action||'')+' · '+(h.name||''))+'</span><b>'+anMoney(h.amount||0)+'</b></div>'; }).join('');
-  return '<div class="an-card"><h2><i>₱</i> Operating Expenses</h2><p class="sub">Monthly operating expenses used for break-even at estimated net profit. Ang <b>Ice</b> ay hardcoded <b>₱'+AN_ICE_DAILY+'/araw</b> (₱'+AN_ICE_DAILY+' × araw sa buwan) at automatic kasama sa total. Ang ibang gastos ay editable.</p>'
-    +anMetric('Monthly total (selected month)',anMoney(me.total))
-    +'<div class="scroll-x"><table class="an-table"><thead><tr><th>Expense</th><th>Category</th><th class="num">Monthly Amount</th><th>Payment Date</th><th>Recurring</th><th>Active</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+  var catMap={};
+  me.rows.forEach(function(r){ if(r.counts && anNum(r.monthAmount)>0){ var key=anTitleCase(r.category||'Other'); catMap[key]=(catMap[key]||0)+anNum(r.monthAmount); } });
+  var catRows=Object.keys(catMap).map(function(k){return {name:k,value:catMap[k]};});
+  var hist=(cfg.expenseHistory||[]).slice().reverse().slice(0,20).map(function(h){ return anMetric((h.at?new Date(h.at).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'')+' · '+(h.action||'')+' · '+(h.name||''),anMoney(h.amount||0)); }).join('');
+  return '<div class="an-grid">'+anCard('Expense Breakdown',anDonut(catRows,{centerValue:anShortMoney(me.total),centerLabel:'Monthly Total',aria:'Expenses by category'}))
+    +anCard('Monthly Summary',anMetric('Monthly Total',anMoney(me.total))+anMetric('Editable Expenses',String((cfg.expenses||[]).length))+anMetric('Fixed Daily Ice',anMoney(me.iceMonthly)+' / month')+anMetric('Average per Day',anMoney(me.total/(new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate()))))+'</div>'
+    +'<div class="an-card"><h2>Operating Expenses</h2><div class="scroll-x"><table class="an-table"><thead><tr><th>Expense</th><th>Category</th><th class="num">Monthly Amount</th><th>Payment Date</th><th>Recurring</th><th>Active</th><th></th></tr></thead><tbody>'+rows+'</tbody></table></div>'
     +'<div class="an-actions"><button class="an-btn" type="button" data-anact="add-expense">Add Expense</button><button class="an-btn primary" type="button" data-anact="save-expenses">Save Expenses</button></div></div>'
-    +'<div class="an-card"><h2><i>≡</i> Expense History</h2><p class="sub">Recent expense changes.</p>'+(hist||'<p class="muted">No expense history yet.</p>')+'</div>';
+    +anCard('Expense History',hist||'<div class="an-empty">No expense history yet.</div>');
 }
 function anViewBreakEven(a){
   var range=anCurrentRange(); var me=anMonthlyExpenses(anCfg, range.start);
   var daysInMonth=new Date(range.start.getFullYear(), range.start.getMonth()+1, 0).getDate();
   var sold=a.cups||0; var contrib=a.contribution||0; var avgContribPerCup = sold>0 ? (contrib/sold) : 0;
-  if(avgContribPerCup<=0 && a.products.length){ var tu=a.products.reduce(function(s,p){return s+p.units;},0); var tc=a.products.reduce(function(s,p){return s+p.contribution;},0); avgContribPerCup = tu?tc/tu:0; }
+  if(avgContribPerCup<=0 && a.products.length){ var tu=a.products.reduce(function(sm,p){return sm+p.units;},0); var tc=a.products.reduce(function(sm,p){return sm+(p.recipe?p.contribution:0);},0); avgContribPerCup = tu?tc/tu:0; }
   var fixed=me.total; var reqMonthlyCups = avgContribPerCup>0 ? Math.ceil(fixed/avgContribPerCup) : 0;
   var reqDailyCups = daysInMonth? Math.ceil(reqMonthlyCups/daysInMonth):0;
   var avgSalePerCup = sold>0 ? (a.net/sold) : (a.avgTx||0);
@@ -921,56 +998,86 @@ function anViewBreakEven(a){
   var beDate=null; if(daysToBE!=null){ beDate=new Date(); beDate.setDate(beDate.getDate()+daysToBE); }
   function target(profit){ var cupsNeeded=avgContribPerCup>0?Math.ceil((fixed+profit)/avgContribPerCup):0; return {cups:cupsNeeded,daily:daysInMonth?Math.ceil(cupsNeeded/daysInMonth):0,sales:cupsNeeded*avgSalePerCup}; }
   var t10=target(10000),t20=target(20000),t30=target(30000);
-  var warning = avgContribPerCup<=0 ? '<div class="an-note" style="border-color:#E6C7C7;background:#FBEFEF;color:var(--danger)">No contribution data yet. Record completed sales and set product recipes/costs to calculate break-even.</div>' : '';
-  return '<div class="an-card"><h2><i>◎</i> Break-even Calculator</h2><p class="sub">Uses actual product sales mix and weighted average gross contribution per cup. No fixed assumed profit.</p>'+warning
-    +anMetric('Monthly fixed expenses',anMoney(fixed))+anMetric('Avg gross contribution / cup',anMoney(avgContribPerCup))+anMetric('Cups sold (selected range)',sold.toLocaleString('en-PH'))
-    +anMetric('Required monthly cups (break-even)', reqMonthlyCups? reqMonthlyCups.toLocaleString('en-PH')+' cups':'—')
-    +anMetric('Required daily cups', reqDailyCups? reqDailyCups.toLocaleString('en-PH')+' cups/day':'—')
-    +anMetric('Required daily sales', reqDailySales? anMoney(reqDailySales)+'/day':'—')
-    +anMetric('Break-even date estimate', beDate? beDate.toLocaleDateString('en-PH',{month:'long',day:'numeric',year:'numeric'}) : (remainingCups<=0 && reqMonthlyCups>0 ? 'Already reached this month pace' : 'Set sales/cost data'))
-    +'<div class="an-note">Formula: Break-even cups = Monthly Fixed Expenses / Weighted Average Gross Contribution Per Cup. Avg contribution uses actual sold mix: total gross contribution / cups sold.</div></div>'
-    +'<div class="an-grid"><div class="an-card"><h2><i>🎯</i> Profit Targets</h2><p class="sub">Cups/sales needed at current average contribution and average sale per cup.</p>'
-    +anMetric('₱10,000 profit', t10.cups? (t10.cups.toLocaleString('en-PH')+' cups / '+t10.daily+'/day / '+anMoney(t10.sales)+'/day'):'—')
-    +anMetric('₱20,000 profit', t20.cups? (t20.cups.toLocaleString('en-PH')+' cups / '+t20.daily+'/day / '+anMoney(t20.sales)+'/day'):'—')
-    +anMetric('₱30,000 profit', t30.cups? (t30.cups.toLocaleString('en-PH')+' cups / '+t30.daily+'/day / '+anMoney(t30.sales)+'/day'):'—')
-    +'</div><div class="an-card"><h2><i>◔</i> Current Month Pace</h2><p class="sub">Month-to-date actuals.</p>'
-    +anMetric('MTD net sales',anMoney(mtd.net))+anMetric('MTD cups',mtd.cups.toLocaleString('en-PH'))+anMetric('MTD gross contribution',anMoney(mtd.contribution))+anMetric('MTD est. net profit',anMoney(mtd.contribution-fixed))+anMetric('Avg cups/day (MTD)',pace?pace.toFixed(1):'0')+'</div></div>';
+  var progressPct = reqMonthlyCups>0 ? (mtd.cups/reqMonthlyCups*100) : 0;
+  var warning = avgContribPerCup<=0 ? '<div class="an-note" style="color:var(--danger)">No contribution data yet. Record completed sales and set product costs to calculate break-even.</div>' : '';
+  var goals=[['₱10,000 profit / month',t10],['₱20,000 profit / month',t20],['₱30,000 profit / month',t30]];
+  var goalRows=goals.map(function(g){var t=g[1]; return '<tr><td>'+anEsc(g[0])+'</td><td class="num">'+(t.cups?t.cups.toLocaleString('en-PH'):'—')+'</td><td class="num">'+(t.cups?t.daily.toLocaleString('en-PH'):'—')+'</td><td class="num">'+(t.cups?anMoney(t.sales):'—')+'</td></tr>';}).join('');
+  var goalTable='<div class="scroll-x"><table class="an-table"><thead><tr><th>Goal</th><th class="num">Cups / Month</th><th class="num">Cups / Day</th><th class="num">Sales / Day</th></tr></thead><tbody>'+goalRows+'</tbody></table></div>';
+  return warning
+    +'<div class="an-grid">'
+    +anCard('Break-even Progress','<div style="padding:4px 0 12px">'+anRing(progressPct,{label:'of monthly break-even'})+'</div>'
+      +anMetric('Cups Sold This Month',mtd.cups.toLocaleString('en-PH'))+anMetric('Required Monthly Cups',reqMonthlyCups?reqMonthlyCups.toLocaleString('en-PH'):'—')+anMetric('Avg. Contribution / Cup',anMoney(avgContribPerCup))+anMetric('Monthly Fixed Expenses',anMoney(fixed)))
+    +anCard('Break-even Requirements',
+      anMetric('Required Monthly Cups',reqMonthlyCups?reqMonthlyCups.toLocaleString('en-PH')+' cups':'—')
+      +anMetric('Required Daily Cups',reqDailyCups?reqDailyCups.toLocaleString('en-PH')+' cups / day':'—')
+      +anMetric('Required Daily Sales',reqDailySales?anMoney(reqDailySales)+' / day':'—')
+      +anMetric('Estimated Break-even Date',beDate?beDate.toLocaleDateString('en-PH',{month:'long',day:'numeric',year:'numeric'}):(remainingCups<=0&&reqMonthlyCups>0?'Reached this month':'—'))
+      +anMetric('Avg. Sale / Cup',anMoney(avgSalePerCup)))
+    +'</div>'
+    +'<div class="an-grid">'
+    +anCard('Profit Goals',goalTable)
+    +anCard('Month-to-Date',anMetric('MTD Net Sales',anMoney(mtd.net))+anMetric('MTD Cups',mtd.cups.toLocaleString('en-PH'))+anMetric('MTD Gross Contribution',anMoney(mtd.contribution))+anMetric('MTD Est. Net Profit',anMoney(mtd.contribution-fixed))+anMetric('Avg. Cups / Day',pace?pace.toFixed(1):'0'))
+    +'</div>';
 }
-
 function anViewPerformance(a){
   var prev=a.prev||{};
-  function topList(title,arr,fmt,empty){ return '<div class="an-card"><h2><i>★</i> '+anEsc(title)+'</h2>'+(arr.length?arr.slice(0,8).map(function(x){return '<div class="an-metric"><span>'+anEsc(x.name)+'</span><b>'+fmt(x)+'</b></div>';}).join(''):'<p class="muted">'+anEsc(empty||'No data.')+'</p>')+'</div>'; }
+  function topList(title,arr,fmt,empty){ return anCard(title,(arr.length?arr.slice(0,8).map(function(x){return anMetric(x.name,fmt(x));}).join(''):'<div class="an-empty">'+anEsc(empty||'No data.')+'</div>')); }
   var best=a.products.slice().sort(function(x,y){return y.sales-x.sales;});
   var low=a.products.slice().filter(function(x){return x.units>0;}).sort(function(x,y){return x.sales-y.sales;});
-  var hiProfit=a.products.slice().sort(function(x,y){return y.contribution-x.contribution;});
-  var lowMargin=a.products.slice().filter(function(x){return x.units>0;}).sort(function(x,y){return (x.margin||0)-(y.margin||0);});
-  var catRows=Object.keys(a.byCat||{}).map(function(k){return {name:k,value:a.byCat[k]};}).sort(function(x,y){return y.value-x.value;});
-  var payRows=Object.keys(a.byPay||{}).map(function(k){return {name:k.toUpperCase(),value:a.byPay[k]};}).sort(function(x,y){return y.value-x.value;});
+  var hiProfit=a.products.slice().filter(function(x){return x.recipe;}).sort(function(x,y){return y.contribution-x.contribution;});
+  var lowMargin=a.products.slice().filter(function(x){return x.units>0&&x.recipe;}).sort(function(x,y){return (x.margin||0)-(y.margin||0);});
+  var catRows=Object.keys(a.byCat||{}).map(function(k){return {name:anTitleCase(k),value:a.byCat[k]};});
+  var payRows=Object.keys(a.byPay||{}).map(function(k){return {name:anTitleCase(k),value:a.byPay[k]};});
+  var hourRows=Object.keys(a.byHour||{}).map(function(k){return {name:k,value:a.byHour[k]};});
   var dayCount=Object.keys(a.byDay||{}).length||1;
-  var cmp = anMetric('Net sales (this period)',anMoney(a.net))+anMetric('Previous period net sales',anMoney(prev.net||0))+anMetric('Change',(prev.net?(((a.net-prev.net)/Math.abs(prev.net))*100).toFixed(1)+'%':'—'))+anMetric('Transactions',a.tx+' (prev '+(prev.tx||0)+')')+anMetric('Cups sold',a.cups+' (prev '+(prev.cups||0)+')')+anMetric('Avg cups/day',(a.cups/dayCount).toFixed(1));
-  var hourMap={}; Object.keys(a.byHour||{}).sort(function(x,y){return Number(x)-Number(y);}).forEach(function(k){var d=new Date(2000,0,1,Number(k)); hourMap[d.toLocaleTimeString('en-PH',{hour:'numeric'})]=a.byHour[k];});
-  return '<div class="an-grid"><div class="an-card"><h2><i>◔</i> Daily Sales Trend</h2><p class="sub">Net sales by day.</p>'+anBars(a.byDay)+'</div><div class="an-card"><h2><i>◔</i> Sales by Hour</h2><p class="sub">When customers buy most.</p>'+anBars(hourMap)+'</div></div>'
-    +'<div class="an-grid"><div class="an-card"><h2><i>↕</i> Period Comparison</h2><p class="sub">Selected range vs previous equivalent period.</p>'+cmp+'</div><div class="an-card"><h2><i>◔</i> Sales by Category / Payment</h2>'+catRows.map(function(x){return anMetric(x.name,anMoney(x.value));}).join('')+'<div style="height:8px"></div>'+payRows.map(function(x){return anMetric(x.name,anMoney(x.value));}).join('')+'</div></div>'
-    +'<div class="an-grid">'+topList('Best-selling Products',best,function(x){return anMoney(x.sales)+' · '+x.units+' sold';},'No sales.')+topList('Lowest-selling Products',low,function(x){return anMoney(x.sales)+' · '+x.units+' sold';},'No sales.')+'</div>'
-    +'<div class="an-grid">'+topList('Highest-profit Products',hiProfit,function(x){return anMoney(x.contribution)+' ('+(x.margin||0).toFixed(1)+'%)';},'No data.')+topList('Lowest-margin Products',lowMargin,function(x){return (x.margin||0).toFixed(1)+'% · '+anMoney(x.contribution);},'No data.')+'</div>';
+  var cmpRows=[
+    ['Net Sales',anMoney(a.net),anMoney(prev.net||0),anChangePct(a.net,prev.net||0)],
+    ['Transactions',String(a.tx),String(prev.tx||0),anChangePct(a.tx,prev.tx||0)],
+    ['Cups Sold',String(a.cups),String(prev.cups||0),anChangePct(a.cups,prev.cups||0)],
+    ['Avg. Order Value',anMoney(a.avgTx),anMoney(prev.avgTx||0),anChangePct(a.avgTx,prev.avgTx||0)],
+    ['Gross Contribution',anMoney(a.contribution),anMoney(prev.contribution||0),anChangePct(a.contribution,prev.contribution||0)]
+  ];
+  var cmpTable='<div class="scroll-x"><table class="an-table"><thead><tr><th>Metric</th><th class="num">This Period</th><th class="num">Previous</th><th class="num">Change</th></tr></thead><tbody>'+cmpRows.map(function(r){return '<tr><td>'+anEsc(r[0])+'</td><td class="num">'+anEsc(r[1])+'</td><td class="num">'+anEsc(r[2])+'</td><td class="num">'+anEsc(r[3])+'</td></tr>';}).join('')+'</tbody></table></div>';
+  var bestRows=best.map(function(p){return {name:p.name,value:p.sales,units:p.units};});
+  var profitRows=hiProfit.map(function(p){return {name:p.name,value:p.contribution,margin:p.margin};});
+  return '<div class="an-grid">'
+      +anCard('Daily Sales',anBars(a.byDay))
+      +anCard('Sales by Hour',anBars(a.byHour,{numeric:true,labelFn:function(k){return new Date(2000,0,1,Number(k)).toLocaleTimeString('en-PH',{hour:'numeric'});}}))
+    +'</div>'
+    +'<div class="an-grid">'
+      +anCard('Sales by Category',anDonut(catRows,{centerValue:anShortMoney(a.net),centerLabel:'Net Sales',aria:'Sales by category'}))
+      +anCard('Payment Mix',anDonut(payRows,{centerValue:anShortMoney(a.net),centerLabel:'Collected',aria:'Payment mix'}))
+    +'</div>'
+    +anCard('Period Comparison',cmpTable)
+    +'<div class="an-grid">'
+      +anCard('Best Sellers',anHBars(bestRows,{fmt:function(v,d){return anMoney(v)+' · '+d.units+' sold';},empty:'No sales.'}))
+      +anCard('Highest Profit Products',anHBars(profitRows,{fmt:function(v,d){return anMoney(v)+' · '+(d.margin||0).toFixed(1)+'%';},empty:'No data.'}))
+    +'</div>'
+    +'<div class="an-grid">'
+      +topList('Lowest-Selling Products',low,function(x){return anMoney(x.sales)+' · '+x.units+' sold';},'No sales.')
+      +topList('Lowest-Margin Products',lowMargin,function(x){return (x.margin||0).toFixed(1)+'% · '+anMoney(x.contribution);},'No data.')
+    +'</div>';
 }
 function anViewTargets(a){
   var cfg=anCfg; var t=cfg.targets||{}; var today=anAnalyze(anRangeDates('today')); var month=anAnalyze(anRangeDates('month'));
   var monthlyExpenses=anMonthlyExpenses(cfg,new Date()).total; var monthProfit=month.contribution-monthlyExpenses;
-  function row(label,actual,target,fmt,tip){
-    var pct=target>0?(actual/target*100):0; var ok=target>0&&actual>=target;
-    return '<div class="an-card" style="margin-bottom:12px"><div class="an-metric"><span>'+anEsc(label)+'</span><b>'+fmt(actual)+' / '+(target>0?fmt(target):'Walang target pa')+'</b></div><div class="an-progress '+(ok?'good':'')+'"><i style="width:'+Math.min(100,pct)+'%"></i></div><small style="display:block;margin-top:8px;color:'+(ok?'var(--ok)':'var(--muted)')+'">'+(target>0?(pct.toFixed(1)+'% ng target'+(ok?' · Naabot na!':'') ):'I-set ang target sa baba.')+(tip?' · '+anEsc(tip):'')+'</small></div>';
+  function targetCard(label,actual,target,fmt){
+    var pct=target>0?Math.max(0,Math.min(100,actual/target*100)):0; var ok=target>0&&actual>=target;
+    return '<div class="an-card"><div style="padding:4px 0 10px">'+anRing(pct,{label:ok?'Target reached':'of target',color:ok?'#5A7A4A':'#C98E52'})+'</div>'
+      +'<div style="text-align:center;font-weight:800;font-size:13px">'+anEsc(label)+'</div>'
+      +'<div style="text-align:center;font-size:12px;color:var(--muted);margin-top:4px">'+anEsc(fmt(actual))+' / '+(target>0?anEsc(fmt(target)):'No target')+'</div>'
+      +'<div style="text-align:center;font-size:11px;color:'+(ok?'var(--ok)':'var(--muted)')+';margin-top:2px">'+(target>0?pct.toFixed(1)+'%':'Not set')+'</div></div>';
   }
-  return '<div class="an-card"><h2><i>🎯</i> Targets</h2><p class="sub">Mag-set ng goal, tapos makikita mo agad kung gaano kalapit na ang actual sales/cups/profit mo. Auto-save habang nagta-type, at may Save button para siguradong naka-sync sa cloud.</p>'
-    +'<div class="an-note">Tip: Simple lang. <b>Daily sales</b> = target benta ngayong araw. <b>Daily cups</b> = ilang baso. <b>Monthly revenue</b> = total benta ngayong buwan. <b>Monthly profit</b> = tubo pagkatapos ng gastos.</div>'
-    +'<div class="an-row"><div class="an-field"><span>Daily sales target (₱)</span><input id="tDailySales" type="number" step="0.01" inputmode="decimal" value="'+anEsc(t.dailySales||0)+'"></div><div class="an-field"><span>Daily cups target</span><input id="tDailyCups" type="number" step="1" inputmode="numeric" value="'+anEsc(t.dailyCups||0)+'"></div></div>'
-    +'<div class="an-row"><div class="an-field"><span>Monthly revenue target (₱)</span><input id="tMonthlyRevenue" type="number" step="0.01" inputmode="decimal" value="'+anEsc(t.monthlyRevenue||0)+'"></div><div class="an-field"><span>Monthly profit target (₱)</span><input id="tMonthlyProfit" type="number" step="0.01" inputmode="decimal" value="'+anEsc(t.monthlyProfit||0)+'"></div></div>'
-    +'<div class="an-actions"><button class="an-btn primary" type="button" data-anact="save-targets">Save Targets</button><span id="anSaveState" class="muted" style="align-self:center;font-size:12px">Auto-saved sa device.</span></div></div>'
-    +row('Benta Ngayong Araw',today.net,anNum(t.dailySales),anMoney,'actual today')
-    +row('Cups Ngayong Araw',today.cups,anNum(t.dailyCups),function(v){return Number(v).toLocaleString('en-PH')+' cups';},'actual today')
-    +row('Benta Ngayong Buwan',month.net,anNum(t.monthlyRevenue),anMoney,'month-to-date')
-    +row('Tubo Ngayong Buwan (estimate)',monthProfit,anNum(t.monthlyProfit),anMoney,'benta - product cost - gastos')
-    +'<div class="an-note">Monthly profit = gross contribution − monthly operating expenses ('+anMoney(monthlyExpenses)+'). Kung negative, ibig sabihin kulang pa para sa gastos.</div>';
+  return '<div class="an-card"><h2>Set Targets</h2>'
+    +'<div class="an-row"><div class="an-field"><span>Daily Sales Target (₱)</span><input id="tDailySales" type="number" step="0.01" inputmode="decimal" value="'+anEsc(t.dailySales||0)+'"></div><div class="an-field"><span>Daily Cups Target</span><input id="tDailyCups" type="number" step="1" inputmode="numeric" value="'+anEsc(t.dailyCups||0)+'"></div></div>'
+    +'<div class="an-row"><div class="an-field"><span>Monthly Revenue Target (₱)</span><input id="tMonthlyRevenue" type="number" step="0.01" inputmode="decimal" value="'+anEsc(t.monthlyRevenue||0)+'"></div><div class="an-field"><span>Monthly Profit Target (₱)</span><input id="tMonthlyProfit" type="number" step="0.01" inputmode="decimal" value="'+anEsc(t.monthlyProfit||0)+'"></div></div>'
+    +'<div class="an-actions"><button class="an-btn primary" type="button" data-anact="save-targets">Save Targets</button><span id="anSaveState" class="muted" style="align-self:center;font-size:12px">Saved automatically on this device.</span></div></div>'
+    +'<div class="an-goal-grid">'
+    +targetCard('Daily Sales',today.net,anNum(t.dailySales),anMoney)
+    +targetCard('Daily Cups',today.cups,anNum(t.dailyCups),function(v){return Number(v).toLocaleString('en-PH')+' cups';})
+    +targetCard('Monthly Revenue',month.net,anNum(t.monthlyRevenue),anMoney)
+    +targetCard('Monthly Profit (Est.)',monthProfit,anNum(t.monthlyProfit),anMoney)
+    +'</div>';
 }
 function anBodyChange(e){
   var t=e.target;
@@ -985,7 +1092,7 @@ function anBodyChange(e){
     anCfg.targets.monthlyRevenue=anNum(($('tMonthlyRevenue')||{}).value);
     anCfg.targets.monthlyProfit=anNum(($('tMonthlyProfit')||{}).value);
     anTouch();
-    var st=$('anSaveState'); if(st) st.textContent='May pagbabago — i-save para ma-sync sa cloud.';
+    var st=$('anSaveState'); if(st) st.textContent='Unsaved changes — tap Save Targets to sync.';
   }
 }
 async function anBodyClick(e){
@@ -1011,10 +1118,10 @@ async function anBodyClick(e){
     anCfg.targets.monthlyRevenue=anNum(($('tMonthlyRevenue')||{}).value);
     anCfg.targets.monthlyProfit=anNum(($('tMonthlyProfit')||{}).value);
     anSaveLocal();
-    var st=$('anSaveState'); if(st) st.textContent='Sine-save...';
+    var st=$('anSaveState'); if(st) st.textContent='Saving...';
     var ok=await anCloudPush(false);
-    if(st) st.textContent=ok?'Naka-save na (device + cloud).':'Naka-save sa device (cloud sync later).';
-    toast(ok?'Targets saved':'Targets saved sa device');
+    if(st) st.textContent=ok?'Saved to device and cloud.':'Saved on device — cloud sync pending.';
+    toast(ok?'Targets saved':'Targets saved on device');
     renderAnalytics();
   }
 }
