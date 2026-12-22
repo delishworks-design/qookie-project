@@ -649,6 +649,8 @@
     <div class="size-chips" id="detailSizes"></div>
     <p class="section-label" id="shotsLabel" hidden>Espresso shot</p>
     <div class="size-chips" id="detailShots" hidden></div>
+    <p class="section-label" id="flavorsLabel" hidden>Flavor</p>
+    <div class="size-chips" id="detailFlavors" hidden></div>
     <div class="bundle-box" id="detailBundle" hidden></div>
     <p class="section-label">About</p>
     <p class="about" id="detailAbout">—</p>
@@ -819,9 +821,9 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   var PASTRY_CATS=["cookies","cheesecake","cakes","cinnamon","minicookies"];
   var MENU=[
     {id:"chicharon",name:"Chicharon",cat:"snacks",price:120,img:"assets/photos/products/chicharon.jpg",unitLabel:"1 pack",desc:"Crispy fried pork rind."},
-    {id:"fries",name:"French Fries",cat:"snacks",price:90,img:"assets/photos/products/fries.svg",unitLabel:"1 serving",desc:"Crispy golden fries."},
+    {id:"fries",name:"French Fries",cat:"snacks",price:90,img:"assets/photos/products/fries.jpg",unitLabel:"1 serving",desc:"Crispy golden fries."},
     {id:"nachos",name:"Nachos",cat:"snacks",price:130,img:"assets/photos/products/nachos.svg",unitLabel:"1 serving",desc:"Tortilla chips with cheese sauce and salsa."},
-  {id:"pasta",name:"Pasta",cat:"snacks",price:210,img:"assets/photos/products/pasta.svg",unitLabel:"1 plate",desc:"Spaghetti with meat sauce and parmesan."},
+  {id:"pasta",name:"Pasta",cat:"snacks",price:210,img:"assets/photos/products/pasta.jpg",unitLabel:"1 plate",desc:"Spaghetti with meat sauce and parmesan."},
     {id:"americano",name:"Americano",cat:"coffee",price:60,iced:60,img:"assets/photos/products/americano-iced.jpg",unitLabel:"",desc:"Espresso and water. Clean and strong."},
     {id:"cappuccino",name:"Cappuccino",cat:"coffee",price:100,iced:120,img:"assets/photos/products/cappuccino-hot.jpg",unitLabel:"",desc:"Espresso, steamed milk, and thick foam."},
     {id:"cafe-mocha",name:"Café Mocha",cat:"coffee",price:120,iced:140,img:"assets/photos/products/cafe-mocha-iced.jpg",unitLabel:"",desc:"Espresso, chocolate, and steamed milk."},
@@ -954,7 +956,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     var dl=$('dineLabel');if(dl)dl.textContent='Dine in · Table '+tableNo;
     renderTableSession();
   }
-  var detailId=null,detailVariant=null,detailShot='Single',detailQty=1,bundleSel=[],detailUnavailable=false;
+  var detailId=null,detailVariant=null,detailShot='Single',detailFlavor='Regular Salted',detailQty=1,bundleSel=[],detailUnavailable=false;
   var BUNDLE={'barkada-starter':{slots:2,kind:'milktea',label:'Milk Tea'},'coffee-tambay':{slots:2,kind:'coffee',label:'Iced Coffee'},'barkada-of-four':{slots:4,kind:'milktea',label:'Milk Tea'}};
   var COFFEE_FLAVORS=['spanish-latte','cappuccino','caramel-macchiato'];
   var myUids=[],knownOrders=[],statusMap={},currentOrder=null,readyAck=[],preparingAck=[],stMeta={};
@@ -1246,13 +1248,14 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   }
 
   function hasEspresso(p){return !!p&&(DRINK_ING[p.id]||[]).indexOf('coffee_beans')>=0}
+  function hasFriesFlavors(p){return !!p&&/fries/i.test(p.name||'')}
   function openDetail(id){
     var p=null;products.forEach(function(x){if(String(x.id)===String(id))p=x});
     if(!p)return;
     var na=!drinkAvail(p);
     detailUnavailable=na;
     $('buyBtn').disabled=na;$('buyBtn').textContent=na?'Not Available':'Buy now';
-    detailId=id;detailVariant=null;detailShot='Single';detailQty=1;bundleSel=[];
+    detailId=id;detailVariant=null;detailShot='Single';detailFlavor='Regular Salted';detailQty=1;bundleSel=[];
     $('detailHero').src=heroFor(p);
     $('detailName').textContent=p.name;
     $('detailAbout').textContent=aboutFor(p);
@@ -1274,6 +1277,11 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     if(esp)$('detailShots').innerHTML=[['Single','Single shot'],['Double','Double shot']].map(function(v){
       var on=v[0]===detailShot;
       return '<button type="button" data-shot="'+v[0]+'" aria-pressed="'+on+'" class="'+(on?'on':'')+'">'+v[1]+'</button>';
+    }).join('');
+    var fry=hasFriesFlavors(p);$('flavorsLabel').hidden=!fry;$('detailFlavors').hidden=!fry;
+    if(fry)$('detailFlavors').innerHTML=['Regular Salted','Cheese','Sour Cream','Barbecue'].map(function(v){
+      var on=v===detailFlavor;
+      return '<button type="button" data-flavor="'+v+'" aria-pressed="'+on+'" class="'+(on?'on':'')+'">'+v+'</button>';
     }).join('');
     renderBundle(p);
     var bcfg=BUNDLE[p.id];
@@ -1316,7 +1324,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     if(!p)return;
     if(p.iced!=null){
       if(variant!=='Hot'&&variant!=='Iced'){toast('Choose Hot or Iced first');openDetail(p.id);return}
-    }else if(!BUNDLE[p.id]){variant=null}
+    }else if(!BUNDLE[p.id]&&!hasFriesFlavors(p)){variant=null}
     var unit=p.iced!=null?(variant==='Iced'?num(p.iced):num(p.price)):num(p.price);
     shot=hasEspresso(p)?(shot==='Double'?'Double':'Single'):null;
     var found=null;
@@ -1397,6 +1405,10 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     var b=e.target.closest('button[data-shot]');if(!b)return;
     detailShot=b.dataset.shot;renderDetail();
   });
+  $('detailFlavors').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-flavor]');if(!b)return;
+    detailFlavor=b.dataset.flavor;renderDetail();
+  });
   $('detailStepper').addEventListener('click',function(e){
     var b=e.target.closest('button[data-act]');if(!b)return;
     detailQty=b.dataset.act==='inc'?detailQty+1:Math.max(1,detailQty-1);
@@ -1412,6 +1424,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       if(got<BUNDLE[p.id].slots){toast('Pumili ng flavor para sa bawat drink');return}
       variant=bundleSel.slice(0,BUNDLE[p.id].slots).join(' / ');
     }
+    if(hasFriesFlavors(p))variant=detailFlavor;
     addItem(detailId,variant,detailQty,hasEspresso(p)?detailShot:null);
     $('detailSheet').hidden=true;
     openCheckout();
