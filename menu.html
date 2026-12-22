@@ -374,7 +374,8 @@
   body{padding:0;background:var(--paper)}
   .phone{max-width:560px;border-radius:0;box-shadow:none;background:var(--paper)}
   .view{padding:18px 16px 96px;min-height:100dvh}
-  .sticky-head{margin:-18px -16px 0;padding:14px 16px 0;background:var(--paper);border-bottom:1px solid var(--line)}
+  .sticky-head{margin:-18px -16px 0;padding:14px 16px 0;background:rgba(250,246,239,.62);border-bottom:1px solid rgba(228,218,203,.8);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}
+  @supports not (backdrop-filter:blur(1px)){.sticky-head{background:var(--paper)}.chip{background:rgba(250,246,239,.95)}.nav{background:rgba(250,246,239,.97)}}
   .top{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;text-align:left;padding:0;min-height:40px}
   .avatar{width:32px;height:32px;border:0;background:transparent}
   .place{text-align:left}
@@ -387,9 +388,11 @@
   .search svg{width:16px;height:16px;color:var(--muted)}
   .search input{font-size:13px}
   .search input::placeholder{color:var(--muted);font-weight:600}
-  .chips{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 -16px;padding:10px 16px 12px;scrollbar-width:none}
+  .chips{display:grid;grid-template-columns:1fr 1fr;overflow:visible;gap:6px;margin:0 -16px;padding:10px 16px 12px;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
-  .chip{min-height:34px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.02em}
+  .chip{min-height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.7);border-radius:999px;background:rgba(255,255,255,.42);color:#5E5045;font-size:11px;font-weight:700;letter-spacing:.02em;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 4px 14px rgba(70,50,30,.05);backdrop-filter:blur(12px) saturate(140%);-webkit-backdrop-filter:blur(12px) saturate(140%)}
+  .chip.active{background:rgba(34,24,18,.9);border-color:rgba(34,24,18,.9);color:var(--paper);box-shadow:0 6px 18px rgba(42,27,18,.2),inset 0 1px 0 rgba(255,255,255,.18)}
+  @media(min-width:600px){.chips{display:flex;flex-wrap:nowrap}}
   .chip::before{display:none}
   .chip.active{background:var(--ink);color:var(--paper)}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin-top:6px}
@@ -408,11 +411,12 @@
   .card-includes{font-size:10px;color:var(--muted)}
   .group-h{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
   @media(min-width:700px){.phone{max-width:760px}.grid{grid-template-columns:repeat(3,1fr)}.plate{height:160px}.view{padding:26px 28px 96px}.sticky-head{margin:-26px -28px 0;padding:16px 28px 0}.chips{margin:0 -28px;padding:10px 28px 12px}}
-  .nav{left:0;transform:none;bottom:0;width:100%;height:54px;border-radius:0;border:0;border-top:1px solid var(--line);background:var(--paper);box-shadow:none;justify-content:center;gap:34px;padding:0 16px}
-  .nav button{display:flex;align-items:center;gap:6px;min-width:0;min-height:44px;font-size:10px;letter-spacing:.12em}
+  .nav{left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(360px,calc(100% - 32px));height:58px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:linear-gradient(135deg,rgba(255,255,255,.68),rgba(255,253,249,.48));backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:0 16px 40px rgba(42,27,18,.16),inset 0 1px 0 rgba(255,255,255,.9);justify-content:stretch;gap:4px;padding:6px}
+  .nav button{display:flex;flex:1;flex-direction:row;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;padding:0 12px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.12em}
   .nav button svg{width:15px;height:15px}
-  .nav button.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
-  .nav button.on svg{color:var(--ink)}
+  .nav button:not(.on){color:#4F4238;background:rgba(255,255,255,.36);border:1px solid rgba(255,255,255,.55)}
+  .nav button.on{color:var(--paper);background:rgba(34,24,18,.92);box-shadow:0 4px 12px rgba(42,27,18,.18),inset 0 1px 0 rgba(255,255,255,.16)}
+  .nav button.on svg{color:var(--paper)}
   .cartbar{bottom:calc(10px + env(safe-area-inset-bottom));width:min(430px,calc(100% - 24px));border-radius:12px;padding:9px 10px 9px 14px;box-shadow:none}
   .cartbar .c-sum small{font-size:10px}
   .cartbar .c-sum b{font-size:18px}
@@ -475,16 +479,10 @@
     </div>
 
     <div class="chips" id="catChips">
-      <button class="chip active" type="button" data-cat="coffee" aria-pressed="true">Coffee</button>
-      <button class="chip" type="button" data-cat="noncoffee" aria-pressed="false">Non-Coffee</button>
-      <button class="chip" type="button" data-cat="bestseller" aria-pressed="false">Best Seller</button>
-      <button class="chip" type="button" data-cat="frappe" aria-pressed="false">Frappe</button>
-      <button class="chip" type="button" data-cat="refresher" aria-pressed="false">Refresher</button>
-      <button class="chip" type="button" data-cat="milktea" aria-pressed="false">Milktea</button>
-      <button class="chip" type="button" data-cat="snacks" aria-pressed="false">Snacks</button>
-      <button class="chip" type="button" data-cat="barkada" aria-pressed="false">Barkada Meals</button>
-      <button class="chip" type="button" data-cat="minicookies" aria-pressed="false">Small Bite</button>
+      <button class="chip active" type="button" data-cat="drinks" aria-pressed="true">Coffee &amp; Non-Coffee</button>
       <button class="chip" type="button" data-cat="pastry" aria-pressed="false">Pastries</button>
+      <button class="chip" type="button" data-cat="matcha" aria-pressed="false">Matcha Series</button>
+      <button class="chip" type="button" data-cat="barkada" aria-pressed="false">Barkada Meals</button>
     </div>
 
     <div id="featPage" hidden></div>
@@ -918,7 +916,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   function repoName(){return getLs(REPO_KEY)||REPO_DEFAULT}
   function rawUrl(){return 'https://raw.githubusercontent.com/'+repoName()+'/main/data.json?t='+Date.now()}
 
-  var products=[],photos=[],inventory={},activeCat='all',menuTab='menu',searchTerm='',cart=[],checkoutStep=1,orderMode=null,payMethod='counter';
+  var products=[],photos=[],inventory={},activeCat='drinks',menuTab='menu',searchTerm='',cart=[],checkoutStep=1,orderMode=null,payMethod='counter';
   var tableNo='', TABLE_TTL=2*60*60*1000, tableTs=0, tableRenewOn=false;
   var establishment='', urlEstablishment='', shopInfo=null, partnerShops=[], lastShopSig='';
   try{
@@ -1191,9 +1189,14 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     return p.img||'assets/photos/coffee-latte.jpg';
   }
   function aboutFor(p){return p.desc||'Made to order.'}
+  var DRINK_CATS=['coffee','noncoffee','bestseller','frappe','refresher','milktea'];
+  function isMatcha(p){return /matcha/i.test([p.id,p.name,p.cat,p.desc].join(' '))}
   function inCat(p){
     if(activeCat==='all')return true;
-    if(activeCat==='pastry')return PASTRY_CATS.indexOf(p.cat)>-1;
+    if(activeCat==='drinks')return DRINK_CATS.indexOf(p.cat)>-1;
+    if(activeCat==='pastry')return p.cat==='snacks'||PASTRY_CATS.indexOf(p.cat)>-1;
+    if(activeCat==='matcha')return isMatcha(p);
+    if(activeCat==='barkada')return p.cat==='barkada';
     return p.cat===activeCat;
   }
   function drinkAvail(p){
@@ -1231,7 +1234,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       return inCat(p)&&(!q||String(p.name).toLowerCase().indexOf(q)>-1||String(p.desc||'').toLowerCase().indexOf(q)>-1);
     });
     if(!list.length){$('grid').innerHTML='<p class="empty">Nothing matches that search right now.</p>';return}
-    var showGroups=activeCat==='pastry';
+    var showGroups=activeCat==='pastry'||activeCat==='matcha';
     var html='';
     GROUP_ORDER.forEach(function(cat){
       var items=list.filter(function(p){return p.cat===cat});
