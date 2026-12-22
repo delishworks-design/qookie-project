@@ -1,8 +1,8 @@
 <!doctype html>
 <!--
-  Design reference supplied by the user: warm brown cafe app, large circular cups,
-  category pills, a product detail sheet, and a bottom nav. Orders still write to
-  the shared GitHub data file and the READY poll is unchanged.
+  Minimal paper-menu surface: flat warm paper, hairline rules, one horizontal
+  category rail, compact two-column items and text-only bottom nav. Orders still
+  write to the shared GitHub data file and the READY poll is unchanged.
 -->
 <html lang="en">
 <head>
@@ -367,6 +367,59 @@
   .track-step.on::before{background:var(--tan)}
   .track-step.done::before{background:var(--ok)}
   .track-hint{margin:9px 0 0;text-align:center;font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--muted)}
+
+  /* Minimal paper-menu overrides */
+  :root{--paper:#FAF6EF;--cream:#F2EBE0;--line:#E4DACB;--ink:#221812;--muted:#7A6A5B;--tan:#A9713F;--brown:#221812;--brown-2:#3A281B;--brown-3:#6B5848}
+  html,body{background:var(--paper)}
+  body{padding:0;background:var(--paper)}
+  .phone{max-width:560px;border-radius:0;box-shadow:none;background:var(--paper)}
+  .view{padding:18px 16px 96px;min-height:100dvh}
+  .sticky-head{margin:-18px -16px 0;padding:14px 16px 0;background:var(--paper);border-bottom:1px solid var(--line)}
+  .top{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;text-align:left;padding:0;min-height:40px}
+  .avatar{width:32px;height:32px;border:0;background:transparent}
+  .place{text-align:left}
+  .place b{font-size:17px;letter-spacing:-.03em}
+  .place span{font-size:9px;letter-spacing:.14em;margin-top:1px}
+  .top .bell{position:static;transform:none;width:36px;height:36px;border:0;background:transparent;margin-left:auto;color:var(--muted)}
+  .top .bell i{top:8px;right:9px;width:5px;height:5px;background:var(--tan)}
+  .top .table-badge{position:static;transform:none;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 9px;font-size:9px;letter-spacing:.08em}
+  .search{height:40px;margin:12px 0 0;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+  .search svg{width:16px;height:16px;color:var(--muted)}
+  .search input{font-size:13px}
+  .search input::placeholder{color:var(--muted);font-weight:600}
+  .chips{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 -16px;padding:10px 16px 12px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{min-height:34px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.02em}
+  .chip::before{display:none}
+  .chip.active{background:var(--ink);color:var(--paper)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin-top:6px}
+  .card{display:flex;flex-direction:column;border:0;border-radius:10px;background:transparent;box-shadow:none;overflow:visible}
+  .plate{height:118px;border-radius:10px;background:var(--cream)}
+  .card-body{display:flex;flex-direction:column;flex:1;padding:8px 2px 10px;background:transparent;color:var(--ink)}
+  .rating{display:none}
+  .card-name{font-family:var(--display);font-size:15px;line-height:1.1;margin:0 0 4px;font-weight:700;letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card-meta{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:auto;padding-top:6px}
+  .card-meta span{font-size:10px;line-height:1.25;color:var(--muted);font-weight:600;letter-spacing:0}
+  .card-meta b{font-family:inherit;font-size:12px;font-weight:800;letter-spacing:0}
+  .card-add{width:32px;height:32px;background:var(--ink);color:var(--paper);font-size:18px}
+  .na-add{width:32px}
+  .best-badge{top:6px;right:6px;padding:2px 5px;font-size:8px;box-shadow:none;border:0;background:var(--paper);color:var(--ink)}
+  .na-tag{left:6px;top:6px;font-size:8px;padding:2px 5px}
+  .card-includes{font-size:10px;color:var(--muted)}
+  .group-h{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+  @media(min-width:700px){.phone{max-width:760px}.grid{grid-template-columns:repeat(3,1fr)}.plate{height:160px}.view{padding:26px 28px 96px}.sticky-head{margin:-26px -28px 0;padding:16px 28px 0}.chips{margin:0 -28px;padding:10px 28px 12px}}
+  .nav{left:0;transform:none;bottom:0;width:100%;height:54px;border-radius:0;border:0;border-top:1px solid var(--line);background:var(--paper);box-shadow:none;justify-content:center;gap:34px;padding:0 16px}
+  .nav button{display:flex;align-items:center;gap:6px;min-width:0;min-height:44px;font-size:10px;letter-spacing:.12em}
+  .nav button svg{width:15px;height:15px}
+  .nav button.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+  .nav button.on svg{color:var(--ink)}
+  .cartbar{bottom:calc(10px + env(safe-area-inset-bottom));width:min(430px,calc(100% - 24px));border-radius:12px;padding:9px 10px 9px 14px;box-shadow:none}
+  .cartbar .c-sum small{font-size:10px}
+  .cartbar .c-sum b{font-size:18px}
+  .cartbar button{border-radius:9px;min-height:42px;padding:0 16px;font-size:13px;background:var(--paper);color:var(--ink)}
+  .wifi-card,.review-card{box-shadow:none;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+  body:has(.cartbar:not([hidden])) .view{padding-bottom:150px}
+  #buildTag{display:none}
 </style>
 <script>
 (function(){
@@ -417,7 +470,7 @@
 
     <label class="search">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-      <input id="searchInput" type="search" placeholder="" autocomplete="off">
+      <input id="searchInput" type="search" placeholder="Search menu" autocomplete="off">
     </label>
     </div>
 
@@ -596,6 +649,8 @@
     <div class="detail-meta"><span class="price" id="detailPrice">₱0</span><span class="unit" id="detailUnit">1 pc</span></div>
     <p class="section-label" id="serveLabel">Serve</p>
     <div class="size-chips" id="detailSizes"></div>
+    <p class="section-label" id="shotsLabel" hidden>Espresso shot</p>
+    <div class="size-chips" id="detailShots" hidden></div>
     <div class="bundle-box" id="detailBundle" hidden></div>
     <p class="section-label">About</p>
     <p class="about" id="detailAbout">—</p>
@@ -901,7 +956,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     var dl=$('dineLabel');if(dl)dl.textContent='Dine in · Table '+tableNo;
     renderTableSession();
   }
-  var detailId=null,detailVariant=null,detailQty=1,bundleSel=[],detailUnavailable=false;
+  var detailId=null,detailVariant=null,detailShot='Single',detailQty=1,bundleSel=[],detailUnavailable=false;
   var BUNDLE={'barkada-starter':{slots:2,kind:'milktea',label:'Milk Tea'},'coffee-tambay':{slots:2,kind:'coffee',label:'Iced Coffee'},'barkada-of-four':{slots:4,kind:'milktea',label:'Milk Tea'}};
   var COFFEE_FLAVORS=['spanish-latte','cappuccino','caramel-macchiato'];
   var myUids=[],knownOrders=[],statusMap={},currentOrder=null,readyAck=[],preparingAck=[],stMeta={};
@@ -1151,8 +1206,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   function catColor(c){return CAT_COLORS[c]||'#9A8A78'}
   function cardHTML(p){
     var hasIced=p.iced!=null;
-    var meta=hasIced?('Hot '+money(p.price)+' · Iced '+money(p.iced)):(p.unitLabel||'');
-    var price=hasIced?(money(p.price)+' / '+money(p.iced)):money(p.price),na=!drinkAvail(p);
+    var price=hasIced?(money(p.price)+' hot · '+money(p.iced)+' iced'):(money(p.price)+(p.unitLabel?' · '+p.unitLabel:'')),na=!drinkAvail(p);
     var inc='';
     if(p.cat==='barkada'&&p.desc){
       inc='<div class="card-includes">'+p.desc.replace(/\.$/,'').split('+').map(function(x){
@@ -1162,9 +1216,9 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     }
     return '<div class="card'+(na?' na':'')+'" role="button" tabindex="0" data-open="'+esc(p.id)+'" style="--cat:'+catColor(p.cat)+'">'+
       '<div class="plate"><img src="'+heroFor(p)+'" alt="" loading="lazy">'+(na?'<span class="na-tag">Not Available</span>':'')+(p.cat==='bestseller'?'<span class="best-badge">★ Best Seller</span>':'')+'</div>'+
-      '<div class="card-body"><span class="rating">'+esc(GROUPS[p.cat]||'Menu')+'</span>'+
+      '<div class="card-body">'+
         '<div class="card-name">'+esc(p.name)+'</div>'+inc+
-        '<div class="card-meta"><span>'+meta+'</span><b>'+price+'</b>'+
+        '<div class="card-meta"><span>'+price+'</span>'+
           (na?'<span class="na-add">—</span>':'<button class="card-add" type="button" data-add="'+esc(p.id)+'" aria-label="Add '+esc(p.name)+'">+</button>')+
         '</div>'+
       '</div></div>';
@@ -1188,13 +1242,14 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     $('grid').innerHTML=html;
   }
 
+  function hasEspresso(p){return !!p&&(DRINK_ING[p.id]||[]).indexOf('coffee_beans')>=0}
   function openDetail(id){
     var p=null;products.forEach(function(x){if(String(x.id)===String(id))p=x});
     if(!p)return;
     var na=!drinkAvail(p);
     detailUnavailable=na;
     $('buyBtn').disabled=na;$('buyBtn').textContent=na?'Not Available':'Buy now';
-    detailId=id;detailVariant=null;detailQty=1;bundleSel=[];
+    detailId=id;detailVariant=null;detailShot='Single';detailQty=1;bundleSel=[];
     $('detailHero').src=heroFor(p);
     $('detailName').textContent=p.name;
     $('detailAbout').textContent=aboutFor(p);
@@ -1207,11 +1262,16 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   function renderDetail(){
     var p=null;products.forEach(function(x){if(String(x.id)===String(detailId))p=x});
     if(!p)return;
-    var has=p.iced!=null,need=has&&!detailVariant;
+    var has=p.iced!=null,need=has&&!detailVariant,esp=hasEspresso(p);
     var unit=has?(detailVariant==='Iced'?num(p.iced):num(p.price)):num(p.price);
-    $('detailPrice').textContent=need?(money(p.price)+'–'+money(p.iced)):money(unit);
+    $('detailPrice').textContent=need?(p.price===p.iced?money(p.price):(money(p.price)+'–'+money(p.iced))):money(unit);
     $('detailQty').textContent=detailQty;
-    $('detailUnit').textContent=need?'Pumili ng Hot o Iced':(has?detailVariant:(p.unitLabel||''));
+    $('detailUnit').textContent=need?'Choose Hot or Iced':(has?detailVariant:(p.unitLabel||''));
+    $('shotsLabel').hidden=!esp;$('detailShots').hidden=!esp;
+    if(esp)$('detailShots').innerHTML=[['Single','Single shot'],['Double','Double shot']].map(function(v){
+      var on=v[0]===detailShot;
+      return '<button type="button" data-shot="'+v[0]+'" aria-pressed="'+on+'" class="'+(on?'on':'')+'">'+v[1]+'</button>';
+    }).join('');
     renderBundle(p);
     var bcfg=BUNDLE[p.id];
     var missing=false;
@@ -1246,21 +1306,22 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
   function lineTotal(it){return lineUnit(it)*it.qty}
   function cartQty(){return cart.reduce(function(s,it){return s+it.qty},0)}
   function cartTotal(){return cart.reduce(function(s,it){return s+lineTotal(it)},0)}
-  function addItem(id,variant,qty){
+  function addItem(id,variant,qty,shot){
     var pp=products.find(function(x){return String(x.id)===String(id)});
     if(pp&&!drinkAvail(pp)){toast(pp.name+' — Not Available');return}
     var p=null;products.forEach(function(x){if(String(x.id)===String(id))p=x});
     if(!p)return;
     if(p.iced!=null){
-      if(variant!=='Hot'&&variant!=='Iced'){toast('Pumili muna ng Hot o Iced');openDetail(p.id);return}
+      if(variant!=='Hot'&&variant!=='Iced'){toast('Choose Hot or Iced first');openDetail(p.id);return}
     }else if(!BUNDLE[p.id]){variant=null}
     var unit=p.iced!=null?(variant==='Iced'?num(p.iced):num(p.price)):num(p.price);
+    shot=hasEspresso(p)?(shot==='Double'?'Double':'Single'):null;
     var found=null;
-    cart.forEach(function(it){if(it.id===p.id&&(it.variant||null)===(variant||null))found=it});
+    cart.forEach(function(it){if(it.id===p.id&&(it.variant||null)===(variant||null)&&(it.shot||null)===(shot||null))found=it});
     if(found)found.qty+=qty;
-    else cart.push({id:p.id,name:p.name,cat:p.cat,price:unit,variant:variant,size:null,qty:qty});
+    else cart.push({id:p.id,name:p.name,cat:p.cat,price:unit,variant:variant,shot:shot,size:null,qty:qty});
     renderCartBar();
-    toast(p.name+(variant?' · '+variant:'')+' added');
+    toast(p.name+(variant?' · '+variant:'')+(shot?' · '+shot+' shot':'')+' added');
   }
 
   function setActiveCat(cat){
@@ -1329,6 +1390,10 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     var b=e.target.closest('button[data-variant]');if(!b)return;
     detailVariant=b.dataset.variant;renderDetail();
   });
+  $('detailShots').addEventListener('click',function(e){
+    var b=e.target.closest('button[data-shot]');if(!b)return;
+    detailShot=b.dataset.shot;renderDetail();
+  });
   $('detailStepper').addEventListener('click',function(e){
     var b=e.target.closest('button[data-act]');if(!b)return;
     detailQty=b.dataset.act==='inc'?detailQty+1:Math.max(1,detailQty-1);
@@ -1344,7 +1409,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       if(got<BUNDLE[p.id].slots){toast('Pumili ng flavor para sa bawat drink');return}
       variant=bundleSel.slice(0,BUNDLE[p.id].slots).join(' / ');
     }
-    addItem(detailId,variant,detailQty);
+    addItem(detailId,variant,detailQty,hasEspresso(p)?detailShot:null);
     $('detailSheet').hidden=true;
     openCheckout();
   });
@@ -1365,7 +1430,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
     }else{
       $('cartLines').innerHTML=cart.map(function(it,i){
         return '<div class="c-row">'+
-          '<div class="c-info"><strong>'+esc(it.name)+'</strong><small>'+money(it.price)+(it.variant?' · '+it.variant:'')+'</small></div>'+
+          '<div class="c-info"><strong>'+esc(it.name)+'</strong><small>'+money(it.price)+(it.variant?' · '+it.variant:'')+(it.shot?' · '+it.shot+' shot':'')+'</small></div>'+
           '<div class="stepper"><button type="button" data-act="dec" data-i="'+i+'" aria-label="Decrease '+esc(it.name)+'">−</button><span>'+it.qty+'</span><button type="button" data-act="inc" data-i="'+i+'" aria-label="Increase '+esc(it.name)+'">+</button></div>'+
           '<span class="c-amt">'+money(lineTotal(it))+'</span></div>';
       }).join('');
@@ -1535,7 +1600,7 @@ var DRINK_ING={"americano": ["water", "coffee_beans", "cup12", "cup16", "ice", "
       try{Notification.requestPermission()}catch(e){}
     }
     sending=true;$('placeBtn').disabled=true;$('sendErr2').hidden=true;
-    var items=cart.map(function(it){return {name:it.name,cat:it.cat,price:it.price,unit:lineUnit(it),variant:it.variant||null,size:null,qty:it.qty}});
+    var items=cart.map(function(it){var v=it.variant||'';if(it.shot)v=(v?v+' · ':'')+it.shot+' shot';return {name:it.name,cat:it.cat,price:it.price,unit:lineUnit(it),variant:v||null,shot:it.shot||null,size:null,qty:it.qty}});
     var total=cartTotal(),customer=($('custName').value||'').trim(),notes=($('custNotes').value||'').trim().slice(0,140),tbl=orderMode==='Dine in'?tableNo:'',online=payMethod==='online';
     if(establishment)notes=((notes?notes+' · ':'')+'Deliver to '+establishment).slice(0,180);
     var sig=JSON.stringify({items:items,total:total,customer:customer,mode:orderMode,notes:notes,table:tbl,online:online,addon:addonRef?addonRef.uid:null});
